@@ -1,0 +1,237 @@
+{
+  "version": "1.1",
+  "phase": "Expanded Websites_Others.xlsx Coverage",
+  "engine": "mixed_gepnic_html_rss",
+  "endpoints": {
+    "token": "/nggepnic_home_service/home/getToken",
+    "org_list": "/nggepnic_home_service/activesearch/get-org-list-active",
+    "org_tenders": "/nggepnic_home_service/home/front-end-latest-active-tenders-orgwise",
+    "home_latest": "/nggepnic_home_service/home/get-home-page-active-tenders",
+    "tender_deep_link": "/FrontEndTenderDetailsExternal?tnid={workItemId}"
+  },
+  "portals": [
+    {
+      "code": "etenders",
+      "name": "CPPP / Central eProcurement",
+      "base_url": "https://etenders.gov.in",
+      "poll_interval_mins": 5,
+      "enabled": true,
+      "target_organisations": [
+        "National Highways Authority of India",
+        "Airports Authority of India",
+        "IRCON International Limited",
+        "Delhi Metro Rail Corporation Limited",
+        "National High Speed Rail Corporation Limited",
+        "POWERGRID CORPORATION OF INDIA LIMITED",
+        "National Ganga River Basin Project",
+        "NTPC SAIL POWER COMPANY LIMITED",
+        "Shared Infrastructure for Solar Parks",
+        "Uttar Pradesh Metro Rail Corporation Limited",
+        "Mumbai Metro Rail Corporation Limited",
+        "Madhya Pradesh Metro Rail Corporation Limited",
+        "Bangalore Metro Rail Corporation Limited",
+        "Konkan Railway Corporation Ltd.",
+        "Indian Port Rail Corporation Ltd.",
+        "Ministry of Railways - World Bank Tenders"
+      ]
+    },
+    {
+      "code": "up",
+      "name": "UP e-Procurement",
+      "base_url": "https://etender.up.nic.in",
+      "poll_interval_mins": 5,
+      "enabled": true,
+      "target_organisations": [
+        "U.P. Expressways Industrial Development Authority",
+        "State Water And Sanitation Mission",
+        "UP STATE BRIDGE CORPORATION LIMITED",
+        "Uttar Pradesh State Highway Authority",
+        "PWD National Highway",
+        "UP Jal Nigam Gramin (HQ) Lucknow",
+        "U P Jal Nigam (HQ), Lucknow",
+        "Construction and Design Services  UP Jal Nigam",
+        "Yamuna Expressway Industrial Development Authority",
+        "Chief Engineer Agra Zone PWD Agra UP"
+      ]
+    },
+    {
+      "code": "maha",
+      "name": "Maharashtra e-Tenders",
+      "base_url": "https://mahatenders.gov.in",
+      "poll_interval_mins": 5,
+      "enabled": true,
+      "target_organisations": [
+        "Maharashtra State Road Development Corporation",
+        "Public Works Department Mantralaya",
+        "Public Works Department- ADB Tenders",
+        "Public Works Special Projects Mumbai",
+        "Public Works Region",
+        "Public Works Region-Pune"
+      ]
+    },
+    {
+      "code": "mp",
+      "name": "Madhya Pradesh e-Tenders",
+      "base_url": "https://mptenders.gov.in",
+      "poll_interval_mins": 5,
+      "enabled": true,
+      "target_organisations": [
+        "Madhya Pradesh Road Development Corporation Limited",
+        "Madhya Pradesh Road Development Corporation Limited - ADB Tenders",
+        "Madhya Pradesh Jal Nigam Maryadit",
+        "Madhya Pradesh Rural Road Development Authority"
+      ]
+    },
+    {
+      "code": "raj",
+      "name": "Rajasthan e-Procurement",
+      "base_url": "https://eproc.rajasthan.gov.in",
+      "poll_interval_mins": 5,
+      "enabled": true,
+      "target_organisations": [
+        "PWD - CE AND AS",
+        "RAJASTHAN STATE HIGHWAYS AUTHORITY",
+        "RSRDCC-GM"
+      ]
+    },
+    {
+      "code": "coalindia",
+      "name": "Coal India e-Procurement",
+      "base_url": "https://coalindiatenders.nic.in",
+      "poll_interval_mins": 5,
+      "enabled": true,
+      "target_organisations": [
+        "Coal India Limited",
+        "Bharat Coking Coal Limited",
+        "Central Coalfields Limited",
+        "Eastern Coalfields Limited",
+        "Mahanadi Coalfields Limited",
+        "Northern Coalfields Limited",
+        "South Eastern Coalfields Limited",
+        "Western Coalfields Limited",
+        "Central Mine Planning and Design Institute Limited"
+      ]
+    },
+    {
+      "code": "ntpc",
+      "name": "NTPC e-Procurement",
+      "base_url": "https://eprocurentpc.nic.in",
+      "poll_interval_mins": 5,
+      "enabled": true,
+      "target_organisations": [
+        "NTPC Limited",
+        "NTPC Green Energy Limited",
+        "NTPC Renewable Energy Limited",
+        "NTPC MINING LIMITED",
+        "Bhartiya Rail Bijlee Company Limited",
+        "Patratu Vidyut Utpadan Nigam Limited"
+      ]
+    },
+    {
+      "code": "seci",
+      "name": "SECI Tenders",
+      "base_url": "https://www.seci.co.in/tenders",
+      "poll_interval_mins": 5,
+      "enabled": true,
+      "target_organisations": []
+    },
+    {
+      "code": "dfccil",
+      "name": "DFCCIL Active Tenders",
+      "base_url": "https://dfccil.com/Home/ActiveTender",
+      "poll_interval_mins": 5,
+      "enabled": true,
+      "target_organisations": []
+    },
+    {
+      "code": "nmcg",
+      "name": "National Mission for Clean Ganga (NMCG)",
+      "base_url": "https://nmcg.nic.in/tenders.aspx",
+      "poll_interval_mins": 5,
+      "enabled": true,
+      "target_organisations": []
+    },
+    {
+      "code": "upeida_web",
+      "name": "UPEIDA Official e-Tenders Page",
+      "base_url": "https://upeida.up.gov.in/en/page/e-tenders",
+      "poll_interval_mins": 5,
+      "enabled": true,
+      "target_organisations": []
+    },
+    {
+      "code": "recpdcl",
+      "name": "RECPDCL Tenders",
+      "base_url": "https://www.recpdcl.in/tenders",
+      "poll_interval_mins": 5,
+      "enabled": true,
+      "target_organisations": []
+    },
+    {
+      "code": "pfccl",
+      "name": "PFCCL Tenders",
+      "base_url": "https://www.pfcclindia.com/tender-new.php",
+      "poll_interval_mins": 5,
+      "enabled": true,
+      "target_organisations": []
+    },
+    {
+      "code": "bse_notices",
+      "name": "BSE India Notices RSS",
+      "base_url": "https://www.bseindia.com/data/xml/notices.xml",
+      "poll_interval_mins": 5,
+      "enabled": true,
+      "target_organisations": []
+    },
+    {
+      "code": "gem",
+      "name": "Government e-Marketplace (GeM)",
+      "base_url": "https://bidplus.gem.gov.in",
+      "poll_interval_mins": 5,
+      "enabled": true,
+      "target_organisations": []
+    },
+    {
+      "code": "nhidcl",
+      "name": "NHIDCL Tenders",
+      "base_url": "https://nhidcl.com/en/tender",
+      "poll_interval_mins": 5,
+      "enabled": true,
+      "target_organisations": []
+    },
+    {
+      "code": "nmdc",
+      "name": "NMDC Tender Portal",
+      "base_url": "https://nmdcportals.nmdc.co.in/nmdctender",
+      "poll_interval_mins": 5,
+      "enabled": true,
+      "target_organisations": []
+    }
+  ],
+  "deferred_portals": [
+    {
+      "code": "ireps",
+      "name": "Indian Railways (IREPS)",
+      "base_url": "https://www.ireps.gov.in",
+      "reason": "Public guest search (/epsn/guestLogin.do) uses captchaVerification.js (image+audio CAPTCHA)."
+    },
+    {
+      "code": "mstc",
+      "name": "MSTC e-Commerce",
+      "base_url": "https://www.mstcecommerce.com",
+      "reason": "CAPTCHA-protected access; also requires bidder login for auctions."
+    },
+    {
+      "code": "rvnl",
+      "name": "Rail Vikas Nigam Ltd (RVNL)",
+      "base_url": "https://rvnl.org/active-tenders",
+      "reason": "Client-side JS shell with no static public tender table; tenders run through IREPS."
+    },
+    {
+      "code": "bse_announcements",
+      "name": "BSE Corporate Announcements API",
+      "base_url": "https://api.bseindia.com",
+      "reason": "Akamai WAF returns 403 Access Denied to automated clients; BSE Notices RSS is active instead."
+    }
+  ]
+}
