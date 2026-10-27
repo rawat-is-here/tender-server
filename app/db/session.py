@@ -1,0 +1,55 @@
+from collections.abc import Generator
+
+from sqlalchemy import create_engine, event, inspect, text
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.config import settings
+from app.db.models import Base
+
+
+def build_engine(database_url: str | None = None) -> Engine:
+    """Create a SQLAlchemy engine configured for SQLite or PostgreSQL."""
+    url = database_url or settings.database_url
+    kwargs: dict = {"pool_pre_ping": True}
+    if url.startswith("sqlite"):
+        kwargs["connect_args"] = {"check_same_thread": False}
+        if url in ("sqlite://", "sqlite:///:memory:"):
+            kwargs["poolclass"] = StaticPool
+
+    eng = create_engine(url, **kwargs)
+
+    if url.startswith("sqlite"):
+        @event.listens_for(eng, "connect")
+        def _set_sqlite_pragma(dbapi_connection, _connection_record) -> None:
+            cursor = dbapi_connection.cursor()
+            cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.close()
+
+    return eng
+
+
+engine = build_engine()
+SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
+
+
+def init_db(target_engine: Engine | None = None) -> None:
+    """Create all tables and add lightweight column migrations when needed."""
+    eng = target_engine or engine
+    Base.metadata.create_all(bind=eng)
+    inspector = inspect(eng)
+    if "tenders" in inspector.get_table_names():
+        cols = {col["name"] for col in inspector.get_columns("tenders")}
+        if "estimated_value" not in cols:
+            with eng.begin() as conn:
+                conn.execute(text("ALTER TABLE tenders ADD COLUMN estimated_value FLOAT"))
+
+
+def get_db() -> Generator[Session, None, None]:
+    """Yield a database session and close it after use."""
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
