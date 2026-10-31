@@ -1,0 +1,366 @@
+import json
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+from sqlalchemy import false, or_, select
+from sqlalchemy.orm import Session
+
+from app.config import settings
+from app.db.models import AppSetting, Source, Tender, utc_now
+from app.db.websites_catalog import (
+    WebsiteEntry,
+    build_website_sql_filter,
+    get_website_by_slug,
+    matches_website_entry,
+)
+from app.ingestion.normalize import ensure_utc
+from app.rules.engine import _find_matches
+
+IST = ZoneInfo("Asia/Kolkata")
+ALERT_CONFIG_KEY = "alert_email_config"
+
+
+@dataclass(slots=True)
+class TenderFilterCriteria:
+    """Shared tender filtering criteria used on both Tenders Feed and Set Alert."""
+
+    source: str = ""
+    outcome: str = "ALL"
+    q: str = ""
+    dept: str = ""
+    include_kw: str = ""
+    exclude_kw: str = ""
+    pub_from: str = ""
+    pub_to: str = ""
+    exp_lt: str = ""
+    closing_days: str = ""
+    amt_min: str = ""
+    amt_max: str = ""
+    include_expired: bool = False
+    table_dept: str = ""
+    table_q: str = ""
+
+    def to_dict(self) -> dict[str, object]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, object] | None) -> "TenderFilterCriteria":
+        if not isinstance(data, dict):
+            return cls()
+        return cls(
+            source=str(data.get("source") or ""),
+            outcome=str(data.get("outcome") or "ALL"),
+            q=str(data.get("q") or ""),
+            dept=str(data.get("dept") or ""),
+            include_kw=str(data.get("include_kw") or ""),
+            exclude_kw=str(data.get("exclude_kw") or ""),
+            pub_from=str(data.get("pub_from") or ""),
+            pub_to=str(data.get("pub_to") or ""),
+            exp_lt=str(data.get("exp_lt") or ""),
+            closing_days=str(data.get("closing_days") or ""),
+            amt_min=str(data.get("amt_min") or ""),
+            amt_max=str(data.get("amt_max") or ""),
+            include_expired=bool(data.get("include_expired", False)),
+            table_dept=str(data.get("table_dept") or ""),
+            table_q=str(data.get("table_q") or ""),
+        )
+
+
+@dataclass(slots=True)
+class AlertConfig:
+    """Persisted Set Alert email criteria and recipient settings."""
+
+    enabled: bool = True
+    recipients: str = ""
+    filters: TenderFilterCriteria = field(default_factory=TenderFilterCriteria)
+
+
+def parse_ist_date(raw: str, *, end_of_day: bool = False) -> datetime | None:
+    cleaned = raw.strip()
+    if not cleaned:
+        return None
+    try:
+        parsed = datetime.strptime(cleaned, "%Y-%m-%d")
+    except ValueError:
+        return None
+    if end_of_day:
+        ist_dt = datetime(parsed.year, parsed.month, parsed.day, 23, 59, 59, 999999, tzinfo=IST)
+    else:
+        ist_dt = datetime(parsed.year, parsed.month, parsed.day, 0, 0, 0, 0, tzinfo=IST)
+    return ist_dt.astimezone(UTC)
+
+
+def parse_optional_int(raw: str) -> int | None:
+    cleaned = raw.strip()
+    if not cleaned:
+        return None
+    try:
+        return int(cleaned)
+    except ValueError:
+        return None
+
+
+def parse_optional_float(raw: str) -> float | None:
+    cleaned = raw.strip().replace(",", "")
+    if not cleaned:
+        return None
+    try:
+        return float(cleaned)
+    except ValueError:
+        return None
+
+
+def split_keywords(raw: str) -> list[str]:
+    return [part.strip() for part in raw.split(",") if part.strip()]
+
+
+def format_inr(amount: float | None) -> str:
+    if amount is None:
+        return ""
+    if amount.is_integer():
+        return f"₹{int(amount):,}"
+    return f"₹{amount:,.2f}"
+
+
+def query_filtered_tenders(
+    db: Session,
+    selected_websites: list[WebsiteEntry],
+    criteria: TenderFilterCriteria,
+    *,
+    now: datetime | None = None,
+    limit: int = 200,
+) -> tuple[list[tuple[Tender, str]], str]:
+    """Query tenders matching `selected_websites` and `criteria`, returning (rows, expiry_error)."""
+    current_time = ensure_utc(now) or utc_now()
+    selected_slug_set = {w.slug for w in selected_websites}
+    selected_source_codes = {code for w in selected_websites for code in w.source_codes}
+    base_scope = build_website_sql_filter(selected_websites)
+
+    stmt = (
+        select(Tender, Source.code)
+        .join(Source, Tender.source_id == Source.id)
+        .where(base_scope)
+    )
+    if criteria.source:
+        if criteria.source in selected_slug_set:
+            entry = get_website_by_slug(criteria.source)
+            assert entry is not None
+            stmt = stmt.where(build_website_sql_filter([entry]))
+        elif criteria.source in selected_source_codes:
+            stmt = stmt.where(Source.code == criteria.source)
+        else:
+            stmt = stmt.where(false())
+
+    if criteria.outcome == "MATCHED":
+        stmt = stmt.where(Tender.match_outcome.in_(["HIGH_MATCH", "POSSIBLE_MATCH"]))
+    elif criteria.outcome and criteria.outcome != "ALL":
+        stmt = stmt.where(Tender.match_outcome == criteria.outcome)
+
+    if not criteria.include_expired:
+        stmt = stmt.where(or_(Tender.closing_date.is_(None), Tender.closing_date >= current_time))
+
+    if criteria.q.strip():
+        like_pat = f"%{criteria.q.strip()}%"
+        stmt = stmt.where(
+            or_(
+                Tender.title.ilike(like_pat),
+                Tender.original_tender_id.ilike(like_pat),
+                Tender.reference_no.ilike(like_pat),
+            )
+        )
+
+    if criteria.dept.strip():
+        stmt = stmt.where(Tender.authority.ilike(f"%{criteria.dept.strip()}%"))
+
+    if criteria.table_dept.strip():
+        td_clean = criteria.table_dept.strip()
+        stmt = stmt.where(
+            or_(
+                Tender.authority == td_clean,
+                Tender.authority.ilike(f"{td_clean}||%"),
+            )
+        )
+
+    if criteria.table_q.strip():
+        for word in criteria.table_q.strip().split():
+            word_pat = f"%{word}%"
+            stmt = stmt.where(
+                or_(
+                    Tender.authority.ilike(word_pat),
+                    Tender.title.ilike(word_pat),
+                    Tender.reference_no.ilike(word_pat),
+                )
+            )
+
+    pub_from_dt = parse_ist_date(criteria.pub_from, end_of_day=False)
+    pub_to_dt = parse_ist_date(criteria.pub_to, end_of_day=True)
+    if pub_from_dt is not None:
+        stmt = stmt.where(Tender.publish_date.is_not(None), Tender.publish_date >= pub_from_dt)
+    if pub_to_dt is not None:
+        stmt = stmt.where(Tender.publish_date.is_not(None), Tender.publish_date <= pub_to_dt)
+
+    exp_lt_dt = parse_ist_date(criteria.exp_lt, end_of_day=False)
+    closing_days_val = parse_optional_int(criteria.closing_days)
+    has_exp_lt = exp_lt_dt is not None
+    has_closing_days = closing_days_val is not None and closing_days_val >= 0
+    expiry_error = ""
+    if has_exp_lt and has_closing_days:
+        expiry_error = (
+            "Choose either Expiry Before (<) date or Closing Within (X Days) — both cannot be filled together."
+        )
+        stmt = stmt.where(false())
+    elif has_exp_lt:
+        stmt = stmt.where(Tender.closing_date.is_not(None), Tender.closing_date < exp_lt_dt)
+    elif has_closing_days:
+        stmt = stmt.where(
+            Tender.closing_date.is_not(None),
+            Tender.closing_date >= current_time,
+            Tender.closing_date <= current_time + timedelta(days=closing_days_val),
+        )
+
+    amt_min_val = parse_optional_float(criteria.amt_min)
+    amt_max_val = parse_optional_float(criteria.amt_max)
+    if amt_min_val is not None:
+        stmt = stmt.where(Tender.estimated_value.is_not(None), Tender.estimated_value >= amt_min_val)
+    if amt_max_val is not None:
+        stmt = stmt.where(Tender.estimated_value.is_not(None), Tender.estimated_value <= amt_max_val)
+
+    include_terms = split_keywords(criteria.include_kw)
+    exclude_terms = split_keywords(criteria.exclude_kw)
+
+    stmt = stmt.order_by(Tender.first_seen_at.desc(), Tender.id.desc())
+    if not include_terms and not exclude_terms:
+        stmt = stmt.limit(limit)
+    results = list(db.execute(stmt).all())
+
+    if include_terms or exclude_terms:
+        filtered_results: list[tuple[Tender, str]] = []
+        for t, src_code in results:
+            if exclude_terms and _find_matches(t.title, exclude_terms):
+                continue
+            if include_terms and not _find_matches(t.title, include_terms):
+                continue
+            filtered_results.append((t, src_code))
+            if len(filtered_results) >= limit:
+                break
+        results = filtered_results
+
+    return [(t, src_code) for t, src_code in results], expiry_error
+
+
+def matches_alert_criteria(
+    tender: Tender,
+    source_code: str,
+    selected_websites: list[WebsiteEntry],
+    criteria: TenderFilterCriteria,
+    *,
+    now: datetime | None = None,
+) -> bool:
+    """In-memory predicate evaluating whether a tender matches the saved Set Alert criteria."""
+    current_time = ensure_utc(now) or utc_now()
+    if not any(matches_website_entry(w, source_code, tender.authority) for w in selected_websites):
+        return False
+
+    if criteria.source:
+        entry = get_website_by_slug(criteria.source)
+        if entry is not None:
+            if entry not in selected_websites or not matches_website_entry(entry, source_code, tender.authority):
+                return False
+        elif source_code != criteria.source:
+            return False
+
+    if criteria.outcome == "MATCHED":
+        if tender.match_outcome not in ("HIGH_MATCH", "POSSIBLE_MATCH"):
+            return False
+    elif criteria.outcome and criteria.outcome != "ALL":
+        if tender.match_outcome != criteria.outcome:
+            return False
+
+    closing_utc = ensure_utc(tender.closing_date)
+    if not criteria.include_expired and closing_utc is not None and closing_utc < current_time:
+        return False
+
+    if criteria.q.strip():
+        needle = criteria.q.strip().lower()
+        hay = " ".join(
+            [tender.title or "", tender.original_tender_id or "", tender.reference_no or ""]
+        ).lower()
+        if needle not in hay:
+            return False
+
+    if criteria.dept.strip():
+        if criteria.dept.strip().lower() not in (tender.authority or "").lower():
+            return False
+
+    publish_utc = ensure_utc(tender.publish_date)
+    pub_from_dt = parse_ist_date(criteria.pub_from, end_of_day=False)
+    pub_to_dt = parse_ist_date(criteria.pub_to, end_of_day=True)
+    if pub_from_dt is not None and (publish_utc is None or publish_utc < pub_from_dt):
+        return False
+    if pub_to_dt is not None and (publish_utc is None or publish_utc > pub_to_dt):
+        return False
+
+    exp_lt_dt = parse_ist_date(criteria.exp_lt, end_of_day=False)
+    closing_days_val = parse_optional_int(criteria.closing_days)
+    if exp_lt_dt is not None and closing_days_val is not None and closing_days_val >= 0:
+        return False
+    if exp_lt_dt is not None and (closing_utc is None or closing_utc >= exp_lt_dt):
+        return False
+    if closing_days_val is not None and closing_days_val >= 0:
+        if closing_utc is None or closing_utc < current_time or closing_utc > current_time + timedelta(days=closing_days_val):
+            return False
+
+    amt_min_val = parse_optional_float(criteria.amt_min)
+    amt_max_val = parse_optional_float(criteria.amt_max)
+    if amt_min_val is not None and (tender.estimated_value is None or tender.estimated_value < amt_min_val):
+        return False
+    if amt_max_val is not None and (tender.estimated_value is None or tender.estimated_value > amt_max_val):
+        return False
+
+    exclude_terms = split_keywords(criteria.exclude_kw)
+    if exclude_terms and _find_matches(tender.title, exclude_terms):
+        return False
+    include_terms = split_keywords(criteria.include_kw)
+    if include_terms and not _find_matches(tender.title, include_terms):
+        return False
+
+    return True
+
+
+def get_alert_config(db: Session) -> AlertConfig:
+    """Load persisted Set Alert configuration."""
+    row = db.scalar(select(AppSetting).where(AppSetting.key == ALERT_CONFIG_KEY))
+    if row is None or not row.value_json:
+        return AlertConfig(enabled=True, recipients="")
+    try:
+        parsed = json.loads(row.value_json)
+        if isinstance(parsed, dict):
+            return AlertConfig(
+                enabled=bool(parsed.get("enabled", True)),
+                recipients=str(parsed.get("recipients") or ""),
+                filters=TenderFilterCriteria.from_dict(parsed.get("filters")),  # type: ignore[arg-type]
+            )
+    except ValueError:
+        pass
+    return AlertConfig(enabled=True, recipients="")
+
+
+def save_alert_config(db: Session, config: AlertConfig) -> AlertConfig:
+    """Persist Set Alert configuration into AppSetting."""
+    now = utc_now()
+    encoded = json.dumps(
+        {
+            "enabled": config.enabled,
+            "recipients": config.recipients.strip(),
+            "filters": config.filters.to_dict(),
+        }
+    )
+    row = db.scalar(select(AppSetting).where(AppSetting.key == ALERT_CONFIG_KEY))
+    if row is None:
+        db.add(AppSetting(key=ALERT_CONFIG_KEY, value_json=encoded, updated_at=now))
+    else:
+        row.value_json = encoded
+        row.updated_at = now
+    db.commit()
+    return config
