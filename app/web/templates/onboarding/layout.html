@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ page_title or "PNC Tender Portal" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/portal.css" />
+  <style>
+    body.onboard-body {
+      background: var(--hero-grad);
+    }
+    .onboard-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 26px 16px 42px 16px;
+    }
+    .onboard-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-nav);
+      padding: 32px 34px;
+    }
+    .onboard-card.wide {
+      max-width: 760px;
+    }
+    .step-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--action);
+      background: var(--tint-blue);
+      padding: 5px 12px;
+      border-radius: var(--r-pill);
+      margin-bottom: 12px;
+    }
+    .onboard-card h1 {
+      margin: 0 0 6px 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .subtitle {
+      margin: 0 0 22px 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .onboard-card .field {
+      margin-bottom: 16px;
+    }
+    .onboard-card input[type="text"],
+    .onboard-card input[type="password"] {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--r-md);
+      font-size: 14px;
+    }
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+    .error-box {
+      background: var(--tint-rose);
+      border: 1px solid #F4C4CA;
+      color: var(--tint-rose-fg);
+      padding: 10px 14px;
+      border-radius: var(--r-md);
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) {
+      .onboard-card {
+        padding: 24px 20px;
+      }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="onboard-body">
+  <div class="floating-nav-wrap">
+    <header class="floating-nav">
+      <a href="/welcome" class="nav-brand-block">
+        <img src="/static/pnc-logo.png" alt="PNC Infratech Logo" />
+        <span class="nav-brand-text">
+          <span class="nav-brand-title">PNC Tender Portal</span>
+          <span class="nav-brand-sub">PNC Infratech Limited</span>
+        </span>
+      </a>
+      <div class="nav-right">
+        {% if onboarding_step %}
+        <span class="user-pill">Step {{ onboarding_step }} of 3</span>
+        {% else %}
+        <span class="user-pill">Portal Ready</span>
+        {% endif %}
+      </div>
+    </header>
+  </div>
+
+  {% if onboarding_step %}
+  <div class="pill-dock-wrap">
+    <div class="pill-dock">
+      <span class="pill-step {{ 'active' if onboarding_step == 1 else '' }}">1. Your Name</span>
+      <span class="pill-step {{ 'active' if onboarding_step == 2 else '' }}">2. Authorised Login</span>
+      <span class="pill-step {{ 'active' if onboarding_step == 3 else '' }}">3. Select Websites (25)</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="onboard-wrap">
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

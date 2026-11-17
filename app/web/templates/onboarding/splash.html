@@ -1,0 +1,88 @@
+{% extends "onboarding/layout.html" %}
+{% block extra_head %}
+<meta http-equiv="refresh" content="1;url=/onboarding/name" />
+<style>
+  .splash-card {
+    text-align: center;
+    padding: 44px 34px 38px 34px;
+  }
+  .orbit-wrap {
+    position: relative;
+    width: 158px;
+    height: 158px;
+    margin: 0 auto 22px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .orbit-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--border-strong);
+  }
+  .orbit-spinner {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    animation: orbitSpin 0.9s linear infinite;
+  }
+  .orbit-dot {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--surface);
+    box-shadow: 0 0 12px rgba(229, 169, 25, 0.9);
+  }
+  .circular-logo {
+    width: 126px;
+    height: 126px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 3px solid var(--royal);
+    box-shadow: 0 8px 24px rgba(21, 84, 154, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 14px;
+    position: relative;
+    z-index: 1;
+  }
+  .circular-logo img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: contain;
+  }
+  @keyframes orbitSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="onboard-card splash-card">
+  <div class="orbit-wrap">
+    <div class="orbit-ring"></div>
+    <div class="orbit-spinner"><span class="orbit-dot"></span></div>
+    <div class="circular-logo">
+      <img src="/static/pnc-logo.png" alt="PNC Infratech Limited" />
+    </div>
+  </div>
+  <h1>PNC Tender Portal</h1>
+  <p class="subtitle" style="margin-bottom:0;">PNC Infratech Limited</p>
+</div>
+
+<script>
+  window.setTimeout(function () {
+    window.location.replace("/onboarding/name");
+  }, 900);
+</script>
+{% endblock %}
