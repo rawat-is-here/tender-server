@@ -1,0 +1,13 @@
+{% extends "onboarding/layout.html" %}
+{% block content %}
+<div class="onboard-card wide">
+  <h1>Choose Websites to Monitor ({{ websites|length }})</h1>
+  <p class="subtitle">Select any or all of the 25 procurement portals you want alerts for.</p>
+
+  {% set form_action = "/onboarding/sites" %}
+  {% set cancel_href = "/" %}
+  {% set cancel_label = "Skip to Dashboard" %}
+  {% set submit_label = "Save Selected Websites &amp; Open Dashboard &rarr;" %}
+  {% include "_sites_selector.html" %}
+</div>
+{% endblock %}

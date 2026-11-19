@@ -1,0 +1,55 @@
+<form method="post" action="{{ form_action }}">
+  <div class="dropdown-shell">
+    <button type="button" class="dropdown-trigger" id="ddTrigger" onclick="toggleSiteDropdown()">
+      <span id="ddLabel">Websites Selected (<span id="selCount">{{ selected_slugs|length }}</span> / {{ websites|length }})</span>
+      <span>&#9662;</span>
+    </button>
+
+    <div class="dropdown-panel" id="ddPanel">
+      <div class="dropdown-toolbar">
+        <input type="text" id="siteFilter" placeholder="Filter 25 websites by name or sector..." oninput="filterSites()" />
+        <button type="button" class="mini-btn" onclick="setAllSites(true)">Select All (25)</button>
+        <button type="button" class="mini-btn" onclick="setAllSites(false)">Clear All</button>
+      </div>
+
+      <div class="site-list" id="siteList">
+        {% for w in websites %}
+        <label class="site-option" data-search="{{ (w.name ~ ' ' ~ w.sector ~ ' ' ~ w.url)|lower }}">
+          <input type="checkbox" name="selected_sites" value="{{ w.slug }}" {{ 'checked' if w.slug in selected_slugs else '' }} onchange="updateCount()" />
+          <div class="site-meta">
+            <div class="site-title">{{ w.sno }}. {{ w.name }}</div>
+            <div class="site-sub">{{ w.sector }} &middot; {{ w.url }}</div>
+          </div>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <a href="{{ cancel_href }}" class="btn">{{ cancel_label }}</a>
+    <button type="submit" class="primary">{{ submit_label|safe }}</button>
+  </div>
+</form>
+
+<script>
+  function toggleSiteDropdown() {
+    document.getElementById('ddPanel').classList.toggle('collapsed');
+  }
+  function updateCount() {
+    var boxes = document.querySelectorAll('input[name="selected_sites"]:checked');
+    document.getElementById('selCount').textContent = boxes.length;
+  }
+  function setAllSites(checked) {
+    var boxes = document.querySelectorAll('input[name="selected_sites"]');
+    boxes.forEach(function (b) { b.checked = checked; });
+    updateCount();
+  }
+  function filterSites() {
+    var q = (document.getElementById('siteFilter').value || '').toLowerCase();
+    document.querySelectorAll('.site-option').forEach(function (el) {
+      var hay = el.getAttribute('data-search') || '';
+      el.style.display = hay.indexOf(q) !== -1 ? 'flex' : 'none';
+    });
+  }
+</script>
