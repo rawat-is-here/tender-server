@@ -1,0 +1,20 @@
+{% extends "onboarding/layout.html" %}
+{% block content %}
+<div class="onboard-card">
+  <h1>Enter Your Name</h1>
+  <p class="subtitle">Let us know who is reviewing tenders today before signing in.</p>
+  {% if error %}
+  <div class="error-box">{{ error }}</div>
+  {% endif %}
+  <form method="post" action="/onboarding/name">
+    <div class="field">
+      <label for="display_name">Your Name</label>
+      <input type="text" id="display_name" name="display_name" value="{{ display_name }}" required autofocus placeholder="e.g. Neeraj Sehra" />
+    </div>
+    <div class="btn-row">
+      <a href="/welcome" class="btn">Back</a>
+      <button type="submit" class="primary">Next &rarr;</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "onboarding/layout.html" %}
+{% block content %}
+<div class="onboard-card">
+  <h1>{% if display_name %}Welcome, {{ display_name }}{% else %}Authorised Sign In{% endif %}</h1>
+  <p class="subtitle">Enter the authorised tender team username and password to continue.</p>
+  {% if error %}
+  <div class="error-box">{{ error }}</div>
+  {% endif %}
+  <form method="post" action="/onboarding/login">
+    <div class="field">
+      <label for="username">Authorised Username</label>
+      <input type="text" id="username" name="username" value="{{ username }}" required autofocus placeholder="tender_team" />
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required placeholder="Enter authorised password" />
+    </div>
+    <div class="btn-row">
+      <a href="/onboarding/name" class="btn">&larr; Back</a>
+      <button type="submit" class="primary">Sign In &amp; Select Websites &rarr;</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
