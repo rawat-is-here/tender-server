@@ -1,0 +1,227 @@
+{% set pdk_open = selected_source or (selected_outcome and selected_outcome != 'ALL') or q or dept or include_kw or exclude_kw %}
+{% set date_open = pub_from or pub_to or exp_lt or closing_days or expiry_error %}
+{% set amt_open = amt_min or amt_max %}
+
+<details class="filter-group-acc" {{ 'open' if pdk_open else '' }}>
+  <summary class="filter-group-summary">
+    <span class="filter-acc-left"><span class="filter-chev">&#9654;</span> Portal, Department &amp; Keywords</span>
+    {% if pdk_open %}<span class="filter-active-pill">Active</span>{% endif %}
+  </summary>
+  <div class="filter-sub-grid">
+    <details class="filter-sub-acc" {{ 'open' if selected_source else '' }}>
+      <summary class="filter-sub-summary">
+        <span class="filter-acc-left"><span class="filter-chev">&#9654;</span> Portal</span>
+        {% if selected_source %}<span class="filter-active-pill">{{ selected_source }}</span>{% endif %}
+      </summary>
+      <div class="filter-sub-body">
+        <div class="field">
+          <label for="source">Selected Website</label>
+          <select name="source" id="source">
+            <option value="">All Selected Websites</option>
+            {% for w in websites_filter %}
+            <option value="{{ w.slug }}" {{ 'selected' if selected_source == w.slug else '' }}>{{ w.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </details>
+
+    <details class="filter-sub-acc" {{ 'open' if selected_outcome and selected_outcome != 'ALL' else '' }}>
+      <summary class="filter-sub-summary">
+        <span class="filter-acc-left"><span class="filter-chev">&#9654;</span> Match Outcome</span>
+        {% if selected_outcome and selected_outcome != 'ALL' %}<span class="filter-active-pill">{{ selected_outcome }}</span>{% endif %}
+      </summary>
+      <div class="filter-sub-body">
+        <div class="field">
+          <label for="outcome">Outcome</label>
+          <select name="outcome" id="outcome">
+            <option value="ALL" {{ 'selected' if selected_outcome == 'ALL' else '' }}>All Outcomes</option>
+            <option value="MATCHED" {{ 'selected' if selected_outcome in ['MATCHED', 'HIGH_MATCH', 'POSSIBLE_MATCH'] else '' }}>Matched Tenders</option>
+            <option value="IGNORED" {{ 'selected' if selected_outcome == 'IGNORED' else '' }}>Ignored Tenders</option>
+          </select>
+        </div>
+      </div>
+    </details>
+
+    <details class="filter-sub-acc" {{ 'open' if q else '' }}>
+      <summary class="filter-sub-summary">
+        <span class="filter-acc-left"><span class="filter-chev">&#9654;</span> Search Title / ID</span>
+        {% if q %}<span class="filter-active-pill">{{ q }}</span>{% endif %}
+      </summary>
+      <div class="filter-sub-body">
+        <div class="field">
+          <label for="q">Tender Title or ID</label>
+          <input type="text" id="q" name="q" value="{{ q }}" placeholder="e.g. 4-lane bypass, 2026_NHAI..." />
+        </div>
+      </div>
+    </details>
+
+    <details class="filter-sub-acc" {{ 'open' if dept else '' }}>
+      <summary class="filter-sub-summary">
+        <span class="filter-acc-left"><span class="filter-chev">&#9654;</span> Department Name</span>
+        {% if dept %}<span class="filter-active-pill">{{ dept }}</span>{% endif %}
+      </summary>
+      <div class="filter-sub-body">
+        <div class="field">
+          <label for="dept">Issuing Department / Authority</label>
+          <input type="text" id="dept" name="dept" value="{{ dept }}" placeholder="e.g. RO-Raipur, PWD, Jal Nigam..." />
+        </div>
+      </div>
+    </details>
+
+    <details class="filter-sub-acc" {{ 'open' if include_kw else '' }}>
+      <summary class="filter-sub-summary">
+        <span class="filter-acc-left"><span class="filter-chev">&#9654;</span> Include Words</span>
+        {% if include_kw %}<span class="filter-active-pill">Set</span>{% endif %}
+      </summary>
+      <div class="filter-sub-body">
+        <div class="field">
+          <label for="include_kw">Comma-Separated Keywords</label>
+          <input type="text" id="include_kw" name="include_kw" value="{{ include_kw }}" placeholder="e.g. highway, bridge, epc" />
+        </div>
+      </div>
+    </details>
+
+    <details class="filter-sub-acc" {{ 'open' if exclude_kw else '' }}>
+      <summary class="filter-sub-summary">
+        <span class="filter-acc-left"><span class="filter-chev">&#9654;</span> Exclude Words</span>
+        {% if exclude_kw %}<span class="filter-active-pill">Set</span>{% endif %}
+      </summary>
+      <div class="filter-sub-body">
+        <div class="field">
+          <label for="exclude_kw">Comma-Separated Keywords</label>
+          <input type="text" id="exclude_kw" name="exclude_kw" value="{{ exclude_kw }}" placeholder="e.g. consultancy, manpower" />
+        </div>
+      </div>
+    </details>
+  </div>
+</details>
+
+<details class="filter-group-acc" {{ 'open' if date_open else '' }}>
+  <summary class="filter-group-summary">
+    <span class="filter-acc-left"><span class="filter-chev">&#9654;</span> Announcement &amp; Expiry Date Checks</span>
+    {% if date_open %}<span class="filter-active-pill">Active</span>{% endif %}
+  </summary>
+  <div class="filter-sub-grid">
+    <details class="filter-sub-acc" {{ 'open' if pub_from or pub_to else '' }}>
+      <summary class="filter-sub-summary">
+        <span class="filter-acc-left"><span class="filter-chev">&#9654;</span> Announcement Date</span>
+        {% if pub_from or pub_to %}<span class="filter-active-pill">Set</span>{% endif %}
+      </summary>
+      <div class="filter-sub-body">
+        <div class="filter-pair">
+          <div class="field">
+            <label for="pub_from">From (&ge;)</label>
+            <input type="date" id="pub_from" name="pub_from" value="{{ pub_from }}" />
+          </div>
+          <div class="field">
+            <label for="pub_to">To (&le;)</label>
+            <input type="date" id="pub_to" name="pub_to" value="{{ pub_to }}" />
+          </div>
+        </div>
+        <p class="filter-hint">Fill From only for dates after/from a day, To only for before, or both for a range.</p>
+      </div>
+    </details>
+
+    <details class="filter-sub-acc" {{ 'open' if exp_lt or closing_days or expiry_error else '' }}>
+      <summary class="filter-sub-summary">
+        <span class="filter-acc-left"><span class="filter-chev">&#9654;</span> Expiry Date &amp; Closing Window</span>
+        {% if exp_lt or closing_days or expiry_error %}<span class="filter-active-pill">Set</span>{% endif %}
+      </summary>
+      <div class="filter-sub-body">
+        <div class="filter-pair">
+          <div class="field">
+            <label for="exp_lt">Expiry Before (&lt;)</label>
+            <input type="date" id="exp_lt" name="exp_lt" value="{{ exp_lt }}" oninput="syncExpiryMutualExclusion('exp_lt')" onchange="syncExpiryMutualExclusion('exp_lt')" />
+          </div>
+          <div class="field">
+            <label for="closing_days">Closing Within (X Days)</label>
+            <input type="number" id="closing_days" name="closing_days" min="0" value="{{ closing_days }}" placeholder="e.g. 7" oninput="syncExpiryMutualExclusion('closing_days')" onchange="syncExpiryMutualExclusion('closing_days')" />
+          </div>
+        </div>
+        <p class="filter-hint">Use either Expiry Before calendar date or Closing Within (X Days) &mdash; filling one locks the other.</p>
+        <div id="expiryConflictMsg" class="filter-error-marker" style="display:{{ 'block' if expiry_error else 'none' }};">{{ expiry_error }}</div>
+      </div>
+    </details>
+  </div>
+</details>
+
+<details class="filter-group-acc" {{ 'open' if amt_open else '' }}>
+  <summary class="filter-group-summary">
+    <span class="filter-acc-left"><span class="filter-chev">&#9654;</span> Amount Checks (&#8377;)</span>
+    {% if amt_open %}<span class="filter-active-pill">Active</span>{% endif %}
+  </summary>
+  <div class="filter-sub-grid">
+    <details class="filter-sub-acc" {{ 'open' if amt_open else '' }}>
+      <summary class="filter-sub-summary">
+        <span class="filter-acc-left"><span class="filter-chev">&#9654;</span> Estimated Value Range</span>
+        {% if amt_open %}<span class="filter-active-pill">Set</span>{% endif %}
+      </summary>
+      <div class="filter-sub-body">
+        <div class="filter-pair">
+          <div class="field">
+            <label for="amt_min">Minimum Amount (&ge;)</label>
+            <input type="number" id="amt_min" name="amt_min" step="any" min="0" value="{{ amt_min }}" placeholder="e.g. 5000000" />
+          </div>
+          <div class="field">
+            <label for="amt_max">Maximum Amount (&le;)</label>
+            <input type="number" id="amt_max" name="amt_max" step="any" min="0" value="{{ amt_max }}" placeholder="e.g. 50000000" />
+          </div>
+        </div>
+        <p class="filter-hint">Enter Minimum only for &ge; amount, Maximum only for &le; amount, or both for a range.</p>
+      </div>
+    </details>
+  </div>
+</details>
+
+<script>
+  function syncExpiryMutualExclusion(changedField) {
+    var expEl = document.getElementById('exp_lt');
+    var daysEl = document.getElementById('closing_days');
+    var msgEl = document.getElementById('expiryConflictMsg');
+    if (!expEl || !daysEl || !msgEl) return;
+
+    var hasExp = (expEl.value || '').trim() !== '';
+    var hasDays = (daysEl.value || '').trim() !== '';
+
+    if (hasExp && hasDays) {
+      if (changedField === 'closing_days') {
+        expEl.value = '';
+        hasExp = false;
+      } else {
+        daysEl.value = '';
+        hasDays = false;
+      }
+      msgEl.textContent = 'Only one expiry filter can be active at a time: clear the active field to switch.';
+      msgEl.style.display = 'block';
+    } else if (!changedField && msgEl.textContent.trim() === '') {
+      msgEl.style.display = 'none';
+    }
+
+    if (hasExp) {
+      daysEl.disabled = true;
+      daysEl.title = 'Clear Expiry Before date to enter Closing Within Days.';
+      expEl.disabled = false;
+      expEl.title = '';
+    } else if (hasDays) {
+      expEl.disabled = true;
+      expEl.title = 'Clear Closing Within Days to select an Expiry Before date.';
+      daysEl.disabled = false;
+      daysEl.title = '';
+    } else {
+      expEl.disabled = false;
+      daysEl.disabled = false;
+      expEl.title = '';
+      daysEl.title = '';
+      if (!changedField) {
+        msgEl.style.display = 'none';
+      } else {
+        msgEl.style.display = 'none';
+        msgEl.textContent = '';
+      }
+    }
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    syncExpiryMutualExclusion();
+  });
+</script>
