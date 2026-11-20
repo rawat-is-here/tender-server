@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block hero %}
+<div class="hero-canvas">
+  <section class="hero-banner">
+    <div style="flex:1;min-width:260px;">
+      <h1 class="hero-title">Tenders Feed</h1>
+      <p class="hero-subtitle">Live ministry and procurement notices filtered across your selected websites.</p>
+    </div>
+  </section>
+
+  <section class="royal-band">
+    <div class="royal-band-grid">
+      <div>
+        <h2 class="royal-band-title" style="margin:0;">Tender Overview</h2>
+      </div>
+      <div class="overview-bars">
+        <a href="/?outcome=MATCHED" class="overview-bar">
+          <div class="overview-bar-num">{{ counts.MATCHED }}</div>
+          <div class="overview-bar-label">Matched Tenders</div>
+        </a>
+        <a href="/?outcome=IGNORED" class="overview-bar">
+          <div class="overview-bar-num">{{ counts.IGNORED }}</div>
+          <div class="overview-bar-label">Ignored Tenders</div>
+        </a>
+        <a href="/" class="overview-bar">
+          <div class="overview-bar-num">{{ rows|length }}</div>
+          <div class="overview-bar-label">Showing</div>
+        </a>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block content %}
+<h2 class="section-heading">Filters &amp; Checks</h2>
+<div class="card">
+  <form method="get" action="/" class="filter-groups">
+    {% include "_tender_filters.html" %}
+
+    {% if table_dept %}<input type="hidden" name="table_dept" value="{{ table_dept }}" />{% endif %}
+    {% if table_q %}<input type="hidden" name="table_q" value="{{ table_q }}" />{% endif %}
+    <div class="filter-actions">
+      <div class="field">
+        <label class="checkbox-label"><input type="checkbox" name="include_expired" value="1" {{ 'checked' if include_expired else '' }} /> Include expired</label>
+      </div>
+      <button type="submit" class="primary">Apply Filters</button>
+      <a href="/" class="btn">Reset</a>
+    </div>
+  </form>
+</div>
+
+<h2 class="section-heading">Discovered Tenders</h2>
+<form method="get" action="/" class="table-search-bar">
+  {% if selected_source %}<input type="hidden" name="source" value="{{ selected_source }}" />{% endif %}
+  {% if selected_outcome and selected_outcome != 'ALL' %}<input type="hidden" name="outcome" value="{{ selected_outcome }}" />{% endif %}
+  {% if q %}<input type="hidden" name="q" value="{{ q }}" />{% endif %}
+  {% if dept %}<input type="hidden" name="dept" value="{{ dept }}" />{% endif %}
+  {% if include_kw %}<input type="hidden" name="include_kw" value="{{ include_kw }}" />{% endif %}
+  {% if exclude_kw %}<input type="hidden" name="exclude_kw" value="{{ exclude_kw }}" />{% endif %}
+  {% if pub_from %}<input type="hidden" name="pub_from" value="{{ pub_from }}" />{% endif %}
+  {% if pub_to %}<input type="hidden" name="pub_to" value="{{ pub_to }}" />{% endif %}
+  {% if exp_lt %}<input type="hidden" name="exp_lt" value="{{ exp_lt }}" />{% endif %}
+  {% if closing_days %}<input type="hidden" name="closing_days" value="{{ closing_days }}" />{% endif %}
+  {% if amt_min %}<input type="hidden" name="amt_min" value="{{ amt_min }}" />{% endif %}
+  {% if amt_max %}<input type="hidden" name="amt_max" value="{{ amt_max }}" />{% endif %}
+  {% if include_expired %}<input type="hidden" name="include_expired" value="1" />{% endif %}
+
+  <select name="table_dept" id="table_dept" aria-label="Filter by Department">
+    <option value="">All Departments</option>
+    {% for d in department_options %}
+    <option value="{{ d.value }}" {{ 'selected' if table_dept == d.value else '' }}>{{ d.label }}</option>
+    {% endfor %}
+  </select>
+  <input type="text" name="table_q" id="table_q" value="{{ table_q }}" placeholder="Search words in Authority &amp; Tender..." aria-label="Search words in Authority and Tender" />
+  <div class="table-search-actions">
+    <button type="submit" class="primary">Search</button>
+    {% if table_dept or table_q %}
+    <button type="submit" class="btn" onclick="this.form.table_dept.value='';this.form.table_q.value='';">Clear</button>
+    {% endif %}
+  </div>
+</form>
+
+<div class="card table-card">
+  <table>
+    <thead>
+      <tr>
+        <th style="padding-left:20px;">Portal</th>
+        <th>Authority &amp; Tender</th>
+        <th>Closing (IST)</th>
+        <th>Status</th>
+        <th style="padding-right:20px;">Tender ID</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if not rows %}
+      <tr><td colspan="5" class="muted" style="padding:26px 20px;">No tenders match the current filter.</td></tr>
+      {% endif %}
+      {% for r in rows %}
+      <tr>
+        <td style="padding-left:20px;"><span class="badge b-ignored">{{ r.portal_label }}</span></td>
+        <td>
+          <div class="muted">{{ r.authority or "Unknown Authority" }}</div>
+          <div style="margin:5px 0;"><a href="{{ r.official_url }}" target="_blank" rel="noopener noreferrer" class="tender-link">{{ r.title }}</a></div>
+          <div class="muted">
+            {% if r.reference_no %}Ref: {{ r.reference_no }}{% endif %}
+            {% if r.publish_ist and r.publish_ist != '-' %}{% if r.reference_no %} &middot; {% endif %}Announced: {{ r.publish_ist }}{% endif %}
+            {% if r.amount_display %}{% if r.reference_no or (r.publish_ist and r.publish_ist != '-') %} &middot; {% endif %}Amount: {{ r.amount_display }}{% endif %}
+          </div>
+        </td>
+        <td style="white-space:nowrap;">
+          <div style="font-weight:600;">{{ r.closing_ist }}</div>
+          {% if r.days_left is not none %}
+          <div class="muted">{{ r.days_left }} day(s) left</div>
+          {% endif %}
+        </td>
+        <td>
+          {% if r.match_outcome in ['HIGH_MATCH', 'POSSIBLE_MATCH'] %}
+          <span class="badge b-high">MATCHED</span>
+          {% else %}
+          <span class="badge b-ignored">{{ r.match_outcome }}</span>
+          {% if r.reason_summary %}
+          <div class="muted" style="margin-top:5px;max-width:260px;">{{ r.reason_summary }}</div>
+          {% endif %}
+          {% endif %}
+        </td>
+        <td style="padding-right:20px;white-space:nowrap;">
+          <span class="badge b-ignored">{{ r.original_tender_id }}</span>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
