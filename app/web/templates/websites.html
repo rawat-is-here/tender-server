@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block hero %}
+<div class="hero-canvas">
+  <section class="hero-banner">
+    <div>
+      <h1 class="hero-title">Choose Websites to Monitor ({{ websites|length }})</h1>
+      <p class="hero-subtitle">Select any or all of the 25 procurement portals you want alerts for.</p>
+    </div>
+    <div class="hero-actions">
+      <a href="/" class="btn">Tenders Feed</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  {% if saved %}
+  <div style="margin-bottom: 16px; padding: 10px 14px; border-radius: var(--r-md); background: var(--tint-green); color: var(--tint-green-fg); font-size: 13px; font-weight: 600;">
+    Saved &mdash; monitoring {{ selected_slugs|length }} of {{ websites|length }} websites.
+  </div>
+  {% endif %}
+  {% set form_action = "/websites" %}
+  {% set cancel_href = "/" %}
+  {% set cancel_label = "Back to Tenders Feed" %}
+  {% set submit_label = "Save Selected Websites" %}
+  {% include "_sites_selector.html" %}
+</div>
+{% endblock %}
