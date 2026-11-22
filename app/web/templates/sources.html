@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block hero %}
+<div class="hero-canvas">
+  <section class="hero-banner">
+    <div>
+      <div class="hero-eyebrow">PNC Infratech Limited &middot; Portal Monitoring</div>
+      <h1 class="hero-title">Sources Health</h1>
+      <p class="hero-subtitle">Connector schedules, run history, and live portal status.</p>
+    </div>
+    <div class="hero-actions">
+      <a href="/" class="btn">Tenders Feed</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card table-card">
+  <div class="card-header" style="padding:20px 22px 0 22px;">
+    <span class="pastel-icon pastel-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>
+    <h2>Configured Portals</h2>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="padding-left:22px;">Portal</th>
+        <th>Interval</th>
+        <th>Target Orgs</th>
+        <th>Status</th>
+        <th>Last Success (IST)</th>
+        <th style="padding-right:22px;">Latest Error</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in sources %}
+      <tr>
+        <td style="padding-left:22px;">
+          <strong>{{ s.name }}</strong> <span class="muted">({{ s.code }})</span>
+          <div class="muted">{{ s.base_url }}</div>
+        </td>
+        <td>{{ s.poll_interval_mins }} min</td>
+        <td>{{ s.org_count }}</td>
+        <td>
+          {% if not s.enabled %}
+          <span class="badge b-ignored">DISABLED</span>
+          {% elif s.consecutive_failures > 0 %}
+          <span class="badge b-fail">FAILING ({{ s.consecutive_failures }})</span>
+          {% else %}
+          <span class="badge b-ok">HEALTHY</span>
+          {% endif %}
+        </td>
+        <td style="white-space:nowrap;">{{ s.last_success_ist }}</td>
+        <td class="muted" style="padding-right:22px;">{{ s.last_error or "-" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card table-card">
+  <div class="card-header" style="padding:20px 22px 0 22px;">
+    <span class="pastel-icon pastel-mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
+    <h2>Recent Fetches</h2>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="padding-left:22px;">Started (IST)</th>
+        <th>Portal</th>
+        <th>Status</th>
+        <th>Found</th>
+        <th>New</th>
+        <th>Updated</th>
+        <th style="padding-right:22px;">Error</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if not runs %}
+      <tr><td colspan="7" class="muted" style="padding:22px;">No fetches recorded yet.</td></tr>
+      {% endif %}
+      {% for r in runs %}
+      <tr>
+        <td style="white-space:nowrap;padding-left:22px;">{{ r.started_ist }}</td>
+        <td><span class="badge b-ignored">{{ r.source_code }}</span></td>
+        <td><span class="badge {{ 'b-ok' if r.status == 'SUCCESS' else 'b-fail' }}">{{ r.status }}</span></td>
+        <td>{{ r.records_found }}</td>
+        <td>{{ r.new_count }}</td>
+        <td>{{ r.updated_count }}</td>
+        <td class="muted" style="padding-right:22px;">{{ r.error_message or "-" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
