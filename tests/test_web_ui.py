@@ -1,0 +1,627 @@
+from base64 import b64encode
+from datetime import UTC, datetime, timedelta
+from html import unescape
+
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.config import settings
+from app.db.models import FilterRule, Source, TenderFeedback
+from app.db.seed import seed_from_configs
+from app.db.session import get_db
+from app.db.websites_catalog import WEBSITES_CATALOG
+from app.ingestion.dedup import IncomingTender, upsert_tender
+from app.main import app
+from app.notifications.mailer import InMemoryEmailSender
+from app.rules.engine import evaluate_and_save_tender, load_ruleset
+from app.web.routes import get_alert_email_sender
+
+
+def _auth_header(username: str | None = None, password: str | None = None) -> dict[str, str]:
+    u = username or settings.web_username
+    p = password or settings.web_password
+    token = b64encode(f"{u}:{p}".encode("utf-8")).decode("ascii")
+    return {"Authorization": f"Basic {token}"}
+
+
+def test_web_ui_requires_basic_auth_while_health_is_public(db_session: Session) -> None:
+    seed_from_configs(db_session)
+
+    def _override_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_db
+    try:
+        client = TestClient(app)
+        assert client.get("/health").status_code == 200
+        assert client.get("/").status_code == 401
+        assert client.get("/sources").status_code == 401
+        assert client.get("/alerts").status_code == 401
+        assert client.get("/websites").status_code == 401
+        assert client.get("/onboarding/sites").status_code == 401
+        assert client.get("/", headers=_auth_header("wrong", "creds")).status_code == 401
+
+        # Browser visit without session redirects to splash screen
+        browser_resp = client.get("/", headers={"Accept": "text/html"}, follow_redirects=False)
+        assert browser_resp.status_code == 303
+        assert browser_resp.headers["location"] == "/welcome"
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_onboarding_splash_name_login_and_25_websites_dropdown(db_session: Session) -> None:
+    seed_from_configs(db_session)
+
+    def _override_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_db
+    try:
+        client = TestClient(app)
+
+        # Splash screen shows circular PNC logo, orbiting dot, <=1s redirect, and PNC Tender Portal name
+        splash = client.get("/welcome")
+        assert splash.status_code == 200
+        assert "/static/pnc-logo.png" in splash.text
+        assert "PNC Tender Portal" in splash.text
+        assert "orbit-dot" in splash.text
+        assert "900" in splash.text
+        assert client.get("/static/pnc-logo.png").status_code == 200
+
+        # Page 1 cannot be bypassed via direct GET or POST to /onboarding/login
+        bypass_get = client.get("/onboarding/login", follow_redirects=False)
+        assert bypass_get.status_code == 303
+        assert bypass_get.headers["location"] == "/onboarding/name"
+
+        bypass_post = client.post(
+            "/onboarding/login",
+            data={"username": settings.web_username, "password": settings.web_password},
+            follow_redirects=False,
+        )
+        assert bypass_post.status_code == 303
+        assert bypass_post.headers["location"] == "/onboarding/name"
+
+        # Page 1 HTML has no "Page 1" badge and no clickable step link to /onboarding/login
+        name_page = client.get("/onboarding/name")
+        assert name_page.status_code == 200
+        assert "Page 1" not in name_page.text
+        assert 'href="/onboarding/login"' not in name_page.text
+
+        # Page 1: User Name -> Next
+        r_name = client.post(
+            "/onboarding/name",
+            data={"display_name": "Neeraj Sehra"},
+            follow_redirects=False,
+        )
+        assert r_name.status_code == 303
+        assert r_name.headers["location"] == "/onboarding/login"
+
+        # Page 2 HTML has no "Page 2" badge
+        login_page = client.get("/onboarding/login")
+        assert login_page.status_code == 200
+        assert "Page 2" not in login_page.text
+
+        # Page 2: Authorised Username & Password (reject wrong password)
+        r_bad = client.post(
+            "/onboarding/login",
+            data={"username": "tender_team", "password": "wrong"},
+        )
+        assert r_bad.status_code == 401
+
+        r_ok = client.post(
+            "/onboarding/login",
+            data={"username": settings.web_username, "password": settings.web_password},
+            follow_redirects=False,
+        )
+        assert r_ok.status_code == 303
+        assert r_ok.headers["location"] == "/onboarding/sites"
+
+        # Page 3: 25-website dropdown (no "Page 3" badge, no yellow priority note box, no blue coverage boxes)
+        sites_page = client.get("/onboarding/sites")
+        assert sites_page.status_code == 200
+        assert "Page 3" not in sites_page.text
+        assert "priority sources" not in sites_page.text
+        assert 'class="site-tag"' not in sites_page.text
+        assert "Live via CPPP" not in sites_page.text
+        assert "Live via GeM Bids" not in sites_page.text
+        decoded_sites_html = unescape(sites_page.text)
+        for site in WEBSITES_CATALOG:
+            assert site.name in decoded_sites_html
+
+        # Selecting subset of sites enables only those mapped sources
+        save_sites = client.post(
+            "/onboarding/sites",
+            data={"selected_sites": ["cppp", "dfccil"]},
+            follow_redirects=False,
+        )
+        assert save_sites.status_code == 303
+        assert save_sites.headers["location"] == "/"
+
+        etenders = db_session.scalar(select(Source).where(Source.code == "etenders"))
+        dfccil = db_session.scalar(select(Source).where(Source.code == "dfccil"))
+        seci = db_session.scalar(select(Source).where(Source.code == "seci"))
+        assert etenders is not None and etenders.enabled is True
+        assert dfccil is not None and dfccil.enabled is True
+        assert seci is not None and seci.enabled is True
+        assert etenders.poll_interval_mins == 5
+        assert seci.poll_interval_mins == 5
+
+        # Dashboard greets user by Page 1 name, renders only the single pill-dock nav, and links Websites tab to /websites
+        dash = client.get("/")
+        assert dash.status_code == 200
+        assert "Neeraj Sehra" in dash.text
+        assert 'class="nav-links"' not in dash.text
+        assert 'class="pill-dock"' in dash.text
+        assert "dot-live" not in dash.text
+        assert 'href="/websites"' in dash.text
+        assert 'href="/onboarding/sites"' not in dash.text
+
+        # Clicking Websites tab renders the 25-website selector inside the dashboard shell (not onboarding Step 3)
+        sites_tab = client.get("/websites")
+        assert sites_tab.status_code == 200
+        assert "Choose Websites to Monitor (25)" in sites_tab.text
+        assert "Procurement Portals" not in sites_tab.text
+        assert "Step 3 of 3" not in sites_tab.text
+        assert "1. Your Name" not in sites_tab.text
+        assert "2. Authorised Login" not in sites_tab.text
+        save_tab = client.post(
+            "/websites",
+            data={"selected_sites": ["cppp", "dfccil"]},
+            follow_redirects=False,
+        )
+        assert save_tab.status_code == 303
+        assert save_tab.headers["location"] == "/"
+
+        # Logging out clears the Page 1 gate too
+        out = client.get("/logout", follow_redirects=False)
+        assert out.status_code == 303
+        after_logout = client.get("/onboarding/login", follow_redirects=False)
+        assert after_logout.status_code == 303
+        assert after_logout.headers["location"] == "/onboarding/name"
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_web_ui_tenders_feedback_and_rule_reevaluation(db_session: Session) -> None:
+    seed_from_configs(db_session)
+    source = db_session.scalar(select(Source).where(Source.code == "etenders"))
+    assert source is not None
+
+    res = upsert_tender(
+        db_session,
+        source,
+        IncomingTender(
+            original_tender_id="2026_NHAI_FEE_1",
+            title="Engagement of user fee agency for highway toll plaza",
+            official_url="https://etenders.gov.in/FrontEndTenderDetailsExternal?tnid=fee1",
+            authority="National Highways Authority of India",
+            raw_closing_date="28-Dec-2026 03:00 PM",
+        ),
+    )
+    evaluate_and_save_tender(res.tender, load_ruleset(db_session))
+    db_session.commit()
+    assert res.tender.match_outcome == "HIGH_MATCH"
+
+    def _override_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_db
+    try:
+        client = TestClient(app)
+        headers = _auth_header()
+
+        page = client.get("/", headers=headers)
+        assert page.status_code == 200
+        assert "Engagement of user fee agency" in page.text
+        assert "Matched Tenders" in page.text
+        assert "Ignored Tenders" in page.text
+        assert "Showing" in page.text
+        assert 'class="overview-bars"' in page.text
+        assert 'class="pastel-icon' not in page.text
+        assert 'class="hero-search-pill"' not in page.text
+        assert 'id="q"' in page.text
+        assert "open tender matched automatically" not in page.text
+        assert ">Feedback<" not in page.text
+        assert ">Tender ID<" in page.text
+        assert '<span class="badge b-ignored">2026_NHAI_FEE_1</span>' in page.text
+        assert "<code>2026_NHAI_FEE_1</code>" not in page.text
+        assert 'class="btn gold"' not in page.text
+        assert "National Highways Authority of India &middot;" not in page.text
+        assert "High Match" not in page.text
+        assert "Possible Match" not in page.text
+        assert "Discovery Dashboard" not in page.text
+        assert "Real-time classification breakdown" not in page.text
+
+        matched_page = client.get("/?outcome=MATCHED", headers=headers)
+        assert matched_page.status_code == 200
+        assert "Engagement of user fee agency" in matched_page.text
+
+        # Submit 1-click feedback
+        fb_resp = client.post(
+            f"/tenders/{res.tender.id}/feedback",
+            data={"verdict": "NOT_RELEVANT", "next_url": "/"},
+            headers=headers,
+            follow_redirects=False,
+        )
+        assert fb_resp.status_code == 303
+        fb = db_session.scalar(
+            select(TenderFeedback).where(TenderFeedback.tender_id == res.tender.id)
+        )
+        assert fb is not None and fb.verdict == "NOT_RELEVANT"
+
+        # Sources Health page uses "Recent Fetches", and Pilot Report is completely removed
+        src_resp = client.get("/sources", headers=headers)
+        assert src_resp.status_code == 200
+        assert "CPPP / Central eProcurement" in src_resp.text
+        assert "Recent Fetches" in src_resp.text
+        assert "Recent Polling Runs" not in src_resp.text
+        assert "Pilot Report" not in page.text
+        assert client.get("/pilot", headers=headers).status_code == 404
+        assert client.get("/pilot/export.csv", headers=headers).status_code == 404
+
+        # Smart Checks page has been erased and its nav links removed
+        assert client.get("/rules", headers=headers).status_code == 404
+        assert 'href="/rules"' not in page.text
+        assert "Smart Checks Rules" not in page.text
+
+        # Blank date/number query params from HTML filter form must not 422
+        blank_params = client.get(
+            "/?source=&outcome=ALL&q=&dept=&include_kw=&exclude_kw="
+            "&pub_from=&pub_to=&exp_lt=&closing_days=&amt_min=&amt_max=",
+            headers=headers,
+        )
+        assert blank_params.status_code == 200
+        assert "Engagement of user fee agency" in blank_params.text
+        assert 'class="filter-group-acc"' in blank_params.text
+        assert 'class="filter-sub-acc"' in blank_params.text
+        assert 'name="pub_gt"' not in blank_params.text
+        assert 'name="amt_gt"' not in blank_params.text
+        assert 'name="amt_lt"' not in blank_params.text
+
+        # Include & Exclude word checks in dashboard filters
+        inc_hit = client.get("/?include_kw=highway", headers=headers)
+        assert inc_hit.status_code == 200
+        assert "Engagement of user fee agency" in inc_hit.text
+
+        inc_miss = client.get("/?include_kw=solar", headers=headers)
+        assert inc_miss.status_code == 200
+        assert "Engagement of user fee agency" not in inc_miss.text
+
+        exc_hit = client.get("/?exclude_kw=user+fee+agency", headers=headers)
+        assert exc_hit.status_code == 200
+        assert "Engagement of user fee agency" not in exc_hit.text
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_dashboard_checks_date_expiry_department_amount_and_keywords(db_session: Session) -> None:
+    seed_from_configs(db_session)
+    nmdc = db_session.scalar(select(Source).where(Source.code == "nmdc"))
+    assert nmdc is not None
+
+    now = datetime.now(UTC)
+    closing_soon = (now + timedelta(days=3)).strftime("%d-%b-%Y 03:00 PM")
+    closing_later = (now + timedelta(days=20)).strftime("%d-%b-%Y 03:00 PM")
+
+    t1 = upsert_tender(
+        db_session,
+        nmdc,
+        IncomingTender(
+            original_tender_id="NMDC_CHK_1",
+            title="Road widening and culvert construction work",
+            official_url="https://nmdcportals.nmdc.co.in/nmdctender",
+            authority="NMDC Ltd (DONIMALAI) - Civil Engineering Department",
+            raw_publish_date="15-Dec-2026 10:00 AM",
+            raw_closing_date=closing_soon,
+            estimated_value=7500000.0,
+        ),
+    )
+    t2 = upsert_tender(
+        db_session,
+        nmdc,
+        IncomingTender(
+            original_tender_id="NMDC_CHK_2",
+            title="Annual consultancy and manpower supply services",
+            official_url="https://nmdcportals.nmdc.co.in/nmdctender",
+            authority="NMDC Ltd (BAILADILA) - HR Department",
+            raw_publish_date="10-Dec-2026 10:00 AM",
+            raw_closing_date=closing_later,
+            estimated_value=1500000.0,
+        ),
+    )
+    ruleset = load_ruleset(db_session)
+    evaluate_and_save_tender(t1.tender, ruleset)
+    evaluate_and_save_tender(t2.tender, ruleset)
+    db_session.commit()
+
+    def _override_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_db
+    try:
+        client = TestClient(app)
+        headers = _auth_header()
+
+        # Announcement date range & From-only (>= date)
+        pub_range = client.get("/?pub_from=2026-12-14&pub_to=2026-12-18", headers=headers)
+        assert pub_range.status_code == 200
+        assert "Road widening" in pub_range.text
+        assert "Annual consultancy" not in pub_range.text
+
+        pub_from_only = client.get("/?pub_from=2026-12-13", headers=headers)
+        assert pub_from_only.status_code == 200
+        assert "Road widening" in pub_from_only.text
+        assert "Annual consultancy" not in pub_from_only.text
+
+        # Expiry date less than & closing within X days
+        exp_cutoff = (now + timedelta(days=10)).strftime("%Y-%m-%d")
+        exp_lt = client.get(f"/?exp_lt={exp_cutoff}", headers=headers)
+        assert exp_lt.status_code == 200
+        assert "Road widening" in exp_lt.text
+        assert "Annual consultancy" not in exp_lt.text
+
+        within_5 = client.get("/?closing_days=5", headers=headers)
+        assert within_5.status_code == 200
+        assert "Road widening" in within_5.text
+        assert "Annual consultancy" not in within_5.text
+
+        # Mutually exclusive check: filling BOTH exp_lt and closing_days shows red marker and blocks combined query
+        conflict_resp = client.get(f"/?exp_lt={exp_cutoff}&closing_days=5", headers=headers)
+        assert conflict_resp.status_code == 200
+        assert "both cannot be filled together" in conflict_resp.text
+        assert "Road widening" not in conflict_resp.text
+        assert "syncExpiryMutualExclusion" in conflict_resp.text
+
+        # Leaving From blank (only To filled) treats From as -infinity
+        pub_to_only = client.get("/?pub_to=2026-12-12", headers=headers)
+        assert pub_to_only.status_code == 200
+        assert "Annual consultancy" in pub_to_only.text
+        assert "Road widening" not in pub_to_only.text
+
+        # Department name searches authority; Search Title / ID searches title/ID only
+        dept_resp = client.get("/?dept=Civil+Engineering", headers=headers)
+        assert dept_resp.status_code == 200
+        assert "Road widening" in dept_resp.text
+        assert "Annual consultancy" not in dept_resp.text
+
+        q_dept_miss = client.get("/?q=Civil+Engineering", headers=headers)
+        assert q_dept_miss.status_code == 200
+        assert "Road widening" not in q_dept_miss.text
+
+        q_id_hit = client.get("/?q=NMDC_CHK_1", headers=headers)
+        assert q_id_hit.status_code == 200
+        assert "Road widening" in q_id_hit.text
+
+        # Amount checks: range, min-only (>=), max-only (<=)
+        amt_range = client.get("/?amt_min=5000000&amt_max=10000000", headers=headers)
+        assert amt_range.status_code == 200
+        assert "Road widening" in amt_range.text
+        assert "Annual consultancy" not in amt_range.text
+
+        amt_min_only = client.get("/?amt_min=5000000", headers=headers)
+        assert amt_min_only.status_code == 200
+        assert "Road widening" in amt_min_only.text
+        assert "Annual consultancy" not in amt_min_only.text
+
+        amt_max_only = client.get("/?amt_max=2000000", headers=headers)
+        assert amt_max_only.status_code == 200
+        assert "Annual consultancy" in amt_max_only.text
+        assert "Road widening" not in amt_max_only.text
+
+        # Combined include + exclude keyword checks
+        kw_combo = client.get("/?include_kw=road,consultancy&exclude_kw=manpower", headers=headers)
+        assert kw_combo.status_code == 200
+        assert "Road widening" in kw_combo.text
+        assert "Annual consultancy" not in kw_combo.text
+
+        # Table search bar: Department dropdown + words across Authority & Tender column
+        assert 'class="table-search-bar"' in kw_combo.text
+        assert "NMDC Ltd (DONIMALAI) - Civil Engineering Department" in kw_combo.text
+
+        td_only = client.get(
+            "/?table_dept=NMDC+Ltd+(DONIMALAI)+-+Civil+Engineering+Department",
+            headers=headers,
+        )
+        assert td_only.status_code == 200
+        assert "Road widening" in td_only.text
+        assert "Annual consultancy" not in td_only.text
+
+        tq_words = client.get("/?table_q=DONIMALAI+widening", headers=headers)
+        assert tq_words.status_code == 200
+        assert "Road widening" in tq_words.text
+        assert "Annual consultancy" not in tq_words.text
+
+        tq_combined = client.get(
+            "/?table_dept=NMDC+Ltd+(BAILADILA)+-+HR+Department&table_q=consultancy",
+            headers=headers,
+        )
+        assert tq_combined.status_code == 200
+        assert "Annual consultancy" in tq_combined.text
+        assert "Road widening" not in tq_combined.text
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_dashboard_shows_only_selected_websites_not_unselected_cppp_orgs(db_session: Session) -> None:
+    seed_from_configs(db_session)
+    etenders = db_session.scalar(select(Source).where(Source.code == "etenders"))
+    gem = db_session.scalar(select(Source).where(Source.code == "gem"))
+    assert etenders is not None and gem is not None
+
+    ruleset = load_ruleset(db_session)
+    t_gem = upsert_tender(
+        db_session,
+        gem,
+        IncomingTender(
+            original_tender_id="GEM_2026_1",
+            title="GeM Highway Barrier Supply",
+            official_url="https://bidplus.gem.gov.in/showbidDocument/1",
+            authority="Ministry of Road Transports and highways",
+            raw_closing_date="28-Dec-2026 03:00 PM",
+        ),
+    )
+    t_nhai = upsert_tender(
+        db_session,
+        etenders,
+        IncomingTender(
+            original_tender_id="NHAI_2026_1",
+            title="NHAI Four Laning Project",
+            official_url="https://etenders.gov.in/FrontEndTenderDetailsExternal?tnid=nhai1",
+            authority="National Highways Authority of India||Head Office - NHAI",
+            raw_closing_date="28-Dec-2026 03:00 PM",
+        ),
+    )
+    t_aai = upsert_tender(
+        db_session,
+        etenders,
+        IncomingTender(
+            original_tender_id="AAI_2026_1",
+            title="AAI Runway Resurfacing Work",
+            official_url="https://etenders.gov.in/FrontEndTenderDetailsExternal?tnid=aai1",
+            authority="Airports Authority of India||Western Region - AAI",
+            raw_closing_date="28-Dec-2026 03:00 PM",
+        ),
+    )
+    for item in (t_gem, t_nhai, t_aai):
+        evaluate_and_save_tender(item.tender, ruleset)
+    db_session.commit()
+
+    def _override_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_db
+    try:
+        client = TestClient(app)
+        headers = _auth_header()
+
+        # Select ONLY GeM and NHAI (not CPPP or AAI)
+        save = client.post(
+            "/websites",
+            data={"selected_sites": ["gem", "nhai"]},
+            headers=headers,
+            follow_redirects=False,
+        )
+        assert save.status_code == 303
+
+        dash = client.get("/", headers=headers)
+        assert dash.status_code == 200
+        assert "GeM Highway Barrier Supply" in dash.text
+        assert "NHAI Four Laning Project" in dash.text
+        assert "AAI Runway Resurfacing Work" not in dash.text
+        assert "Central Public Procurement Portal (CPPP)" not in dash.text
+        assert "CPPP / Central eProcurement" not in dash.text
+        assert ">NHAI<" in dash.text
+        assert ">GeM<" in dash.text
+        assert "National Highways Authority of India — Head Office - NHAI" in dash.text
+
+        nhai_only = client.get("/?source=nhai", headers=headers)
+        assert nhai_only.status_code == 200
+        assert "NHAI Four Laning Project" in nhai_only.text
+        assert "GeM Highway Barrier Supply" not in nhai_only.text
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_set_alert_page_saves_filters_and_sends_email(db_session: Session) -> None:
+    seed_from_configs(db_session)
+    nmdc = db_session.scalar(select(Source).where(Source.code == "nmdc"))
+    assert nmdc is not None
+
+    t1 = upsert_tender(
+        db_session,
+        nmdc,
+        IncomingTender(
+            original_tender_id="NMDC_ALT_1",
+            title="Four laning road construction package",
+            official_url="https://nmdcportals.nmdc.co.in/nmdctender",
+            authority="NMDC Ltd (DONIMALAI) - Civil Engineering",
+            raw_closing_date="28-Dec-2026 03:00 PM",
+            estimated_value=9000000.0,
+        ),
+    )
+    t2 = upsert_tender(
+        db_session,
+        nmdc,
+        IncomingTender(
+            original_tender_id="NMDC_ALT_2",
+            title="Manpower supply for office housekeeping",
+            official_url="https://nmdcportals.nmdc.co.in/nmdctender",
+            authority="NMDC Ltd (BAILADILA) - HR",
+            raw_closing_date="28-Dec-2026 03:00 PM",
+            estimated_value=500000.0,
+        ),
+    )
+    ruleset = load_ruleset(db_session)
+    evaluate_and_save_tender(t1.tender, ruleset)
+    evaluate_and_save_tender(t2.tender, ruleset)
+    db_session.commit()
+
+    sender = InMemoryEmailSender()
+
+    def _override_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_db
+    app.dependency_overrides[get_alert_email_sender] = lambda: sender
+    try:
+        client = TestClient(app)
+        headers = _auth_header()
+
+        # Nav bar has Set Alert between Websites and Sources Health
+        dash = client.get("/", headers=headers)
+        assert dash.status_code == 200
+        pos_websites = dash.text.index('href="/websites"')
+        pos_alerts = dash.text.index('href="/alerts"')
+        pos_sources = dash.text.index('href="/sources"')
+        assert pos_websites < pos_alerts < pos_sources
+        assert "Set Alert" in dash.text
+
+        alerts_get = client.get("/alerts", headers=headers)
+        assert alerts_get.status_code == 200
+        assert "Set Email Alert" in alerts_get.text
+        assert 'class="filter-group-acc"' in alerts_get.text
+
+        # Mutual exclusion check applies on Set Alert too
+        conflict = client.post(
+            "/alerts",
+            data={
+                "recipients": "neersehra@gmail.com",
+                "alerts_enabled": "1",
+                "exp_lt": "2026-12-30",
+                "closing_days": "5",
+                "action": "save",
+            },
+            headers=headers,
+        )
+        assert conflict.status_code == 400
+        assert "both cannot be filled together" in conflict.text
+
+        # Save + Send Alert Email Now with filters
+        send_resp = client.post(
+            "/alerts",
+            data={
+                "recipients": "neersehra@gmail.com",
+                "alerts_enabled": "1",
+                "include_kw": "road",
+                "exclude_kw": "manpower",
+                "amt_min": "5000000",
+                "action": "send_now",
+            },
+            headers=headers,
+        )
+        assert send_resp.status_code == 200
+        assert "Alert email sent to neersehra@gmail.com with 1 matching tender(s)." in send_resp.text
+        assert len(sender.sent_messages) == 1
+        msg = sender.sent_messages[0]
+        assert msg.to == "neersehra@gmail.com"
+        assert "Four laning road construction package" in msg.html_body
+        assert "Manpower supply" not in msg.html_body
+
+        # Saved filters persist when reopening /alerts
+        reloaded = client.get("/alerts", headers=headers)
+        assert reloaded.status_code == 200
+        assert "Four laning road construction package" in reloaded.text
+        assert "Manpower supply" not in reloaded.text
+    finally:
+        app.dependency_overrides.clear()
