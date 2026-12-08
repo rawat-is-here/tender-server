@@ -1,0 +1,1640 @@
+{
+  "dropdownList": [
+    {
+      "id": 73,
+      "stringValue": "Agriculture Marketing Board,Pune(Maharashtra)"
+    },
+    {
+      "id": 115,
+      "stringValue": "Agriculture Technology Management Agency, Washim"
+    },
+    {
+      "id": 447,
+      "stringValue": "Ahmednagar Municipal Corporation"
+    },
+    {
+      "id": 439,
+      "stringValue": "Akola Municipal Corporation"
+    },
+    {
+      "id": 98,
+      "stringValue": "Amravati Municipal Corporation"
+    },
+    {
+      "id": 244,
+      "stringValue": "Aurangabad District Co-Operative Milk Producers Union Ltd."
+    },
+    {
+      "id": 448,
+      "stringValue": "Aurangabad Smart City Development Corporation Limited Aurangabad"
+    },
+    {
+      "id": 436,
+      "stringValue": "Bar Council of Maharashtra and Goa Mumbai"
+    },
+    {
+      "id": 445,
+      "stringValue": "Bhiwandi Nizampur City Municipal Corporation"
+    },
+    {
+      "id": 77,
+      "stringValue": "Bombay High Court"
+    },
+    {
+      "id": 397,
+      "stringValue": "Brihanmumbai Electric Supply and Transport Undertaking"
+    },
+    {
+      "id": 385,
+      "stringValue": "Cancer Relief Society Nagpur"
+    },
+    {
+      "id": 152,
+      "stringValue": "CE and CA CADA Aurangabad"
+    },
+    {
+      "id": 103,
+      "stringValue": "CE(CIVIL)- Hydro Projects,Pune"
+    },
+    {
+      "id": 209,
+      "stringValue": "CE (Electrical) Hydro Electric Projects Mumbai"
+    },
+    {
+      "id": 458,
+      "stringValue": "CE Maharashtra Rural Road Development Agency Pune- ADB Tenders"
+    },
+    {
+      "id": 210,
+      "stringValue": "CE (Mechanical) Water Resource Department Nashik"
+    },
+    {
+      "id": 273,
+      "stringValue": "CE Planning and Hydrology Nashik"
+    },
+    {
+      "id": 292,
+      "stringValue": "CE RDD MMGSY"
+    },
+    {
+      "id": 147,
+      "stringValue": "CE Small Scale Irrigation (WC) Pune"
+    },
+    {
+      "id": 262,
+      "stringValue": "CE(SP)-Water Resources Department Pune"
+    },
+    {
+      "id": 97,
+      "stringValue": "CE(SP)-Water Resources Dept. Amravati"
+    },
+    {
+      "id": 159,
+      "stringValue": "CE Tapi Irrigation Development Corporation Jalgaon"
+    },
+    {
+      "id": 257,
+      "stringValue": "CE Water Resources Department Aurangabad"
+    },
+    {
+      "id": 197,
+      "stringValue": "CE Water Resources Department Gosikurda Project Nagpur"
+    },
+    {
+      "id": 96,
+      "stringValue": "CE-Water Resources Dept. Amravati"
+    },
+    {
+      "id": 269,
+      "stringValue": "CE-Water Resources Dept. Konkan Region Mumbai"
+    },
+    {
+      "id": 89,
+      "stringValue": "CE-Water Resources Dept. Nagpur"
+    },
+    {
+      "id": 194,
+      "stringValue": "CE-Water Resources Dept. Pune"
+    },
+    {
+      "id": 192,
+      "stringValue": "CE (WRD) North Maharashtra Region Nashik"
+    },
+    {
+      "id": 150,
+      "stringValue": "Chandrapur Municipal Corporation"
+    },
+    {
+      "id": 174,
+      "stringValue": "Charity Commissioner of Maharashtra"
+    },
+    {
+      "id": 499,
+      "stringValue": "Chhatrapati Sambhajinagar Metropolitan Region Development Authority"
+    },
+    {
+      "id": 512,
+      "stringValue": "Chhatrapati Sambhajinagar Municipal Corporation"
+    },
+    {
+      "id": 437,
+      "stringValue": "City and Industrial Development Corporation of Maharashtra Ltd"
+    },
+    {
+      "id": 58,
+      "stringValue": "COLLECTOR AHMEDNAGAR"
+    },
+    {
+      "id": 63,
+      "stringValue": "COLLECTOR AKOLA"
+    },
+    {
+      "id": 62,
+      "stringValue": "COLLECTOR AMRAVATI"
+    },
+    {
+      "id": 55,
+      "stringValue": "COLLECTOR AURANGABAD"
+    },
+    {
+      "id": 92,
+      "stringValue": "COLLECTOR BEED"
+    },
+    {
+      "id": 60,
+      "stringValue": "COLLECTOR BHANDARA"
+    },
+    {
+      "id": 65,
+      "stringValue": "COLLECTOR BULDHANA"
+    },
+    {
+      "id": 67,
+      "stringValue": "COLLECTOR CHANDRAPUR"
+    },
+    {
+      "id": 47,
+      "stringValue": "COLLECTOR DHULE"
+    },
+    {
+      "id": 71,
+      "stringValue": "COLLECTOR GADCHIROLI"
+    },
+    {
+      "id": 46,
+      "stringValue": "COLLECTOR GONDIA"
+    },
+    {
+      "id": 68,
+      "stringValue": "COLLECTOR HINGOLI"
+    },
+    {
+      "id": 43,
+      "stringValue": "COLLECTOR JALGAON"
+    },
+    {
+      "id": 102,
+      "stringValue": "COLLECTOR KOLHAPUR"
+    },
+    {
+      "id": 70,
+      "stringValue": "COLLECTOR LATUR"
+    },
+    {
+      "id": 69,
+      "stringValue": "COLLECTOR MUMBAI CITY"
+    },
+    {
+      "id": 142,
+      "stringValue": "COLLECTOR MUMBAI SUBURBAN DISTRICT"
+    },
+    {
+      "id": 50,
+      "stringValue": "COLLECTOR NAGPUR"
+    },
+    {
+      "id": 76,
+      "stringValue": "COLLECTOR NANDED"
+    },
+    {
+      "id": 42,
+      "stringValue": "COLLECTOR NANDURBAR"
+    },
+    {
+      "id": 53,
+      "stringValue": "COLLECTOR NASHIK"
+    },
+    {
+      "id": 56,
+      "stringValue": "COLLECTOR OSMANABAD"
+    },
+    {
+      "id": 203,
+      "stringValue": "COLLECTOR PALGHAR"
+    },
+    {
+      "id": 54,
+      "stringValue": "COLLECTOR PARBHANI"
+    },
+    {
+      "id": 114,
+      "stringValue": "COLLECTOR PUNE"
+    },
+    {
+      "id": 74,
+      "stringValue": "COLLECTOR RAIGAD"
+    },
+    {
+      "id": 66,
+      "stringValue": "COLLECTOR RATNAGIRI"
+    },
+    {
+      "id": 107,
+      "stringValue": "COLLECTOR SANGLI"
+    },
+    {
+      "id": 116,
+      "stringValue": "COLLECTOR SATARA"
+    },
+    {
+      "id": 51,
+      "stringValue": "COLLECTOR SINDHUDURG"
+    },
+    {
+      "id": 112,
+      "stringValue": "COLLECTOR SOLAPUR"
+    },
+    {
+      "id": 59,
+      "stringValue": "COLLECTOR THANE"
+    },
+    {
+      "id": 64,
+      "stringValue": "COLLECTOR WARDHA"
+    },
+    {
+      "id": 52,
+      "stringValue": "COLLECTOR WASHIM"
+    },
+    {
+      "id": 61,
+      "stringValue": "COLLECTOR YAVATMAL"
+    },
+    {
+      "id": 322,
+      "stringValue": "Commandant General Home Guard"
+    },
+    {
+      "id": 91,
+      "stringValue": "Commissionarate of Agriculture"
+    },
+    {
+      "id": 113,
+      "stringValue": "Commissionarate of Sugar, Sakhar Sankul Pune"
+    },
+    {
+      "id": 275,
+      "stringValue": "Commissionerate Mahatma Gandhi National Rural Employment Guarantee Scheme Nagpur"
+    },
+    {
+      "id": 132,
+      "stringValue": "Commissionerate of Fisheries, Mumbai"
+    },
+    {
+      "id": 146,
+      "stringValue": "Commissionerate of Labour Maharashtra State"
+    },
+    {
+      "id": 286,
+      "stringValue": "Commissioner Education MS Pune"
+    },
+    {
+      "id": 219,
+      "stringValue": "Commissioner Employment Self Employment and Skill Development"
+    },
+    {
+      "id": 72,
+      "stringValue": "Commissioner,Food And Drug Administration,Maha."
+    },
+    {
+      "id": 453,
+      "stringValue": "Commissioner Integrated Child Development Service Scheme Maharashtra State"
+    },
+    {
+      "id": 163,
+      "stringValue": "Commissioner of Animal Husbandry Pune"
+    },
+    {
+      "id": 234,
+      "stringValue": "Commissioner of Police Railway Mumbai"
+    },
+    {
+      "id": 117,
+      "stringValue": "Commissioner of Tribal  Development, Nashik"
+    },
+    {
+      "id": 183,
+      "stringValue": "Commissioner Social Welfare Department Pune"
+    },
+    {
+      "id": 469,
+      "stringValue": "Commissioner Women and Child Development Maharashtra State Pune"
+    },
+    {
+      "id": 87,
+      "stringValue": "Commissoner Of Police,Mumbai"
+    },
+    {
+      "id": 290,
+      "stringValue": "Controller of Legal Metrology Maharashtra State"
+    },
+    {
+      "id": 450,
+      "stringValue": "Co-Operation Marketing and Textiles Department - ADB Tenders"
+    },
+    {
+      "id": 121,
+      "stringValue": "Co-operation, Marketing and Textiles Dept, Mumbai"
+    },
+    {
+      "id": 41,
+      "stringValue": "Dairy Development Dept."
+    },
+    {
+      "id": 6,
+      "stringValue": "DCR office"
+    },
+    {
+      "id": 384,
+      "stringValue": "Deccan College PGRI Deemed University Pune"
+    },
+    {
+      "id": 130,
+      "stringValue": "Department of Agriculture"
+    },
+    {
+      "id": 462,
+      "stringValue": "Department of Agriculture- World Bank Tenders"
+    },
+    {
+      "id": 504,
+      "stringValue": "Department of Higher and Technical Education"
+    },
+    {
+      "id": 279,
+      "stringValue": "Department of Labour"
+    },
+    {
+      "id": 144,
+      "stringValue": "Department of Registration and Stamps"
+    },
+    {
+      "id": 148,
+      "stringValue": "Department of Sales Tax Maharashtra"
+    },
+    {
+      "id": 101,
+      "stringValue": "Deputy Director Health Services, Latur"
+    },
+    {
+      "id": 246,
+      "stringValue": "Devasthan Management Committee Western Maharashtra Kolhapur"
+    },
+    {
+      "id": 193,
+      "stringValue": "Dhule Municipal Corporation Dhule"
+    },
+    {
+      "id": 218,
+      "stringValue": "Directorate General of Information and Public Relations"
+    },
+    {
+      "id": 157,
+      "stringValue": "Directorate of Accounts and Treasuries Mumbai"
+    },
+    {
+      "id": 122,
+      "stringValue": "Directorate of Archives, Mumbai"
+    },
+    {
+      "id": 158,
+      "stringValue": "Directorate of Art"
+    },
+    {
+      "id": 201,
+      "stringValue": "Directorate of Ayush Maharashtra State Mumbai"
+    },
+    {
+      "id": 171,
+      "stringValue": "Directorate of Economics and Statistics Mumbai"
+    },
+    {
+      "id": 510,
+      "stringValue": "Directorate of Education (Scheme) Pune"
+    },
+    {
+      "id": 365,
+      "stringValue": "Directorate of Forensic Science Laboratories Mumbai"
+    },
+    {
+      "id": 57,
+      "stringValue": "Directorate Of Geology And Mining,Nagpur"
+    },
+    {
+      "id": 283,
+      "stringValue": "Directorate of Government Printing Stationary and Publication"
+    },
+    {
+      "id": 127,
+      "stringValue": "Directorate of Health Services, Mumbai"
+    },
+    {
+      "id": 149,
+      "stringValue": "Directorate of Industrial Safety and Health"
+    },
+    {
+      "id": 79,
+      "stringValue": "Directorate Of Industries,Mumbai"
+    },
+    {
+      "id": 249,
+      "stringValue": "Directorate of Insurance Maharashtra State Mumbai"
+    },
+    {
+      "id": 282,
+      "stringValue": "Directorate of Libraries Maharashtra State"
+    },
+    {
+      "id": 463,
+      "stringValue": "Directorate of Minority and Adult Education Pune"
+    },
+    {
+      "id": 80,
+      "stringValue": "Directorate Of Municipal Administration"
+    },
+    {
+      "id": 369,
+      "stringValue": "Directorate of Primary Education Pune"
+    },
+    {
+      "id": 128,
+      "stringValue": "Directorate of Sericulture, Nagpur"
+    },
+    {
+      "id": 247,
+      "stringValue": "Directorate of Social Forestry Maharashtra State Pune"
+    },
+    {
+      "id": 104,
+      "stringValue": "Directorate of Sports and Youth Services,Pune"
+    },
+    {
+      "id": 400,
+      "stringValue": "Directorate of Steam Boilers Maharashtra State Mumbai"
+    },
+    {
+      "id": 449,
+      "stringValue": "Directorate of Technical Education State Project Implementation Unit - World Bank Tenders"
+    },
+    {
+      "id": 154,
+      "stringValue": "Director Department of Sainik Welfare Maharashtra"
+    },
+    {
+      "id": 366,
+      "stringValue": "Director General Design Training Hydrology Research and Safety Nashik"
+    },
+    {
+      "id": 88,
+      "stringValue": "Director General Of Police, Mumbai"
+    },
+    {
+      "id": 136,
+      "stringValue": "Director General Yashada"
+    },
+    {
+      "id": 45,
+      "stringValue": "Director,GIFSA"
+    },
+    {
+      "id": 134,
+      "stringValue": "Director Groundwater Surveys and Devl.Agency, Pune"
+    },
+    {
+      "id": 44,
+      "stringValue": "Director IFSC Mumbai"
+    },
+    {
+      "id": 211,
+      "stringValue": "Director Institute of Forensic Science Nagpur"
+    },
+    {
+      "id": 241,
+      "stringValue": "Director Medical Education and Research Department Mumbai"
+    },
+    {
+      "id": 289,
+      "stringValue": "Director of Higher Education Pune"
+    },
+    {
+      "id": 236,
+      "stringValue": "Director of Secondary and Higher Secondary Education Pune"
+    },
+    {
+      "id": 272,
+      "stringValue": "Director of Technical Education Department Mumbai"
+    },
+    {
+      "id": 141,
+      "stringValue": "Director of Town Planning"
+    },
+    {
+      "id": 133,
+      "stringValue": "Director Vocational Education and Training"
+    },
+    {
+      "id": 106,
+      "stringValue": "Divisional Commissioner Office, Amravati"
+    },
+    {
+      "id": 175,
+      "stringValue": "Divisional Commissioner Office Aurangabad"
+    },
+    {
+      "id": 182,
+      "stringValue": "Divisional Commissioner Office Konkan Region"
+    },
+    {
+      "id": 222,
+      "stringValue": "Divisional Commissioner Office Nagpur"
+    },
+    {
+      "id": 196,
+      "stringValue": "Divisional Commissioner Office Nashik"
+    },
+    {
+      "id": 387,
+      "stringValue": "Divisional Commissioner Office Pune"
+    },
+    {
+      "id": 302,
+      "stringValue": "Divisional Dy. Commissioner Women and Child Development Amravati"
+    },
+    {
+      "id": 288,
+      "stringValue": "Divisional Dy. Commissioner Women and Child Development Konkan"
+    },
+    {
+      "id": 228,
+      "stringValue": "Divisional Dy. Commissioner Women and Child Development Pune"
+    },
+    {
+      "id": 204,
+      "stringValue": "Divisional Dy. Commissioner Women and Child Devp. Nashik"
+    },
+    {
+      "id": 49,
+      "stringValue": "Divisional Dy.Commissioner Women Child Devp.Nagpur"
+    },
+    {
+      "id": 109,
+      "stringValue": "Divisional Dy.Commi. Women Child Devp.Aurangabad"
+    },
+    {
+      "id": 185,
+      "stringValue": "Dr. Babasaheb Ambedkar Marathwada University Aurangabad"
+    },
+    {
+      "id": 254,
+      "stringValue": "Dr. Babasaheb Ambedkar Technological University Lonere"
+    },
+    {
+      "id": 460,
+      "stringValue": "Dr. Homi Bhabha State University Mumbai"
+    },
+    {
+      "id": 263,
+      "stringValue": "Dr. Panjabrao Deshmukh Krishi Vidyapeeth Akola"
+    },
+    {
+      "id": 99,
+      "stringValue": "Dr.P.D.V.A.D.T.Prabodhini, Amravati"
+    },
+    {
+      "id": 321,
+      "stringValue": "Employment Guarantee Scheme"
+    },
+    {
+      "id": 497,
+      "stringValue": "Environment and Climate Change Department"
+    },
+    {
+      "id": 376,
+      "stringValue": "Fees Regulating Authority Mumbai"
+    },
+    {
+      "id": 172,
+      "stringValue": "Finance Department"
+    },
+    {
+      "id": 297,
+      "stringValue": "Food Civil Supplies and Consumer Protection Deprtment"
+    },
+    {
+      "id": 237,
+      "stringValue": "Forest Development Corporation of Maharashtra Ltd. Nagpur"
+    },
+    {
+      "id": 156,
+      "stringValue": "GAD Protocol"
+    },
+    {
+      "id": 90,
+      "stringValue": "Gazetteers Department"
+    },
+    {
+      "id": 274,
+      "stringValue": "General Administration Department"
+    },
+    {
+      "id": 200,
+      "stringValue": "General Administration Department (Proper)"
+    },
+    {
+      "id": 306,
+      "stringValue": "Gondwana University Gadchiroli"
+    },
+    {
+      "id": 205,
+      "stringValue": "Government College of Engineering Amravati"
+    },
+    {
+      "id": 216,
+      "stringValue": "Government Institute of Science Aurangabad"
+    },
+    {
+      "id": 217,
+      "stringValue": "Government Law College Mumbai"
+    },
+    {
+      "id": 371,
+      "stringValue": "Gramsevak Training Institute Manjari Farm Pune"
+    },
+    {
+      "id": 264,
+      "stringValue": "Haffkine Ajintha Pharmaceuticals Ltd. Mumbai"
+    },
+    {
+      "id": 266,
+      "stringValue": "Haffkine Bio Pharamceutical Corporation Ltd. Mumbai"
+    },
+    {
+      "id": 314,
+      "stringValue": "Haffkine Institute for Training Research and Testing"
+    },
+    {
+      "id": 143,
+      "stringValue": "Head Office Mahabeej Akola"
+    },
+    {
+      "id": 140,
+      "stringValue": "Head Of Forest Force Nagpur Maharashtra State"
+    },
+    {
+      "id": 471,
+      "stringValue": "Home Department (Ports and Transport) - ADB Tenders"
+    },
+    {
+      "id": 486,
+      "stringValue": "Housing Department"
+    },
+    {
+      "id": 78,
+      "stringValue": "Human Developement Commissionerate,Aurangabad"
+    },
+    {
+      "id": 464,
+      "stringValue": "Hutatma Rajguru Mahavidyalaya Rajgurunagar"
+    },
+    {
+      "id": 509,
+      "stringValue": "Ichalkaranji Municipal Corporation"
+    },
+    {
+      "id": 311,
+      "stringValue": "Industries Energy and Labour Department"
+    },
+    {
+      "id": 513,
+      "stringValue": "Institute of Chemical Technology Mumbai"
+    },
+    {
+      "id": 320,
+      "stringValue": "Ismail Yusuf College of Arts Science and Commerce Mumbai"
+    },
+    {
+      "id": 2,
+      "stringValue": "IT Directorate"
+    },
+    {
+      "id": 191,
+      "stringValue": "Jalgaon City Municipal Corporation Jalgaon"
+    },
+    {
+      "id": 86,
+      "stringValue": "Jt. Director Of Industries, Nashik"
+    },
+    {
+      "id": 93,
+      "stringValue": "Kalyan Dombivli Municipal Corporation"
+    },
+    {
+      "id": 472,
+      "stringValue": "Karmaveer Bhaurao Patil University Satara"
+    },
+    {
+      "id": 317,
+      "stringValue": "Kavi Kulguru Kalidas Sanskrit University Ramtek"
+    },
+    {
+      "id": 358,
+      "stringValue": "Kolhapur Municipal Corporation"
+    },
+    {
+      "id": 110,
+      "stringValue": "Latur Municipal Corporation"
+    },
+    {
+      "id": 362,
+      "stringValue": "Law and Judiciary Department Mantralaya"
+    },
+    {
+      "id": 482,
+      "stringValue": "Laxminarayan Innovation Technological University Nagpur"
+    },
+    {
+      "id": 364,
+      "stringValue": "Maharashtra Academic Authority Pune"
+    },
+    {
+      "id": 176,
+      "stringValue": "Maharashtra Agricultural Competitiveness Project"
+    },
+    {
+      "id": 82,
+      "stringValue": "Maharashtra Airport Development Co. Ltd."
+    },
+    {
+      "id": 153,
+      "stringValue": "Maharashtra Animal and Fishery Sciences University"
+    },
+    {
+      "id": 372,
+      "stringValue": "Maharashtra Bamboo Development Board Nagpur"
+    },
+    {
+      "id": 278,
+      "stringValue": "Maharashtra Building and Other Construction Workers Welfare Board Mumbai"
+    },
+    {
+      "id": 389,
+      "stringValue": "Maharashtra Council of Indian Medicine Mumbai"
+    },
+    {
+      "id": 323,
+      "stringValue": "Maharashtra Electricity Regulatory Commission Mumbai"
+    },
+    {
+      "id": 444,
+      "stringValue": "Maharashtra Employee State Insurance Society"
+    },
+    {
+      "id": 168,
+      "stringValue": "Maharashtra Energy Development Agency Pune"
+    },
+    {
+      "id": 277,
+      "stringValue": "Maharashtra Engineering Research Institute Nashik"
+    },
+    {
+      "id": 315,
+      "stringValue": "Maharashtra Engineering Training Academy Nashik"
+    },
+    {
+      "id": 207,
+      "stringValue": "Maharashtra Ex-servicemen Corporation Ltd. Pune"
+    },
+    {
+      "id": 451,
+      "stringValue": "Maharashtra Fisheries Development Corporation Mumbai"
+    },
+    {
+      "id": 126,
+      "stringValue": "Maharashtra Housing and Area Development Authority"
+    },
+    {
+      "id": 394,
+      "stringValue": "Maharashtra Housing Development Corporation"
+    },
+    {
+      "id": 473,
+      "stringValue": "Maharashtra Industrial Development Corporation"
+    },
+    {
+      "id": 164,
+      "stringValue": "Maharashtra Institute of Educational Planning and Administration Aurangabad"
+    },
+    {
+      "id": 166,
+      "stringValue": "Maharashtra Legislature Secretariat"
+    },
+    {
+      "id": 240,
+      "stringValue": "Maharashtra Livestock Development Board Akola"
+    },
+    {
+      "id": 255,
+      "stringValue": "Maharashtra Maritime Board Mumbai"
+    },
+    {
+      "id": 245,
+      "stringValue": "Maharashtra Medical Council Mumbai"
+    },
+    {
+      "id": 474,
+      "stringValue": "Maharashtra Medical Goods Procurement Authority Mumbai"
+    },
+    {
+      "id": 476,
+      "stringValue": "Maharashtra Metro Rail Corporation Limited"
+    },
+    {
+      "id": 479,
+      "stringValue": "Maharashtra Metro Rail Corporation Limited - ADB Tenders"
+    },
+    {
+      "id": 434,
+      "stringValue": "Maharashtra National Law University Aurangabad"
+    },
+    {
+      "id": 502,
+      "stringValue": "Maharashtra National Law University Mumbai"
+    },
+    {
+      "id": 485,
+      "stringValue": "Maharashtra National Law University Nagpur"
+    },
+    {
+      "id": 294,
+      "stringValue": "Maharashtra Nursing Council Mumbai"
+    },
+    {
+      "id": 299,
+      "stringValue": "Maharashtra Police Academy Nashik"
+    },
+    {
+      "id": 440,
+      "stringValue": "Maharashtra Pollution Control Board"
+    },
+    {
+      "id": 170,
+      "stringValue": "Maharashtra Prathamik Shikshan Parishad"
+    },
+    {
+      "id": 208,
+      "stringValue": "Maharashtra Prison Department Pune"
+    },
+    {
+      "id": 261,
+      "stringValue": "Maharashtra Rajya Sahakari Dudh Mahasangh Maryadit Mumbai"
+    },
+    {
+      "id": 370,
+      "stringValue": "Maharashtra Real Estate Regulatory Authority Mumbai"
+    },
+    {
+      "id": 195,
+      "stringValue": "Maharashtra Remote Sensing Application Center"
+    },
+    {
+      "id": 187,
+      "stringValue": "Maharashtra Small Scale Industries Development Corporation Ltd. Mumbai"
+    },
+    {
+      "id": 186,
+      "stringValue": "Maharashtra State Board of Secondary and Higher Secondary Education Pune"
+    },
+    {
+      "id": 213,
+      "stringValue": "Maharashtra State Board of Technical Education"
+    },
+    {
+      "id": 178,
+      "stringValue": "Maharashtra State Burea of Textbook Production and Curriculum Research Balbharati Pune"
+    },
+    {
+      "id": 455,
+      "stringValue": "Maharashtra State Child Protection Society"
+    },
+    {
+      "id": 259,
+      "stringValue": "Maharashtra State Commission for Women"
+    },
+    {
+      "id": 100,
+      "stringValue": "Maharashtra State Cooperative Marketing Federation"
+    },
+    {
+      "id": 359,
+      "stringValue": "Maharashtra State Co-op Tribal Development Corporation Ltd. Nashik"
+    },
+    {
+      "id": 226,
+      "stringValue": "Maharashtra State Council of Educational Research and Training Pune"
+    },
+    {
+      "id": 391,
+      "stringValue": "Maharashtra State Council of Examinations Pune"
+    },
+    {
+      "id": 401,
+      "stringValue": "Maharashtra State Dental Council Mumbai"
+    },
+    {
+      "id": 84,
+      "stringValue": "Maharashtra State Excise Department"
+    },
+    {
+      "id": 223,
+      "stringValue": "Maharashtra State Farming Corporation Ltd. Pune"
+    },
+    {
+      "id": 239,
+      "stringValue": "Maharashtra State Handicapped Finance and Development Corporation"
+    },
+    {
+      "id": 173,
+      "stringValue": "Maharashtra State Horticulture and Medicinal Plant Board Pune"
+    },
+    {
+      "id": 251,
+      "stringValue": "Maharashtra State Human Rights Commission Mumbai"
+    },
+    {
+      "id": 481,
+      "stringValue": "Maharashtra State Infrastructure Development Corporation"
+    },
+    {
+      "id": 83,
+      "stringValue": "Maharashtra State Mining Corporation"
+    },
+    {
+      "id": 461,
+      "stringValue": "Maharashtra State Occupational Therapy and Physiotherapy Council Mumbai"
+    },
+    {
+      "id": 303,
+      "stringValue": "Maharashtra State Pharmacy Council"
+    },
+    {
+      "id": 316,
+      "stringValue": "Maharashtra State Police Housing and Welfare Corporation Ltd"
+    },
+    {
+      "id": 235,
+      "stringValue": "Maharashtra State Power Generation Co. Ltd."
+    },
+    {
+      "id": 212,
+      "stringValue": "Maharashtra State Road Development Corporation"
+    },
+    {
+      "id": 181,
+      "stringValue": "Maharashtra State Road Transport Corporation"
+    },
+    {
+      "id": 250,
+      "stringValue": "Maharashtra State Rural Livelihoods Mission"
+    },
+    {
+      "id": 188,
+      "stringValue": "Maharashtra State Skill Development Society"
+    },
+    {
+      "id": 169,
+      "stringValue": "Maharashtra University of Health Sciences Nashik"
+    },
+    {
+      "id": 465,
+      "stringValue": "Maharashtra Water Conservation Corporation Aurangabad"
+    },
+    {
+      "id": 293,
+      "stringValue": "Maharashtra Water Resources Regulatory Authority"
+    },
+    {
+      "id": 318,
+      "stringValue": "Mahatma Phule Krishi Vidyapeeth Rahuri"
+    },
+    {
+      "id": 268,
+      "stringValue": "Mahila Arthik Vikas Mahamandal Mumbai"
+    },
+    {
+      "id": 361,
+      "stringValue": "Malegaon Municipal Corporation Malegaon"
+    },
+    {
+      "id": 160,
+      "stringValue": "Mantralaya Canteens"
+    },
+    {
+      "id": 231,
+      "stringValue": "Marathi Bhasha Vibhag"
+    },
+    {
+      "id": 507,
+      "stringValue": "Marathi Bhasha Vidyapeeth Riddhpur Amravati"
+    },
+    {
+      "id": 137,
+      "stringValue": "Marathwada Admin. And Development Training Academy"
+    },
+    {
+      "id": 198,
+      "stringValue": "Marathwada Mahsool Prashikshan Prabodhini Aurangabad"
+    },
+    {
+      "id": 467,
+      "stringValue": "Medical Education and Drugs Department Mantralaya Mumbai"
+    },
+    {
+      "id": 36,
+      "stringValue": "Member Secretary(WSSD),Mumbai"
+    },
+    {
+      "id": 165,
+      "stringValue": "Minority Development Department"
+    },
+    {
+      "id": 189,
+      "stringValue": "Mira Bhaindar Municipal Corporation"
+    },
+    {
+      "id": 75,
+      "stringValue": "Motor Transport Department"
+    },
+    {
+      "id": 466,
+      "stringValue": "Mumbai Metropolitan Region Development Authority"
+    },
+    {
+      "id": 307,
+      "stringValue": "Municipal Corporation Aurangabad"
+    },
+    {
+      "id": 399,
+      "stringValue": "Municipal Corporation of Greater Mumbai"
+    },
+    {
+      "id": 85,
+      "stringValue": "Municipal Council,Omerga"
+    },
+    {
+      "id": 120,
+      "stringValue": "Nagpur Flying Club, Nagpur"
+    },
+    {
+      "id": 373,
+      "stringValue": "Nagpur Metropolitan Region Development Authority"
+    },
+    {
+      "id": 298,
+      "stringValue": "Nagpur Municipal Corporation Nagpur"
+    },
+    {
+      "id": 377,
+      "stringValue": "Nagpur Smart and Sustainable City Development Corporation Limited Nagpur"
+    },
+    {
+      "id": 270,
+      "stringValue": "Nanded Waghala City Municipal Corporation Nanded"
+    },
+    {
+      "id": 495,
+      "stringValue": "Nashik Metropolitan Region Development Authority Nashik"
+    },
+    {
+      "id": 305,
+      "stringValue": "Nashik Municipal Corporation"
+    },
+    {
+      "id": 441,
+      "stringValue": "Navi Mumbai Municipal Corporation"
+    },
+    {
+      "id": 1,
+      "stringValue": "NIC"
+    },
+    {
+      "id": 295,
+      "stringValue": "NIC ORG"
+    },
+    {
+      "id": 151,
+      "stringValue": "North Maharashtra University Jalgaon"
+    },
+    {
+      "id": 180,
+      "stringValue": "Office of Joint Secretary Home Department"
+    },
+    {
+      "id": 256,
+      "stringValue": "Office of Resident Commissioner and Secretary Maharashtra Sadan New Delhi"
+    },
+    {
+      "id": 457,
+      "stringValue": "Other Backward Bahujan Welfare Department"
+    },
+    {
+      "id": 374,
+      "stringValue": "Panvel Municipal Corporation"
+    },
+    {
+      "id": 139,
+      "stringValue": "Parbhani  City Municipal Corporation"
+    },
+    {
+      "id": 395,
+      "stringValue": "Parliamentary Affairs Department Mantralaya"
+    },
+    {
+      "id": 483,
+      "stringValue": "Persons with Disabilities Welfare Department"
+    },
+    {
+      "id": 367,
+      "stringValue": "Pimpri Chinchwad Municipal Corporation"
+    },
+    {
+      "id": 252,
+      "stringValue": "Pimpri-Chinchwad New Town Development Authority"
+    },
+    {
+      "id": 360,
+      "stringValue": "Planning Department Mantralaya"
+    },
+    {
+      "id": 488,
+      "stringValue": "Planning Department - World Bank Tenders"
+    },
+    {
+      "id": 214,
+      "stringValue": "Principal Secretary (WSSD) Mumbai"
+    },
+    {
+      "id": 393,
+      "stringValue": "Public Works Department- ADB Tenders"
+    },
+    {
+      "id": 167,
+      "stringValue": "Public Works Department Mantralaya"
+    },
+    {
+      "id": 125,
+      "stringValue": "Public Works Region"
+    },
+    {
+      "id": 81,
+      "stringValue": "Public Works Region-Pune"
+    },
+    {
+      "id": 227,
+      "stringValue": "Public Works Special Projects Mumbai"
+    },
+    {
+      "id": 300,
+      "stringValue": "Pune Metropolitan Regional Development Authority Pune"
+    },
+    {
+      "id": 392,
+      "stringValue": "Pune Municipal Corporation"
+    },
+    {
+      "id": 390,
+      "stringValue": "Pune Smart City Development Corporation Limited Pune"
+    },
+    {
+      "id": 131,
+      "stringValue": "Rajiv Gandhi Jeevandayee Arogya Yojana Society"
+    },
+    {
+      "id": 480,
+      "stringValue": "Rajiv Gandhi Science and Technology Commission"
+    },
+    {
+      "id": 184,
+      "stringValue": "Rashtrasant Tukadoji Maharaj Nagpur University Nagpur"
+    },
+    {
+      "id": 4,
+      "stringValue": "RDD-CEO-AHMEDNAGAR"
+    },
+    {
+      "id": 5,
+      "stringValue": "RDD-CEO-AKOLA"
+    },
+    {
+      "id": 38,
+      "stringValue": "RDD-CEO-AMRAVATI"
+    },
+    {
+      "id": 7,
+      "stringValue": "RDD-CEO-AURANGABAD"
+    },
+    {
+      "id": 8,
+      "stringValue": "RDD-CEO-BEED"
+    },
+    {
+      "id": 9,
+      "stringValue": "RDD-CEO-BHANDARA"
+    },
+    {
+      "id": 10,
+      "stringValue": "RDD-CEO-BULDHANA"
+    },
+    {
+      "id": 11,
+      "stringValue": "RDD-CEO-CHANDRAPUR"
+    },
+    {
+      "id": 12,
+      "stringValue": "RDD-CEO-DHULE"
+    },
+    {
+      "id": 13,
+      "stringValue": "RDD-CEO-GADCHIROLI"
+    },
+    {
+      "id": 14,
+      "stringValue": "RDD-CEO-GONDIA"
+    },
+    {
+      "id": 15,
+      "stringValue": "RDD-CEO-HINGOLI"
+    },
+    {
+      "id": 16,
+      "stringValue": "RDD-CEO-JALGAON"
+    },
+    {
+      "id": 17,
+      "stringValue": "RDD-CEO-JALNA"
+    },
+    {
+      "id": 18,
+      "stringValue": "RDD-CEO-KOLHAPUR"
+    },
+    {
+      "id": 19,
+      "stringValue": "RDD-CEO-LATUR"
+    },
+    {
+      "id": 20,
+      "stringValue": "RDD-CEO-NAGPUR"
+    },
+    {
+      "id": 21,
+      "stringValue": "RDD-CEO-NANDED"
+    },
+    {
+      "id": 22,
+      "stringValue": "RDD-CEO-NANDURBAR"
+    },
+    {
+      "id": 23,
+      "stringValue": "RDD-CEO-NASHIK"
+    },
+    {
+      "id": 24,
+      "stringValue": "RDD-CEO-OSMANABAD"
+    },
+    {
+      "id": 229,
+      "stringValue": "RDD-CEO-PALGHAR"
+    },
+    {
+      "id": 25,
+      "stringValue": "RDD-CEO-PARBHANI"
+    },
+    {
+      "id": 3,
+      "stringValue": "RDD-CEO-PUNE"
+    },
+    {
+      "id": 26,
+      "stringValue": "RDD-CEO-RAIGAD"
+    },
+    {
+      "id": 27,
+      "stringValue": "RDD-CEO-RATNAGIRI"
+    },
+    {
+      "id": 28,
+      "stringValue": "RDD-CEO-SANGLI"
+    },
+    {
+      "id": 29,
+      "stringValue": "RDD-CEO-SATARA"
+    },
+    {
+      "id": 30,
+      "stringValue": "RDD-CEO-SINDHUDURG"
+    },
+    {
+      "id": 31,
+      "stringValue": "RDD-CEO-SOLAPUR"
+    },
+    {
+      "id": 32,
+      "stringValue": "RDD-CEO-THANE"
+    },
+    {
+      "id": 33,
+      "stringValue": "RDD-CEO-WARDHA"
+    },
+    {
+      "id": 34,
+      "stringValue": "RDD-CEO-WASHIM"
+    },
+    {
+      "id": 35,
+      "stringValue": "RDD-CEO-YAVATMAL"
+    },
+    {
+      "id": 124,
+      "stringValue": "Relief and Rehabilitation"
+    },
+    {
+      "id": 383,
+      "stringValue": "Relief and Rehabilitation Department- World Bank Tenders"
+    },
+    {
+      "id": 242,
+      "stringValue": "Revenue and Forest Department Mantralaya"
+    },
+    {
+      "id": 48,
+      "stringValue": "RF-COLLECTOR-JALNA"
+    },
+    {
+      "id": 37,
+      "stringValue": "Rural Development and PR Dept."
+    },
+    {
+      "id": 324,
+      "stringValue": "Sangli Miraj Kupwad Municipal Corporation"
+    },
+    {
+      "id": 309,
+      "stringValue": "Sansthan Shree Eknath Maharaj Vishwastha Mandal Paithan"
+    },
+    {
+      "id": 285,
+      "stringValue": "Sant Gadge Baba Amravati University"
+    },
+    {
+      "id": 129,
+      "stringValue": "Sant Rohidas Leather Indu. and Charmakar D.Co.Ltd"
+    },
+    {
+      "id": 276,
+      "stringValue": "SE National Health Mission State Health Society Mumbai"
+    },
+    {
+      "id": 179,
+      "stringValue": "Settlement Commissioner and Director of Land Records (M.S.) Pune"
+    },
+    {
+      "id": 284,
+      "stringValue": "Shivaji University Kolhapur"
+    },
+    {
+      "id": 221,
+      "stringValue": "Shivshahi Punarvasan Prakalp Limited"
+    },
+    {
+      "id": 386,
+      "stringValue": "Shree Maruti Devsthan And Rashtrasant Samarth Ramdas Swami Math Nashik"
+    },
+    {
+      "id": 511,
+      "stringValue": "Shree Renuka Devi Sansthan Mahur"
+    },
+    {
+      "id": 310,
+      "stringValue": "Shree Saptashrung Niwasini Devi Trust"
+    },
+    {
+      "id": 111,
+      "stringValue": "Shri Saibaba Sansthan Trust, Shirdi"
+    },
+    {
+      "id": 379,
+      "stringValue": "Shri Satya Ganpati Devasthan Dabhad"
+    },
+    {
+      "id": 506,
+      "stringValue": "Shri Shanaishwar Devasthan Vishwastha Vyavastha Shingnapur"
+    },
+    {
+      "id": 301,
+      "stringValue": "Shri Shivaji Science College Nagpur"
+    },
+    {
+      "id": 119,
+      "stringValue": "Shri Siddhivinayak Ganapati Temple Trust"
+    },
+    {
+      "id": 452,
+      "stringValue": "Shri Someshwar Mahadeo Mandir Trust Gangapur Nashik"
+    },
+    {
+      "id": 438,
+      "stringValue": "Shri Trimbakeshwar Devasthan Trust"
+    },
+    {
+      "id": 475,
+      "stringValue": "Shri Vitthal Rukmini Temples Committee Pandharpur"
+    },
+    {
+      "id": 500,
+      "stringValue": "Sir J J School of Art Architecture and Design Mumbai"
+    },
+    {
+      "id": 271,
+      "stringValue": "Skill Development and Entrepreneurship Department Mantralaya"
+    },
+    {
+      "id": 508,
+      "stringValue": "Skills Employment Entrepreneurship and Innovation Department - World Bank Tenders"
+    },
+    {
+      "id": 225,
+      "stringValue": "Slum Rehabilitation Authority"
+    },
+    {
+      "id": 487,
+      "stringValue": "Slum Rehabilitation Authority Pune"
+    },
+    {
+      "id": 459,
+      "stringValue": "SNDT Womens University Mumbai"
+    },
+    {
+      "id": 313,
+      "stringValue": "Social Justice and Special Assistance Department"
+    },
+    {
+      "id": 456,
+      "stringValue": "Soil and Water Conservation Department"
+    },
+    {
+      "id": 138,
+      "stringValue": "Solapur Municipal Corporation"
+    },
+    {
+      "id": 161,
+      "stringValue": "Solapur University"
+    },
+    {
+      "id": 118,
+      "stringValue": "Special Assistance Dept. Mumbai Mantralaya(HO)"
+    },
+    {
+      "id": 319,
+      "stringValue": "State Common Entrance Test Cell Mumbai"
+    },
+    {
+      "id": 260,
+      "stringValue": "State Consumer Disputes Redressal Commission Maharashtra Mumbai"
+    },
+    {
+      "id": 396,
+      "stringValue": "State Health Assurance Society"
+    },
+    {
+      "id": 281,
+      "stringValue": "State Management Unit - Indira Awas Yojna"
+    },
+    {
+      "id": 382,
+      "stringValue": "State Project Directorate (RUSA) Mumbai"
+    },
+    {
+      "id": 477,
+      "stringValue": "STEM Water Distribution and Infrastructure Company Thane"
+    },
+    {
+      "id": 230,
+      "stringValue": "Supply Commissioner Office Mumbai"
+    },
+    {
+      "id": 238,
+      "stringValue": "Swami Ramanand Teerth Marathwada University Nanded"
+    },
+    {
+      "id": 398,
+      "stringValue": "Sydenham College of Commerce and Economics Mumbai"
+    },
+    {
+      "id": 287,
+      "stringValue": "Sydenham Institute of Management Studies Mumbai"
+    },
+    {
+      "id": 177,
+      "stringValue": "Takhat Sachkhand Sri Hazur Abchalnagar Sahib Nanded (MH)"
+    },
+    {
+      "id": 280,
+      "stringValue": "Thane Municipal Corporation Thane"
+    },
+    {
+      "id": 155,
+      "stringValue": "The Institute of Science Mumbai"
+    },
+    {
+      "id": 505,
+      "stringValue": "Tourism and Cultural Affairs Department - World Bank Tenders"
+    },
+    {
+      "id": 135,
+      "stringValue": "Tourism and Cultural Affairs Dept. Maharashtra"
+    },
+    {
+      "id": 108,
+      "stringValue": "Transport Commissioner Office"
+    },
+    {
+      "id": 243,
+      "stringValue": "Tribal Research and Training Institute Pune"
+    },
+    {
+      "id": 435,
+      "stringValue": "Ulhasnagar Municipal Corporation"
+    },
+    {
+      "id": 454,
+      "stringValue": "University of Mumbai"
+    },
+    {
+      "id": 123,
+      "stringValue": "University Of Pune"
+    },
+    {
+      "id": 232,
+      "stringValue": "Urban Development Department Mantralaya"
+    },
+    {
+      "id": 498,
+      "stringValue": "Urban Development Department - World Bank Tenders"
+    },
+    {
+      "id": 375,
+      "stringValue": "Vasai Virar City Municipal Corporation"
+    },
+    {
+      "id": 446,
+      "stringValue": "Vasantrao Naik Marathwada Agricultural University Parbhani"
+    },
+    {
+      "id": 220,
+      "stringValue": "Vasundhara Watershed Development Agency Pune"
+    },
+    {
+      "id": 378,
+      "stringValue": "Vivekanand Medical Foundation and Research Centre Latur"
+    },
+    {
+      "id": 202,
+      "stringValue": "Water and Land Management Institute Aurangabad"
+    },
+    {
+      "id": 468,
+      "stringValue": "Water Resource Department Mantralaya"
+    },
+    {
+      "id": 443,
+      "stringValue": "Water Resources Department- World Bank Tenders"
+    },
+    {
+      "id": 494,
+      "stringValue": "Women and Child Development Department"
+    },
+    {
+      "id": 380,
+      "stringValue": "Yashwantrao Chavan Maharashtra Open University Nashik"
+    }
+  ]
+}
