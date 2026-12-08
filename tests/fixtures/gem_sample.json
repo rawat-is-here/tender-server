@@ -1,0 +1,925 @@
+{
+  "status": 1,
+  "code": 200,
+  "message": "Bid result",
+  "response": {
+    "response": {
+      "numFound": 577,
+      "start": 0,
+      "numFoundExact": true,
+      "docs": [
+        {
+          "id": "10325073",
+          "b_id": [
+            10325073
+          ],
+          "b_bid_number": [
+            "GEM/2026/R/791570"
+          ],
+          "b_category_name": [
+            "GIS related Survey Services - Sq. Kilometer; Agricultural, Forest, Road, Village; 1:1000, 1:2000, 1"
+          ],
+          "b_total_quantity": [
+            15
+          ],
+          "b_status": [
+            1
+          ],
+          "b_bid_type": [
+            2
+          ],
+          "b_is_bunch": [
+            1
+          ],
+          "b_type": [
+            1
+          ],
+          "b_bid_to_ra": [
+            1
+          ],
+          "b_buyer_status": [
+            0
+          ],
+          "b_eval_type": [
+            0
+          ],
+          "final_start_date_sort": [
+            "2026-12-19T15:00:00Z"
+          ],
+          "final_end_date_sort": [
+            "2026-12-21T15:00:00Z"
+          ],
+          "bd_category_name": [
+            "GIS related Survey Services - Sq. Kilometer; Agricultural, Forest, Road, Village; 1:1000, 1:2000, 1:4000; Topographic survey and contouring, Point of interest mapping/geotagging, DGPS, Drone Survey, Contouring and Mapping Survey, Cadastral Survey; SH.."
+          ],
+          "b_is_custom_item": [
+            0
+          ],
+          "b_bid_number_parent": [
+            "GEM/2026/B/8340642"
+          ],
+          "b_id_parent": [
+            10243160
+          ],
+          "is_high_value": [
+            false
+          ],
+          "b_ra_to_bid": [
+            1
+          ],
+          "ra_b_status": [
+            1
+          ],
+          "b_is_inactive": [
+            0
+          ],
+          "ra_b_buyer_status": [
+            2
+          ],
+          "b_cat_id": [
+            "services_home_giss_gisr"
+          ],
+          "b.b_created_by": [
+            "sks-gsi.cg@gov.in"
+          ],
+          "ba_is_single_packet": [
+            0
+          ],
+          "ba_is_global_tendering": [
+            0
+          ],
+          "ba_is_limited_tendering": [
+            0
+          ],
+          "is_rc_bid": [
+            0
+          ],
+          "ba_official_details_minName": [
+            "Ministry of Mines"
+          ],
+          "ba_official_details_deptName": [
+            "NA"
+          ],
+          "bid_schedule": [],
+          "parent_bid_schedule": []
+        },
+        {
+          "id": "10323982",
+          "b_id": [
+            10323982
+          ],
+          "b_bid_number": [
+            "GEM/2026/R/791446"
+          ],
+          "b_category_name": [
+            "LED Luminaire For Road And Street Lights Conforming To IS 10322 (Part 5/Section 3) (V3)"
+          ],
+          "b_total_quantity": [
+            54
+          ],
+          "b_status": [
+            1
+          ],
+          "b_bid_type": [
+            2
+          ],
+          "b_is_bunch": [
+            1
+          ],
+          "b_type": [
+            0
+          ],
+          "b_bid_to_ra": [
+            1
+          ],
+          "b_buyer_status": [
+            0
+          ],
+          "b_eval_type": [
+            0
+          ],
+          "final_start_date_sort": [
+            "2026-12-19T13:00:00Z"
+          ],
+          "final_end_date_sort": [
+            "2026-12-21T13:00:00Z"
+          ],
+          "bd_category_name": [
+            "LED Luminaire For Road And Street Lights Conforming To IS 10322 (Part 5/Section 3) (V3)"
+          ],
+          "b_is_custom_item": [
+            0
+          ],
+          "b_bid_number_parent": [
+            "GEM/2026/B/8327510"
+          ],
+          "b_id_parent": [
+            10227838
+          ],
+          "is_high_value": [
+            false
+          ],
+          "b_ra_to_bid": [
+            1
+          ],
+          "ra_b_status": [
+            1
+          ],
+          "b_is_inactive": [
+            0
+          ],
+          "ra_b_buyer_status": [
+            2
+          ],
+          "b_cat_id": [
+            "home_el05420327_ligh_exte_le13704051"
+          ],
+          "b.b_created_by": [
+            "KERALA_RANAVAV"
+          ],
+          "ba_is_single_packet": [
+            0
+          ],
+          "ba_is_global_tendering": [
+            0
+          ],
+          "ba_is_limited_tendering": [
+            0
+          ],
+          "is_rc_bid": [
+            0
+          ],
+          "ba_official_details_deptName": [
+            "Panchayats and Rural Housing Department Gujarat"
+          ],
+          "bid_schedule": [],
+          "parent_bid_schedule": []
+        },
+        {
+          "id": "10323947",
+          "b_id": [
+            10323947
+          ],
+          "b_bid_number": [
+            "GEM/2026/R/791439"
+          ],
+          "b_category_name": [
+            "Stone Metal 40 mm Supply at Km 137.500 on Akhnoor-Poonch road,Stone Chips 20 mm Supply at Km 137.50"
+          ],
+          "b_total_quantity": [
+            338649
+          ],
+          "b_status": [
+            1
+          ],
+          "b_bid_type": [
+            2
+          ],
+          "b_is_bunch": [
+            15
+          ],
+          "b_type": [
+            0
+          ],
+          "b_bid_to_ra": [
+            1
+          ],
+          "b_buyer_status": [
+            0
+          ],
+          "b_eval_type": [
+            0
+          ],
+          "final_start_date_sort": [
+            "2026-12-19T13:00:00Z"
+          ],
+          "final_end_date_sort": [
+            "2026-12-21T13:00:00Z"
+          ],
+          "bd_category_name": [
+            "Stone Metal 40 mm Supply at Km 137.500 on Akhnoor-Poonch road,Stone Chips 20 mm Supply at Km 137.500 on Akhnoor-Poonch road,Stone Chips 10 mm Supply at Km 137.500 on Akhnoor-Poonch road,Sand Supply at Km 137.500 on Akhnoor-Poonch road,Bricks Class A of size 230X110X75 mm Supply at Km 137.500 on Akhnoor-Poonch road,Stone Metal 40 mm Supply at Durangli Nallah at Km 232.00 On Akhnoor-Poonch road,Stone Chips 20 mm Supply at Durangli Nallah at Km 232.00 On Akhnoor-Poonch road,Stone Chips 10 mm Supply at Durangli Nallah at Km 232.00 On Akhnoor-Poonch road,Sand Supply at Durangli Nallah at Km 232.00 On Akhnoor-Poonch road,Bricks Class A of size 230X110X75 mm Supply at Durangli Nallah at Km 232.00 On Akhnoor-Poonch road,Stone Metal 40 mm Supply at Km 0.00 on Budhal-Mahore-Gul road,Stone Chips 20 mm Supply at Km 0.00 on Budhal-Mahore-Gul road,Stone Chips 10 mm Supply at Km 0.00 on Budhal-Mahore-Gul road,Sand Supply at Km 0.00 on Budhal-Mahore-Gul road,Bricks Class A of size 230X110X75 mm Supply at Km 0.00 on Budhal-Ma"
+          ],
+          "b_is_custom_item": [
+            0
+          ],
+          "b_bid_number_parent": [
+            "GEM/2026/B/8275705"
+          ],
+          "b_id_parent": [
+            10167638
+          ],
+          "is_high_value": [
+            false
+          ],
+          "b_ra_to_bid": [
+            1
+          ],
+          "ra_b_status": [
+            1
+          ],
+          "b_is_inactive": [
+            0
+          ],
+          "ra_b_buyer_status": [
+            2
+          ],
+          "b_cat_id": [
+            "home_boq_boql_boql_boq"
+          ],
+          "b.b_created_by": [
+            "SW31-BRTF"
+          ],
+          "ba_is_single_packet": [
+            0
+          ],
+          "ba_is_global_tendering": [
+            0
+          ],
+          "ba_is_limited_tendering": [
+            0
+          ],
+          "is_rc_bid": [
+            0
+          ],
+          "ba_official_details_minName": [
+            "Ministry of Defence"
+          ],
+          "ba_official_details_deptName": [
+            "Department of Defence"
+          ],
+          "bd_details_is_boq": [
+            true
+          ],
+          "bd_details_new_boq": [
+            true
+          ],
+          "bid_schedule": [],
+          "parent_bid_schedule": []
+        },
+        {
+          "id": "10323200",
+          "b_id": [
+            10323200
+          ],
+          "b_bid_number": [
+            "GEM/2026/R/791343"
+          ],
+          "b_category_name": [
+            "LED Luminaire For Road And Street Lights Conforming To IS 10322 (Part 5/Section 3) (V3)"
+          ],
+          "b_total_quantity": [
+            50
+          ],
+          "b_status": [
+            1
+          ],
+          "b_bid_type": [
+            2
+          ],
+          "b_is_bunch": [
+            1
+          ],
+          "b_type": [
+            0
+          ],
+          "b_bid_to_ra": [
+            1
+          ],
+          "b_buyer_status": [
+            0
+          ],
+          "b_eval_type": [
+            0
+          ],
+          "final_start_date_sort": [
+            "2026-12-19T11:00:00Z"
+          ],
+          "final_end_date_sort": [
+            "2026-12-21T11:00:00Z"
+          ],
+          "bd_category_name": [
+            "LED Luminaire For Road And Street Lights Conforming To IS 10322 (Part 5/Section 3) (V3)"
+          ],
+          "b_is_custom_item": [
+            0
+          ],
+          "b_bid_number_parent": [
+            "GEM/2026/B/8169914"
+          ],
+          "b_id_parent": [
+            10045454
+          ],
+          "is_high_value": [
+            false
+          ],
+          "b_ra_to_bid": [
+            1
+          ],
+          "ra_b_status": [
+            1
+          ],
+          "b_is_inactive": [
+            0
+          ],
+          "ra_b_buyer_status": [
+            2
+          ],
+          "b_cat_id": [
+            "home_el05420327_ligh_exte_le13704051"
+          ],
+          "b.b_created_by": [
+            "gp-aniyadara"
+          ],
+          "ba_is_single_packet": [
+            0
+          ],
+          "ba_is_global_tendering": [
+            0
+          ],
+          "ba_is_limited_tendering": [
+            0
+          ],
+          "is_rc_bid": [
+            0
+          ],
+          "ba_official_details_deptName": [
+            "Panchayats and Rural Housing Department Gujarat"
+          ],
+          "bid_schedule": [],
+          "parent_bid_schedule": []
+        },
+        {
+          "id": "10322147",
+          "b_id": [
+            10322147
+          ],
+          "b_bid_number": [
+            "GEM/2026/R/791185"
+          ],
+          "b_category_name": [
+            "LED Luminaire For Road And Street Lights Conforming To IS 10322 (Part 5/Section 3) (V3)"
+          ],
+          "b_total_quantity": [
+            68
+          ],
+          "b_status": [
+            1
+          ],
+          "b_bid_type": [
+            2
+          ],
+          "b_is_bunch": [
+            1
+          ],
+          "b_type": [
+            0
+          ],
+          "b_bid_to_ra": [
+            1
+          ],
+          "b_buyer_status": [
+            0
+          ],
+          "b_eval_type": [
+            0
+          ],
+          "final_start_date_sort": [
+            "2026-12-18T20:00:00Z"
+          ],
+          "final_end_date_sort": [
+            "2026-12-19T20:00:00Z"
+          ],
+          "bd_category_name": [
+            "LED Luminaire For Road And Street Lights Conforming To IS 10322 (Part 5/Section 3) (V3)"
+          ],
+          "b_is_custom_item": [
+            0
+          ],
+          "b_bid_number_parent": [
+            "GEM/2026/B/8279323"
+          ],
+          "b_id_parent": [
+            10172098
+          ],
+          "is_high_value": [
+            false
+          ],
+          "b_ra_to_bid": [
+            1
+          ],
+          "ra_b_status": [
+            1
+          ],
+          "b_is_inactive": [
+            0
+          ],
+          "ra_b_buyer_status": [
+            2
+          ],
+          "b_cat_id": [
+            "home_el05420327_ligh_exte_le13704051"
+          ],
+          "b.b_created_by": [
+            "buycon6.sdp.gj@gembuyer.in"
+          ],
+          "ba_is_single_packet": [
+            0
+          ],
+          "ba_is_global_tendering": [
+            0
+          ],
+          "ba_is_limited_tendering": [
+            0
+          ],
+          "is_rc_bid": [
+            0
+          ],
+          "ba_official_details_deptName": [
+            "Panchayats and Rural Housing Department Gujarat"
+          ],
+          "bid_schedule": [],
+          "parent_bid_schedule": []
+        },
+        {
+          "id": "10322137",
+          "b_id": [
+            10322137
+          ],
+          "b_bid_number": [
+            "GEM/2026/R/791182"
+          ],
+          "b_category_name": [
+            "LED Luminaire For Floodlight Conforming To IS 10322 (Part 5/Section 5) (V3),LED Luminaire For Road "
+          ],
+          "b_total_quantity": [
+            283
+          ],
+          "b_status": [
+            1
+          ],
+          "b_bid_type": [
+            2
+          ],
+          "b_is_bunch": [
+            3
+          ],
+          "b_type": [
+            0
+          ],
+          "b_bid_to_ra": [
+            1
+          ],
+          "b_buyer_status": [
+            0
+          ],
+          "b_eval_type": [
+            0
+          ],
+          "final_start_date_sort": [
+            "2026-12-18T20:00:00Z"
+          ],
+          "final_end_date_sort": [
+            "2026-12-19T20:00:00Z"
+          ],
+          "bd_category_name": [
+            "LED Luminaire For Floodlight Conforming To IS 10322 (Part 5/Section 5) (V3),LED Luminaire For Road And Street Lights Conforming To IS 10322 (Part 5/Section 3) (V3),XLPE Cable for Working Voltage up to and Including 1.1 KV Marked To IS 7098 (Part 1)"
+          ],
+          "b_is_custom_item": [
+            0
+          ],
+          "b_bid_number_parent": [
+            "GEM/2026/B/8124588"
+          ],
+          "b_id_parent": [
+            9993948
+          ],
+          "is_high_value": [
+            false
+          ],
+          "b_ra_to_bid": [
+            1
+          ],
+          "ra_b_status": [
+            1
+          ],
+          "b_is_inactive": [
+            0
+          ],
+          "ra_b_buyer_status": [
+            2
+          ],
+          "b_cat_id": [
+            "home_el05420327_ligh_exte_le66054140,home_el05420327_ligh_exte_le13704051,home_powe_elec_elec_xl32325872"
+          ],
+          "b.b_created_by": [
+            "buycon6.sdp.gj@gembuyer.in"
+          ],
+          "ba_is_single_packet": [
+            0
+          ],
+          "ba_is_global_tendering": [
+            0
+          ],
+          "ba_is_limited_tendering": [
+            0
+          ],
+          "is_rc_bid": [
+            0
+          ],
+          "ba_official_details_deptName": [
+            "Panchayats and Rural Housing Department Gujarat"
+          ],
+          "bid_schedule": [],
+          "parent_bid_schedule": []
+        },
+        {
+          "id": "10322152",
+          "b_id": [
+            10322152
+          ],
+          "b_bid_number": [
+            "GEM/2026/R/791188"
+          ],
+          "b_category_name": [
+            "Octagonal Pole (V2),LED Luminaire For Road And Street Lights Conforming To IS 10322 (Part 5/Section"
+          ],
+          "b_total_quantity": [
+            420
+          ],
+          "b_status": [
+            1
+          ],
+          "b_bid_type": [
+            2
+          ],
+          "b_is_bunch": [
+            3
+          ],
+          "b_type": [
+            0
+          ],
+          "b_bid_to_ra": [
+            1
+          ],
+          "b_buyer_status": [
+            0
+          ],
+          "b_eval_type": [
+            0
+          ],
+          "final_start_date_sort": [
+            "2026-12-18T20:00:00Z"
+          ],
+          "final_end_date_sort": [
+            "2026-12-19T20:00:00Z"
+          ],
+          "bd_category_name": [
+            "Octagonal Pole (V2),LED Luminaire For Road And Street Lights Conforming To IS 10322 (Part 5/Section 3) (V3),XLPE Cable for Working Voltage up to and Including 1.1 KV Marked To IS 7098 (Part 1)"
+          ],
+          "b_is_custom_item": [
+            0
+          ],
+          "b_bid_number_parent": [
+            "GEM/2026/B/8250484"
+          ],
+          "b_id_parent": [
+            10138488
+          ],
+          "is_high_value": [
+            false
+          ],
+          "b_ra_to_bid": [
+            1
+          ],
+          "ra_b_status": [
+            1
+          ],
+          "b_is_inactive": [
+            0
+          ],
+          "ra_b_buyer_status": [
+            2
+          ],
+          "b_cat_id": [
+            "home_el05420327_ligh_port_oc40878326,home_el05420327_ligh_exte_le13704051,home_powe_elec_elec_xl32325872"
+          ],
+          "b.b_created_by": [
+            "buycon6.sdp.gj@gembuyer.in"
+          ],
+          "ba_is_single_packet": [
+            0
+          ],
+          "ba_is_global_tendering": [
+            0
+          ],
+          "ba_is_limited_tendering": [
+            0
+          ],
+          "is_rc_bid": [
+            0
+          ],
+          "ba_official_details_deptName": [
+            "Panchayats and Rural Housing Department Gujarat"
+          ],
+          "bid_schedule": [],
+          "parent_bid_schedule": []
+        },
+        {
+          "id": "10322157",
+          "b_id": [
+            10322157
+          ],
+          "b_bid_number": [
+            "GEM/2026/R/791189"
+          ],
+          "b_category_name": [
+            "LED Luminaire For Road And Street Lights Conforming To IS 10322 (Part 5/Section 3) (V3),XLPE Cable "
+          ],
+          "b_total_quantity": [
+            560
+          ],
+          "b_status": [
+            1
+          ],
+          "b_bid_type": [
+            2
+          ],
+          "b_is_bunch": [
+            2
+          ],
+          "b_type": [
+            0
+          ],
+          "b_bid_to_ra": [
+            1
+          ],
+          "b_buyer_status": [
+            0
+          ],
+          "b_eval_type": [
+            0
+          ],
+          "final_start_date_sort": [
+            "2026-12-18T20:00:00Z"
+          ],
+          "final_end_date_sort": [
+            "2026-12-19T20:00:00Z"
+          ],
+          "bd_category_name": [
+            "LED Luminaire For Road And Street Lights Conforming To IS 10322 (Part 5/Section 3) (V3),XLPE Cable for Working Voltage up to and Including 1.1 KV Marked To IS 7098 (Part 1)"
+          ],
+          "b_is_custom_item": [
+            0
+          ],
+          "b_bid_number_parent": [
+            "GEM/2026/B/8250619"
+          ],
+          "b_id_parent": [
+            10138642
+          ],
+          "is_high_value": [
+            false
+          ],
+          "b_ra_to_bid": [
+            1
+          ],
+          "ra_b_status": [
+            1
+          ],
+          "b_is_inactive": [
+            0
+          ],
+          "ra_b_buyer_status": [
+            2
+          ],
+          "b_cat_id": [
+            "home_el05420327_ligh_exte_le13704051,home_powe_elec_elec_xl32325872"
+          ],
+          "b.b_created_by": [
+            "buycon6.sdp.gj@gembuyer.in"
+          ],
+          "ba_is_single_packet": [
+            0
+          ],
+          "ba_is_global_tendering": [
+            0
+          ],
+          "ba_is_limited_tendering": [
+            0
+          ],
+          "is_rc_bid": [
+            0
+          ],
+          "ba_official_details_deptName": [
+            "Panchayats and Rural Housing Department Gujarat"
+          ],
+          "bid_schedule": [],
+          "parent_bid_schedule": []
+        },
+        {
+          "id": "10326529",
+          "b_id": [
+            10326529
+          ],
+          "b_bid_number": [
+            "GEM/2026/B/8413139"
+          ],
+          "b_category_name": [
+            "LED Luminaire For Road And Street Lights Conforming To IS 10322 (Part 5/Section 3) (V3),LED Luminai"
+          ],
+          "b_total_quantity": [
+            1645
+          ],
+          "b_status": [
+            1
+          ],
+          "b_bid_type": [
+            1
+          ],
+          "b_is_bunch": [
+            9
+          ],
+          "b_type": [
+            0
+          ],
+          "b_bid_to_ra": [
+            0
+          ],
+          "b_buyer_status": [
+            0
+          ],
+          "b_eval_type": [
+            0
+          ],
+          "final_start_date_sort": [
+            "2026-12-18T16:55:10Z"
+          ],
+          "final_end_date_sort": [
+            "2026-12-28T17:00:00Z"
+          ],
+          "bd_category_name": [
+            "LED Luminaire For Road And Street Lights Conforming To IS 10322 (Part 5/Section 3) (V3),LED Luminaire For Road And Street Lights Conforming To IS 10322 (Part 5/Section 3) (V3),LED Luminaire For Floodlight Conforming To IS 10322 (Part 5/Section 5) (V3),LED Luminaire For Floodlight Conforming To IS 10322 (Part 5/Section 5) (V3),LED Luminaire For Floodlight Conforming To IS 10322 (Part 5/Section 5) (V3),LED Luminaire For Floodlight Conforming To IS 10322 (Part 5/Section 5) (V3),LED Batten Light (LED Tube Light) (V2),Self Ballasted LED Lamps (LED Bulb) Conforming to IS 16102 (Part 2) (V3),Self Ballasted LED Lamps (LED Bulb) Conforming to IS 16102 (Part 2) (V3)"
+          ],
+          "b_is_custom_item": [
+            0
+          ],
+          "is_high_value": [
+            false
+          ],
+          "b_ra_to_bid": [
+            1
+          ],
+          "b_is_inactive": [
+            0
+          ],
+          "b_cat_id": [
+            "home_el05420327_ligh_exte_le13704051,home_el05420327_ligh_exte_le66054140,home_el05420327_lamp_lamp_le24155786,home_el05420327_lamp_lamp_se47014418"
+          ],
+          "b.b_created_by": [
+            "xenelecttlw"
+          ],
+          "ba_is_single_packet": [
+            0
+          ],
+          "ba_is_global_tendering": [
+            0
+          ],
+          "ba_is_limited_tendering": [
+            0
+          ],
+          "is_rc_bid": [
+            0
+          ],
+          "ba_official_details_minName": [
+            "Ministry of Power"
+          ],
+          "ba_official_details_deptName": [
+            "Bhakra Beas Managemet Board "
+          ],
+          "bid_schedule": [],
+          "parent_bid_schedule": []
+        },
+        {
+          "id": "10309436",
+          "b_id": [
+            10309436
+          ],
+          "b_bid_number": [
+            "GEM/2026/B/8398207"
+          ],
+          "b_category_name": [
+            "LED Luminaire For Road And Street Lights Conforming To IS 10322 (Part 5/Section 3) (V3)"
+          ],
+          "b_total_quantity": [
+            380
+          ],
+          "b_status": [
+            1
+          ],
+          "b_bid_type": [
+            1
+          ],
+          "b_is_bunch": [
+            1
+          ],
+          "b_type": [
+            0
+          ],
+          "b_bid_to_ra": [
+            0
+          ],
+          "b_buyer_status": [
+            0
+          ],
+          "b_eval_type": [
+            0
+          ],
+          "final_start_date_sort": [
+            "2026-12-18T16:54:14Z"
+          ],
+          "final_end_date_sort": [
+            "2026-12-29T17:00:00Z"
+          ],
+          "bd_category_name": [
+            "LED Luminaire For Road And Street Lights Conforming To IS 10322 (Part 5/Section 3) (V3)"
+          ],
+          "b_is_custom_item": [
+            0
+          ],
+          "is_high_value": [
+            false
+          ],
+          "b_ra_to_bid": [
+            1
+          ],
+          "b_is_inactive": [
+            0
+          ],
+          "b_cat_id": [
+            "home_el05420327_ligh_exte_le13704051"
+          ],
+          "b.b_created_by": [
+            "tdoupleta"
+          ],
+          "ba_is_single_packet": [
+            0
+          ],
+          "ba_is_global_tendering": [
+            0
+          ],
+          "ba_is_limited_tendering": [
+            0
+          ],
+          "is_rc_bid": [
+            0
+          ],
+          "ba_official_details_deptName": [
+            "Panchayats and Rural Housing Department Gujarat"
+          ],
+          "bid_schedule": [],
+          "parent_bid_schedule": []
+        }
+      ]
+    }
+  }
+}
