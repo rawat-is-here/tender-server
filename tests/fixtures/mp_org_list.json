@@ -1,0 +1,1204 @@
+{
+  "dropdownList": [
+    {
+      "id": 379,
+      "stringValue": "Admission And Fee Regulatory Committee Bhopal"
+    },
+    {
+      "id": 130,
+      "stringValue": "Atal Bihari Vajpayee Hindi Vishwavidhyalaya"
+    },
+    {
+      "id": 360,
+      "stringValue": "Atal Bihari Vajpayee Institute of Good Governance and policy Analysis Bhopal"
+    },
+    {
+      "id": 89,
+      "stringValue": "Atal Indore City Transport Services Ltd - Indore"
+    },
+    {
+      "id": 136,
+      "stringValue": "Awadhesh Pratap Singh University - Rewa"
+    },
+    {
+      "id": 229,
+      "stringValue": "AYURVED COLLEGE JABALPUR"
+    },
+    {
+      "id": 187,
+      "stringValue": "Ayurved College Rewa"
+    },
+    {
+      "id": 85,
+      "stringValue": "Barkatullah University"
+    },
+    {
+      "id": 66,
+      "stringValue": "Bhopal City Link Limited"
+    },
+    {
+      "id": 76,
+      "stringValue": "Bhopal Co-Operative Central Bank Ltd"
+    },
+    {
+      "id": 8,
+      "stringValue": "Bhopal Gas Tragedy Relief and Rehabilitation"
+    },
+    {
+      "id": 264,
+      "stringValue": "Bhopal Haat Vipnan Samiti"
+    },
+    {
+      "id": 22,
+      "stringValue": "Board of Secondary Education"
+    },
+    {
+      "id": 71,
+      "stringValue": "Capital Project Administration"
+    },
+    {
+      "id": 373,
+      "stringValue": "Center for Research and Industrial Staff Performance (CRISP)"
+    },
+    {
+      "id": 318,
+      "stringValue": "Centre For Enterpreneurship Development Madhya Pradesh"
+    },
+    {
+      "id": 266,
+      "stringValue": "Chhindwara University - Chhindwara"
+    },
+    {
+      "id": 74,
+      "stringValue": "Commissioner - Commercial Tax"
+    },
+    {
+      "id": 87,
+      "stringValue": "Commissioner Land Records and Settlement"
+    },
+    {
+      "id": 361,
+      "stringValue": "Commissioner Scheduled Caste Development"
+    },
+    {
+      "id": 372,
+      "stringValue": "Commissioner Transport Gwalior"
+    },
+    {
+      "id": 12,
+      "stringValue": "Controller Govt. Printing and Stationery"
+    },
+    {
+      "id": 237,
+      "stringValue": "Controller of Legal Metrology(Weights and Measures)"
+    },
+    {
+      "id": 93,
+      "stringValue": "Dean Rak College of Agriculture - Sehore"
+    },
+    {
+      "id": 116,
+      "stringValue": "Department of Cooperation"
+    },
+    {
+      "id": 113,
+      "stringValue": "Department of Higher Education"
+    },
+    {
+      "id": 125,
+      "stringValue": "Department of Law and Legislative Affairs"
+    },
+    {
+      "id": 270,
+      "stringValue": "Development Commissioner Bhopal"
+    },
+    {
+      "id": 30,
+      "stringValue": "Devi Ahilya Vishwavidyalaya - Indore"
+    },
+    {
+      "id": 141,
+      "stringValue": "Dewas City Transport Services Ltd"
+    },
+    {
+      "id": 368,
+      "stringValue": "Dharmashashtra National Law University-Jabalpur"
+    },
+    {
+      "id": 232,
+      "stringValue": "DIRECTORATE AYUSH"
+    },
+    {
+      "id": 83,
+      "stringValue": "Directorate Farmer Welfare And Agriculture Development"
+    },
+    {
+      "id": 426,
+      "stringValue": "Directorate of Agriculture Engineering"
+    },
+    {
+      "id": 80,
+      "stringValue": "Directorate of Animal Husbandry"
+    },
+    {
+      "id": 101,
+      "stringValue": "Directorate of Archaeology - Archives and Museums"
+    },
+    {
+      "id": 52,
+      "stringValue": "Directorate of Aviation"
+    },
+    {
+      "id": 265,
+      "stringValue": "Directorate of Culture"
+    },
+    {
+      "id": 274,
+      "stringValue": "Directorate of Denotified Nomadic and Semi Nomadic Tribal Development Bhopal"
+    },
+    {
+      "id": 392,
+      "stringValue": "Directorate of Economics and Statistics"
+    },
+    {
+      "id": 378,
+      "stringValue": "Directorate of Employment"
+    },
+    {
+      "id": 365,
+      "stringValue": "Directorate of Estate"
+    },
+    {
+      "id": 381,
+      "stringValue": "Directorate of Financial Management Information System"
+    },
+    {
+      "id": 55,
+      "stringValue": "Directorate of Fisheries"
+    },
+    {
+      "id": 238,
+      "stringValue": "Directorate of Food Civil Supplies and Consumer Protection"
+    },
+    {
+      "id": 11,
+      "stringValue": "Directorate of Geology and Mining"
+    },
+    {
+      "id": 106,
+      "stringValue": "Directorate of Health Services"
+    },
+    {
+      "id": 188,
+      "stringValue": "Directorate of Horticulture and Farm Forestry"
+    },
+    {
+      "id": 123,
+      "stringValue": "Directorate of Horticulture and Food Processing"
+    },
+    {
+      "id": 388,
+      "stringValue": "Directorate of Industrial Health and Safety"
+    },
+    {
+      "id": 260,
+      "stringValue": "Directorate of Industries"
+    },
+    {
+      "id": 385,
+      "stringValue": "Directorate of Institutional Finance"
+    },
+    {
+      "id": 156,
+      "stringValue": "Directorate of Local Fund Audit Cell"
+    },
+    {
+      "id": 47,
+      "stringValue": "Directorate of Medical Education"
+    },
+    {
+      "id": 183,
+      "stringValue": "Directorate of Panchayati Raj"
+    },
+    {
+      "id": 103,
+      "stringValue": "Directorate of Public Instruction"
+    },
+    {
+      "id": 38,
+      "stringValue": "Directorate of Public Prosecution"
+    },
+    {
+      "id": 88,
+      "stringValue": "Directorate of Public Relation"
+    },
+    {
+      "id": 394,
+      "stringValue": "Directorate of Religious Trust and Endowments-Ujjain"
+    },
+    {
+      "id": 235,
+      "stringValue": "Directorate of Sericulture M.P."
+    },
+    {
+      "id": 115,
+      "stringValue": "Directorate of Skill Development"
+    },
+    {
+      "id": 224,
+      "stringValue": "Directorate of Social Justice and Welfare"
+    },
+    {
+      "id": 100,
+      "stringValue": "Directorate of Technical Education"
+    },
+    {
+      "id": 65,
+      "stringValue": "Directorate of Town And Country Planning"
+    },
+    {
+      "id": 27,
+      "stringValue": "Directorate Of Women and Child Development"
+    },
+    {
+      "id": 62,
+      "stringValue": "Directorate Sports and Youth Welfare"
+    },
+    {
+      "id": 28,
+      "stringValue": "Directorate Urban Administration and Development"
+    },
+    {
+      "id": 91,
+      "stringValue": "Director General of Prisons and Correctional Services"
+    },
+    {
+      "id": 242,
+      "stringValue": "Dir. Pension Provident Fund and Insaurance - Bhopal"
+    },
+    {
+      "id": 364,
+      "stringValue": "Disaster Management Instituite"
+    },
+    {
+      "id": 160,
+      "stringValue": "District Central Cooperative Bank - Dhar"
+    },
+    {
+      "id": 102,
+      "stringValue": "District Collectorate"
+    },
+    {
+      "id": 112,
+      "stringValue": "District Cooperative Central Bank Ltd. - Hoshangabad"
+    },
+    {
+      "id": 271,
+      "stringValue": "District Education office-Datia"
+    },
+    {
+      "id": 277,
+      "stringValue": "District Education Officer Office Neemuch"
+    },
+    {
+      "id": 355,
+      "stringValue": "District Education Offices"
+    },
+    {
+      "id": 322,
+      "stringValue": "District Education Office - Singrauli"
+    },
+    {
+      "id": 423,
+      "stringValue": "District Institute of Education and Training Gwalior"
+    },
+    {
+      "id": 124,
+      "stringValue": "Economic Offences Wing"
+    },
+    {
+      "id": 34,
+      "stringValue": "ELECTRICAL INSPECTORATE"
+    },
+    {
+      "id": 108,
+      "stringValue": "Employees State Insurance Services"
+    },
+    {
+      "id": 29,
+      "stringValue": "Engineer-in-Chief - Water Resources Department"
+    },
+    {
+      "id": 262,
+      "stringValue": "Environmental Planning and Coordination Organization - EPCO"
+    },
+    {
+      "id": 75,
+      "stringValue": "Excise Department"
+    },
+    {
+      "id": 246,
+      "stringValue": "Food and Drugs Administration MP"
+    },
+    {
+      "id": 234,
+      "stringValue": "General Administration Department - Registrar"
+    },
+    {
+      "id": 46,
+      "stringValue": "Government Girls College - Katni"
+    },
+    {
+      "id": 414,
+      "stringValue": "Government Homeopathy Medical College and Hospital - Bhopal -M P"
+    },
+    {
+      "id": 186,
+      "stringValue": "Government Malharashram Higher Secondary School - Indore"
+    },
+    {
+      "id": 383,
+      "stringValue": "Government of Madhya Pradesh Parliamentary Affairs Department"
+    },
+    {
+      "id": 162,
+      "stringValue": "Governor House"
+    },
+    {
+      "id": 433,
+      "stringValue": "Governors Secretariate- Lok Bhawan BHOPAL"
+    },
+    {
+      "id": 240,
+      "stringValue": "Govt. Autonomous Ayurved College and Hospital- Gwalior M.P"
+    },
+    {
+      "id": 243,
+      "stringValue": "Govt. Dhanwantari Ayurved College - Ujjain"
+    },
+    {
+      "id": 163,
+      "stringValue": "Gwalior Vyapar Mela Pradhikaran - GVMP"
+    },
+    {
+      "id": 61,
+      "stringValue": "High Court of Madhya Pradesh"
+    },
+    {
+      "id": 104,
+      "stringValue": "Homeguard Civil Defence and Disaster Management"
+    },
+    {
+      "id": 370,
+      "stringValue": "H.S.Z.H. Govt.(Auto) Unani Medical College-Bhopal"
+    },
+    {
+      "id": 227,
+      "stringValue": "Indore Tourism Promotion Council"
+    },
+    {
+      "id": 236,
+      "stringValue": "Inspector General of Registration and Stamps"
+    },
+    {
+      "id": 68,
+      "stringValue": "Integrated Cooperative Development Project"
+    },
+    {
+      "id": 134,
+      "stringValue": "Jabalpur City Transport Services Limited"
+    },
+    {
+      "id": 269,
+      "stringValue": "Jabalpur Garment and Fashion Design Cluster Association"
+    },
+    {
+      "id": 78,
+      "stringValue": "Jawaharlal Nehru Krishi Vishwa Vidyalaya"
+    },
+    {
+      "id": 283,
+      "stringValue": "Jila Sahakari Kendriya Bank Maryadit Balaghat"
+    },
+    {
+      "id": 434,
+      "stringValue": "Jila Sahakari Kendriya  Bank Maryadit - Narmadapuram"
+    },
+    {
+      "id": 395,
+      "stringValue": "Jila Sahakari Kendriya Bank Maryadit - Tikamgarh"
+    },
+    {
+      "id": 412,
+      "stringValue": "Jila Sahakari Kendriya Bank Maryadit - Vidisha"
+    },
+    {
+      "id": 393,
+      "stringValue": "Jila Sahakari Kendriya Bank Marydit Mandla"
+    },
+    {
+      "id": 230,
+      "stringValue": "Jila Sahakari Sangh Maryadit- Gwalior"
+    },
+    {
+      "id": 319,
+      "stringValue": "Jila Sahkari kendriya Bank Maryadit Shahdol"
+    },
+    {
+      "id": 272,
+      "stringValue": "Jila Sahkari Kendriya Bank Maryadit Shajapur"
+    },
+    {
+      "id": 366,
+      "stringValue": "Jila Sahkari Kendriya Bank Marydit- Guna"
+    },
+    {
+      "id": 367,
+      "stringValue": "Jila Sahkari Kendriya Bank Marydit- Shivpuri"
+    },
+    {
+      "id": 369,
+      "stringValue": "Jila Sahkari Kendriya Bank Marydit - Ujjain"
+    },
+    {
+      "id": 119,
+      "stringValue": "Jiwaji University - Gwalior"
+    },
+    {
+      "id": 405,
+      "stringValue": "KRANTISURYA TANTYA BHIL UNIVERSITY - KHARGONE"
+    },
+    {
+      "id": 408,
+      "stringValue": "Krantivir Tatya Tope Vishwavidyalaya - Guna M P"
+    },
+    {
+      "id": 404,
+      "stringValue": "Krsntisurya Tantya Bhil University- Khargone"
+    },
+    {
+      "id": 268,
+      "stringValue": "Maa Chamunda Shaskiya Devsthaan Prabandhan Samiti - Dewas"
+    },
+    {
+      "id": 241,
+      "stringValue": "Maa Sharda Devi Mandir Prabhandh Samitee Maihar"
+    },
+    {
+      "id": 255,
+      "stringValue": "Madhav Instituite of Technology and Science Gwalior-World Bank Tender"
+    },
+    {
+      "id": 79,
+      "stringValue": "Madhya Pradesh Agency for Promotion of Information Technology"
+    },
+    {
+      "id": 382,
+      "stringValue": "Madhya Pradesh Backward Classes Welfare Commission"
+    },
+    {
+      "id": 96,
+      "stringValue": "Madhya Pradesh Bhawan"
+    },
+    {
+      "id": 159,
+      "stringValue": "Madhya Pradesh Bhawan Mumbai"
+    },
+    {
+      "id": 129,
+      "stringValue": "Madhya Pradesh Board of Revenue"
+    },
+    {
+      "id": 273,
+      "stringValue": "Madhya Pradesh Eco Tourism Development Board"
+    },
+    {
+      "id": 190,
+      "stringValue": "Madhya Pradesh Financial Corporation - Indore"
+    },
+    {
+      "id": 415,
+      "stringValue": "Madhya Pradesh Human Rights Commission"
+    },
+    {
+      "id": 223,
+      "stringValue": "Madhya Pradesh Industrial Development Corporation Limited"
+    },
+    {
+      "id": 3,
+      "stringValue": "Madhya Pradesh Jal Nigam Maryadit"
+    },
+    {
+      "id": 36,
+      "stringValue": "Madhya Pradesh Madhya Kshetra Vidyut Vitaran Company Limited"
+    },
+    {
+      "id": 53,
+      "stringValue": "Madhya Pradesh Madhyam"
+    },
+    {
+      "id": 376,
+      "stringValue": "Madhya Pradesh Paramedical Council"
+    },
+    {
+      "id": 44,
+      "stringValue": "Madhya Pradesh Paschim Kshetra Vidyut Vitran Company Ltd"
+    },
+    {
+      "id": 7,
+      "stringValue": "Madhya Pradesh Poorv Kshetra Vidyut Vitaran Company Limited"
+    },
+    {
+      "id": 6,
+      "stringValue": "Madhya Pradesh Power Generating Company Limited"
+    },
+    {
+      "id": 281,
+      "stringValue": "Madhya Pradesh Power Management Company Limited-Jabalpur"
+    },
+    {
+      "id": 45,
+      "stringValue": "Madhya Pradesh Public Health Services Corporation Ltd."
+    },
+    {
+      "id": 138,
+      "stringValue": "Madhya Pradesh Public Service Commission"
+    },
+    {
+      "id": 158,
+      "stringValue": "Madhya Pradesh Rajya Aajeevika Forum"
+    },
+    {
+      "id": 397,
+      "stringValue": "Madhya Pradesh Rajya Niti Aayog"
+    },
+    {
+      "id": 435,
+      "stringValue": "Madhya Pradesh Rajya Sehkari Beej Utpadak Evam Vipnan Sangh Maryadit"
+    },
+    {
+      "id": 357,
+      "stringValue": "Madhya Pradesh Rajya Van Vikas Nigam Ltd."
+    },
+    {
+      "id": 5,
+      "stringValue": "Madhya Pradesh Road Development Corporation Limited"
+    },
+    {
+      "id": 146,
+      "stringValue": "Madhya Pradesh Road Development Corporation Limited - ADB Tenders"
+    },
+    {
+      "id": 4,
+      "stringValue": "Madhya Pradesh Rural Road Development Authority"
+    },
+    {
+      "id": 137,
+      "stringValue": "Madhya Pradesh Rural Roads Development Authority - World Bank Tenders"
+    },
+    {
+      "id": 358,
+      "stringValue": "Madhya Pradesh State Asset Management Company Ltd."
+    },
+    {
+      "id": 362,
+      "stringValue": "Madhya Pradesh State Bio Diversity Board"
+    },
+    {
+      "id": 387,
+      "stringValue": "Madhya Pradesh State Disaster Management Authority"
+    },
+    {
+      "id": 31,
+      "stringValue": "Madhya Pradesh State Electronics Development Corporation Ltd."
+    },
+    {
+      "id": 131,
+      "stringValue": "Madhya Pradesh State Employment Guarantee Council"
+    },
+    {
+      "id": 10,
+      "stringValue": "Madhya Pradesh State Mining Corporation Ltd"
+    },
+    {
+      "id": 161,
+      "stringValue": "Madhya Pradesh State Protocol Office"
+    },
+    {
+      "id": 127,
+      "stringValue": "Madhya Pradesh State Seeds and Farm Development Corporation"
+    },
+    {
+      "id": 256,
+      "stringValue": "Madhya Pradesh State Tech. e-Panchayat Society- MPSTEPS"
+    },
+    {
+      "id": 254,
+      "stringValue": "Madhya Pradesh State Waqf Board Bhopal"
+    },
+    {
+      "id": 226,
+      "stringValue": "Madhya Pradesh Urban Development Company Limited - MDB Tenders"
+    },
+    {
+      "id": 142,
+      "stringValue": "Madhya Pradesh Urja Vikas Nigam Limitted"
+    },
+    {
+      "id": 424,
+      "stringValue": "Madhya Pradesh Yatri Parivahan and Infrastructure Ltd."
+    },
+    {
+      "id": 135,
+      "stringValue": "Maharaja Chhatrasal Bundelkhand University"
+    },
+    {
+      "id": 258,
+      "stringValue": "Maharishi Patanjali Sanskrit Sansthan"
+    },
+    {
+      "id": 111,
+      "stringValue": "Mahatma Gandhi Chitrakoot Gramodaya Vishwavidyalaya"
+    },
+    {
+      "id": 410,
+      "stringValue": "Mahatma Gandhi State Institute of Rural Development and Panchayat Raj - Jabalpur"
+    },
+    {
+      "id": 251,
+      "stringValue": "Makhanlal Chaturvedi National University of Journalism and Communication Bhopal"
+    },
+    {
+      "id": 154,
+      "stringValue": "Marketing and Warehousing Society Maryadit - Dabra"
+    },
+    {
+      "id": 59,
+      "stringValue": "Minor Forest Produce Processing and Research Center"
+    },
+    {
+      "id": 98,
+      "stringValue": "M.P. Bhoj (Open) University"
+    },
+    {
+      "id": 239,
+      "stringValue": "MP Building and other construction worker welfare board - Bhopal"
+    },
+    {
+      "id": 356,
+      "stringValue": "M.P. Building Development Corporation Ltd. Bhopal"
+    },
+    {
+      "id": 58,
+      "stringValue": "M.P. Council of Science and Technology"
+    },
+    {
+      "id": 384,
+      "stringValue": "MP Electricity Regulatory Commission"
+    },
+    {
+      "id": 77,
+      "stringValue": "M.P. Fisheries Federation - Bhopal"
+    },
+    {
+      "id": 84,
+      "stringValue": "MP Forest Department"
+    },
+    {
+      "id": 165,
+      "stringValue": "M.P. Hindi Granth Academy - MPHGA"
+    },
+    {
+      "id": 70,
+      "stringValue": "MP Housing and Infrastructure Development Board"
+    },
+    {
+      "id": 94,
+      "stringValue": "MP Industrial Development Corporation Limited"
+    },
+    {
+      "id": 321,
+      "stringValue": "MP Jan Abhiyan Parishad"
+    },
+    {
+      "id": 228,
+      "stringValue": "MP Khadi Tatha Gramodyog Board - Bhopal"
+    },
+    {
+      "id": 133,
+      "stringValue": "MP Labour Welfare Board"
+    },
+    {
+      "id": 42,
+      "stringValue": "MP Laghu Udyog Nigam Ltd"
+    },
+    {
+      "id": 377,
+      "stringValue": "MP Lokayukt Organisation"
+    },
+    {
+      "id": 140,
+      "stringValue": "M.P. Medical Science University - Jabalpur"
+    },
+    {
+      "id": 17,
+      "stringValue": "MP Police"
+    },
+    {
+      "id": 39,
+      "stringValue": "MP Police Housing and  Infrastructure Development Corporation Ltd"
+    },
+    {
+      "id": 139,
+      "stringValue": "MP Pollution Control Board"
+    },
+    {
+      "id": 32,
+      "stringValue": "MP Power Transmission Co. Ltd."
+    },
+    {
+      "id": 121,
+      "stringValue": "M P Rajya Sahakari Bank Maryadit - Bhopal"
+    },
+    {
+      "id": 231,
+      "stringValue": "M.P. REAL ESTATE APPELLATE TRIBUNAL -  BHOPAL"
+    },
+    {
+      "id": 118,
+      "stringValue": "MP Real Estate Regulatory Authority"
+    },
+    {
+      "id": 82,
+      "stringValue": "MP State Agricultural Marketing Board"
+    },
+    {
+      "id": 24,
+      "stringValue": "MP State Agro Industries Corporation Limited"
+    },
+    {
+      "id": 359,
+      "stringValue": "M.P. State Aids Control Society"
+    },
+    {
+      "id": 114,
+      "stringValue": "M P State Bamboo Mission"
+    },
+    {
+      "id": 51,
+      "stringValue": "MP State Civil Supplies Corporation Limited"
+    },
+    {
+      "id": 60,
+      "stringValue": "MP State Co-Operative Consumer Federation Ltd."
+    },
+    {
+      "id": 15,
+      "stringValue": "MP State Cooperative Dairy Federation"
+    },
+    {
+      "id": 97,
+      "stringValue": "MP State Co-Operative Housing Federation Ltd"
+    },
+    {
+      "id": 374,
+      "stringValue": "M. P. State Cooperative Union Ltd.- Bhopal"
+    },
+    {
+      "id": 18,
+      "stringValue": "MP State Coperative Marketing Federation Ltd."
+    },
+    {
+      "id": 252,
+      "stringValue": "M.P. State Election Commission"
+    },
+    {
+      "id": 105,
+      "stringValue": "MP State Livestock and Poultry Development Corporation"
+    },
+    {
+      "id": 25,
+      "stringValue": "M.P.State Minor Forest Produce Cooperative Federation Limited"
+    },
+    {
+      "id": 275,
+      "stringValue": "M.P. State Open School Education Board"
+    },
+    {
+      "id": 425,
+      "stringValue": "MP State Organic Certification Agency"
+    },
+    {
+      "id": 320,
+      "stringValue": "M.P.State Rural Livelihoods Mission"
+    },
+    {
+      "id": 9,
+      "stringValue": "M.P. State Seed Certification Agency"
+    },
+    {
+      "id": 406,
+      "stringValue": "M P State Sericulture Development and Trading Co-op Federation Ltd"
+    },
+    {
+      "id": 41,
+      "stringValue": "MP State Tourism Development Corporation Ltd."
+    },
+    {
+      "id": 245,
+      "stringValue": "M.P. Textbook Corporation - Bhopal"
+    },
+    {
+      "id": 54,
+      "stringValue": "M.P. Tourism Board"
+    },
+    {
+      "id": 427,
+      "stringValue": "M P Vidhan Sabha"
+    },
+    {
+      "id": 50,
+      "stringValue": "MP Warehousing and Logistics Corporation"
+    },
+    {
+      "id": 72,
+      "stringValue": "MP Water and Land Management Institute"
+    },
+    {
+      "id": 375,
+      "stringValue": "M.P. Work Quality Counsil - Bhopal"
+    },
+    {
+      "id": 164,
+      "stringValue": "Nanaji Deshmukh Veterinary Science University"
+    },
+    {
+      "id": 244,
+      "stringValue": "Narmada Basin Projects Company Ltd."
+    },
+    {
+      "id": 40,
+      "stringValue": "Narmada Valley Development Authority"
+    },
+    {
+      "id": 411,
+      "stringValue": "NAVAL SINGH SAHAKARI SHAKKAR KARKHANA MARYADIT-BURHANPUR"
+    },
+    {
+      "id": 1,
+      "stringValue": "NIC"
+    },
+    {
+      "id": 419,
+      "stringValue": "NICT1"
+    },
+    {
+      "id": 253,
+      "stringValue": "Office of Commissioner New and Renewable Energy"
+    },
+    {
+      "id": 278,
+      "stringValue": "Office of Commissioner of Treasury and Accounts"
+    },
+    {
+      "id": 407,
+      "stringValue": "Office of the Labour Commissioner Indore M P"
+    },
+    {
+      "id": 284,
+      "stringValue": "Pradhaan Mantri Poshan Shakti Nirmaan Yojna"
+    },
+    {
+      "id": 429,
+      "stringValue": "Prathmik Krishi Sakh Sahkari Samiti -Khamkheda - Vidisha"
+    },
+    {
+      "id": 189,
+      "stringValue": "Primary Agricultural Credit Cooperative Society Maryadit - Sabalgarh"
+    },
+    {
+      "id": 263,
+      "stringValue": "Primary Agricultural Credit Societies Cooperative- Lateri"
+    },
+    {
+      "id": 280,
+      "stringValue": "Primary Agriculture Credit Cooperative Society Awantipur Badodiya"
+    },
+    {
+      "id": 279,
+      "stringValue": "Primary Agriculture Credit Cooperative Society - Maksi"
+    },
+    {
+      "id": 153,
+      "stringValue": "Primary Agriculture Credit Cooperative Society Maryadit - Bhonpura"
+    },
+    {
+      "id": 176,
+      "stringValue": "Primary Agriculture Credit Cooperative Society Maryadit - Chaina"
+    },
+    {
+      "id": 145,
+      "stringValue": "Primary Agriculture Credit Cooperative Society Maryadit - Dhondha"
+    },
+    {
+      "id": 171,
+      "stringValue": "Primary Agriculture Credit Cooperative Society Maryadit Dikhatpura"
+    },
+    {
+      "id": 169,
+      "stringValue": "Primary Agriculture Credit Cooperative Society Maryadit - Galetha"
+    },
+    {
+      "id": 155,
+      "stringValue": "Primary Agriculture Credit Cooperative Society Maryadit - Gohinda"
+    },
+    {
+      "id": 120,
+      "stringValue": "Primary Agriculture Credit Cooperative Society Maryadit - Jaitpurnurabad"
+    },
+    {
+      "id": 149,
+      "stringValue": "Primary Agriculture Credit Cooperative Society Maryadit - Jarah"
+    },
+    {
+      "id": 172,
+      "stringValue": "Primary Agriculture Credit Cooperative Society Maryadit Kanhar"
+    },
+    {
+      "id": 144,
+      "stringValue": "Primary Agriculture Credit Cooperative Society Maryadit - Lallu Basai"
+    },
+    {
+      "id": 174,
+      "stringValue": "Primary Agriculture Credit Cooperative Society Maryadit Mamchon"
+    },
+    {
+      "id": 170,
+      "stringValue": "Primary Agriculture Credit Cooperative Society Maryadit Pachokhara"
+    },
+    {
+      "id": 173,
+      "stringValue": "Primary Agriculture Credit Cooperative Society Maryadit Rached"
+    },
+    {
+      "id": 175,
+      "stringValue": "Primary Agriculture Credit Cooperative Society Maryadit - Rampurkalan"
+    },
+    {
+      "id": 177,
+      "stringValue": "Primary Agriculture Credit Cooperative Society Maryadit - Ranhera"
+    },
+    {
+      "id": 225,
+      "stringValue": "Primary Agriculture Credit Cooperative Society Maryadit - Sangoli"
+    },
+    {
+      "id": 152,
+      "stringValue": "Primary Agriculture Credit Cooperative Society Maryadit - Sankhini"
+    },
+    {
+      "id": 168,
+      "stringValue": "Primary Agriculture Credit Cooperative Society Maryadit Thara"
+    },
+    {
+      "id": 143,
+      "stringValue": "Primary Agriculture Credit Cooperative Society - Usait Ka Pura"
+    },
+    {
+      "id": 178,
+      "stringValue": "Primary Agriculture Credit Cooprative Society Maryadit Javrol"
+    },
+    {
+      "id": 181,
+      "stringValue": "Primary Agriculture Credit Cooprative Society Maryadit - Kulholi"
+    },
+    {
+      "id": 180,
+      "stringValue": "Primary Agriculture Credit Cooprative Society Maryadit Lulholi"
+    },
+    {
+      "id": 179,
+      "stringValue": "Primary Agriculture Credit Cooprative Society Maryadit Rithona"
+    },
+    {
+      "id": 166,
+      "stringValue": "Primary Agriculture Credit Coopretive Society Maryadit - Rached"
+    },
+    {
+      "id": 317,
+      "stringValue": "Primary Agriculture Credit Society - Shujalpur"
+    },
+    {
+      "id": 249,
+      "stringValue": "Principal Revenue Commissioner"
+    },
+    {
+      "id": 110,
+      "stringValue": "Professional Examination Board"
+    },
+    {
+      "id": 150,
+      "stringValue": "Pt. Khushilal Sharma Government (Autonomous) Ayurveda College and Institute"
+    },
+    {
+      "id": 248,
+      "stringValue": "PT. S.N. Shukla Unverversity Shehdol"
+    },
+    {
+      "id": 267,
+      "stringValue": "Public Asset Management Department-PAM"
+    },
+    {
+      "id": 23,
+      "stringValue": "Public Health Engineering- O/o Engineer In Chief"
+    },
+    {
+      "id": 35,
+      "stringValue": "PWD-PIU"
+    },
+    {
+      "id": 26,
+      "stringValue": "PWD- Roads and Bridges"
+    },
+    {
+      "id": 396,
+      "stringValue": "Raja Mansingh Tomar Music and Art University"
+    },
+    {
+      "id": 107,
+      "stringValue": "Rajiv Gandhi Proudyogiki Vishwavidyalaya"
+    },
+    {
+      "id": 132,
+      "stringValue": "Rajmata Vijayaraje Scindia Krishi Vishwa Vidyalaya - Gwalior"
+    },
+    {
+      "id": 184,
+      "stringValue": "Rajya Shiksha Kendra M.P"
+    },
+    {
+      "id": 400,
+      "stringValue": "Rani Awantibai Lodhi Vishwavidhyalaya -Sagar"
+    },
+    {
+      "id": 185,
+      "stringValue": "Rani Durgavati Vishwavidyalaya - Jabalpur"
+    },
+    {
+      "id": 67,
+      "stringValue": "RCVP Noronha Academy of Administration and Management"
+    },
+    {
+      "id": 417,
+      "stringValue": "RELIEF COMMISSIONER OFFICE"
+    },
+    {
+      "id": 416,
+      "stringValue": "Relief Commissioner Officer"
+    },
+    {
+      "id": 37,
+      "stringValue": "Rewa Ultra Mega Solar Limited"
+    },
+    {
+      "id": 148,
+      "stringValue": "Rewa Ultra Mega Solar Limited - World Bank Tenders"
+    },
+    {
+      "id": 64,
+      "stringValue": "Rural Engineering Service"
+    },
+    {
+      "id": 233,
+      "stringValue": "Sanchi University of Buddhist-Indic Studies"
+    },
+    {
+      "id": 99,
+      "stringValue": "Sant Ravidas Hast Shilp Vikas Nigam"
+    },
+    {
+      "id": 386,
+      "stringValue": "SANT SHIROMANI RAVIDAS GLOBAL SKILLS PARK - BHOPAL"
+    },
+    {
+      "id": 126,
+      "stringValue": "Shree Mahakaleshwar Mandir Prabandh Samiti Ujjain"
+    },
+    {
+      "id": 413,
+      "stringValue": "Shri Devi Mandir Trust Salkanpur - Dist Sehore"
+    },
+    {
+      "id": 432,
+      "stringValue": "Shri Mamleshwar Mandir Prbandhan Samiti Omkareshwar"
+    },
+    {
+      "id": 431,
+      "stringValue": "Shri Omkareshwar Mandir Trust- Omkareshwar"
+    },
+    {
+      "id": 430,
+      "stringValue": "Shri Pitambara Peeth Datia"
+    },
+    {
+      "id": 128,
+      "stringValue": "State Agency for Public Services"
+    },
+    {
+      "id": 109,
+      "stringValue": "State Forest Research Institute"
+    },
+    {
+      "id": 69,
+      "stringValue": "State Institute of Agriculture Extension and Training"
+    },
+    {
+      "id": 259,
+      "stringValue": "State Level Employment and Training Center"
+    },
+    {
+      "id": 371,
+      "stringValue": "Suprintendent  M.P. STATE GARAGE"
+    },
+    {
+      "id": 276,
+      "stringValue": "Swachh Bharat Mission Gramin"
+    },
+    {
+      "id": 250,
+      "stringValue": "Swaraj Sansthaan Sanchlnalya"
+    },
+    {
+      "id": 247,
+      "stringValue": "The Alote Sahakari Vipran sanstha Alote"
+    },
+    {
+      "id": 21,
+      "stringValue": "THE CHIEF ELECTORAL OFFICER"
+    },
+    {
+      "id": 363,
+      "stringValue": "The National Law Instituite University - Bhopal"
+    },
+    {
+      "id": 282,
+      "stringValue": "Transport Commissioner- Madhya Pradesh"
+    },
+    {
+      "id": 401,
+      "stringValue": "Transport Department Vallabh Bhawan-Madhya Pradesh"
+    },
+    {
+      "id": 95,
+      "stringValue": "Tribal Affairs Department-MP"
+    },
+    {
+      "id": 261,
+      "stringValue": "Vidyut Vitaran Training and research Society Jabalpur"
+    },
+    {
+      "id": 57,
+      "stringValue": "Vikram University"
+    }
+  ]
+}
