@@ -1,0 +1,1432 @@
+{
+  "dropdownList": [
+    {
+      "id": 90,
+      "stringValue": "Agriculture Deptt - Commissioner"
+    },
+    {
+      "id": 186,
+      "stringValue": "AGRICULTURE UNIVERSITY- JODHPUR"
+    },
+    {
+      "id": 146,
+      "stringValue": "Agriculture University Kota"
+    },
+    {
+      "id": 371,
+      "stringValue": "AIOT Innovation Hub Foundation"
+    },
+    {
+      "id": 248,
+      "stringValue": "AJMER DEVELOPMENT AUTHORITY"
+    },
+    {
+      "id": 213,
+      "stringValue": "AJMER SMART CITY LTD"
+    },
+    {
+      "id": 57,
+      "stringValue": "Ajmer VVNL - MD"
+    },
+    {
+      "id": 89,
+      "stringValue": "Amber Development Authority"
+    },
+    {
+      "id": 40,
+      "stringValue": "Animal Husbandry - Director"
+    },
+    {
+      "id": 294,
+      "stringValue": "ANTI CURRUPTION BUREAU"
+    },
+    {
+      "id": 160,
+      "stringValue": "BARMER LIGNITE MINING COMPANY LIMITED"
+    },
+    {
+      "id": 240,
+      "stringValue": "BHIWADI INTEGRATED DEVELOPMENT AUTHORITY"
+    },
+    {
+      "id": 241,
+      "stringValue": "BIKANER TECHNICAL UNIVERSITY"
+    },
+    {
+      "id": 281,
+      "stringValue": "BIOFUEL AUTHORITY"
+    },
+    {
+      "id": 142,
+      "stringValue": "Board of Revenue Rajasthan"
+    },
+    {
+      "id": 121,
+      "stringValue": "Board Of Secondary Education Rajasthan- Ajmer"
+    },
+    {
+      "id": 62,
+      "stringValue": "BOCW Welfare Board"
+    },
+    {
+      "id": 133,
+      "stringValue": "Bureau of Investment Promotion"
+    },
+    {
+      "id": 68,
+      "stringValue": "CAD CHAMBAL, KOTA"
+    },
+    {
+      "id": 50,
+      "stringValue": "CE - CAD IGNP Bikaner"
+    },
+    {
+      "id": 268,
+      "stringValue": "CENTRE FOR ELECTRONIC GOVERNANCE"
+    },
+    {
+      "id": 221,
+      "stringValue": "CHILD RIGHTS DEPARTMENT"
+    },
+    {
+      "id": 84,
+      "stringValue": "Civil Aviation - Director"
+    },
+    {
+      "id": 283,
+      "stringValue": "CIVIL DEFENCE RAJASTHAN"
+    },
+    {
+      "id": 381,
+      "stringValue": "CIVIL SERVICES OFFICERS INSTITUTE"
+    },
+    {
+      "id": 365,
+      "stringValue": "COLONISATION DEPARTMENT- BIKANER"
+    },
+    {
+      "id": 23,
+      "stringValue": "Commercial Taxes Department"
+    },
+    {
+      "id": 214,
+      "stringValue": "CONSUMER AFFAIRS DEPARTMENT"
+    },
+    {
+      "id": 340,
+      "stringValue": "COOPERATIVE DEPARTMENT"
+    },
+    {
+      "id": 229,
+      "stringValue": "Department of College Education"
+    },
+    {
+      "id": 380,
+      "stringValue": "Department of Domestic and Overseas Rajasthani Affairs (DORA)"
+    },
+    {
+      "id": 307,
+      "stringValue": "Department of Employment"
+    },
+    {
+      "id": 172,
+      "stringValue": "Department of Information and Public Relations"
+    },
+    {
+      "id": 19,
+      "stringValue": "Department of  IT and C"
+    },
+    {
+      "id": 236,
+      "stringValue": "DEPARTMENT OF MEDICAL EDUCATION"
+    },
+    {
+      "id": 189,
+      "stringValue": "DEPARTMENT OF MINORITY AFFAIRS"
+    },
+    {
+      "id": 312,
+      "stringValue": "Department of Peace and Non- Violence"
+    },
+    {
+      "id": 127,
+      "stringValue": "Department of Planning"
+    },
+    {
+      "id": 105,
+      "stringValue": "Department of Prisons"
+    },
+    {
+      "id": 184,
+      "stringValue": "Department of Registration and Stamps"
+    },
+    {
+      "id": 259,
+      "stringValue": "Department of Sanskrit Education"
+    },
+    {
+      "id": 74,
+      "stringValue": "Department of Science and Technology"
+    },
+    {
+      "id": 126,
+      "stringValue": "Department of Tourism"
+    },
+    {
+      "id": 100,
+      "stringValue": "Deptt. of Archaeology and Museums"
+    },
+    {
+      "id": 83,
+      "stringValue": "Deptt. of Mines and Geology - Director"
+    },
+    {
+      "id": 118,
+      "stringValue": "Deptt. of Watershed Dev. and Soil Conservation"
+    },
+    {
+      "id": 129,
+      "stringValue": "Devasthan Department"
+    },
+    {
+      "id": 125,
+      "stringValue": "Directorate of Agriculture Marketing-Jaipur"
+    },
+    {
+      "id": 289,
+      "stringValue": "DIRECTORATE OF ECONOMICS AND STATISTICS"
+    },
+    {
+      "id": 282,
+      "stringValue": "DIRECTORATE OF LITERACY AND CONTINUING EDUCATION"
+    },
+    {
+      "id": 351,
+      "stringValue": "Directorate of Revenue Intelligence and Economic Offences"
+    },
+    {
+      "id": 188,
+      "stringValue": "Directorate of Treasuries and Accounts"
+    },
+    {
+      "id": 271,
+      "stringValue": "Disaster Management Relief and Civil Defence Department"
+    },
+    {
+      "id": 352,
+      "stringValue": "DISTRICT COLLECTOR AJEMR"
+    },
+    {
+      "id": 372,
+      "stringValue": "DISTRICT COLLECTOR ALWAR"
+    },
+    {
+      "id": 341,
+      "stringValue": "DISTRICT COLLECTORATE DAUSA"
+    },
+    {
+      "id": 368,
+      "stringValue": "DISTRICT COLLECTOR BALOTRA"
+    },
+    {
+      "id": 349,
+      "stringValue": "DISTRICT COLLECTOR BARAN"
+    },
+    {
+      "id": 367,
+      "stringValue": "DISTRICT COLLECTOR BEAWAR"
+    },
+    {
+      "id": 366,
+      "stringValue": "DISTRICT COLLECTOR BHARATPUR"
+    },
+    {
+      "id": 342,
+      "stringValue": "DISTRICT COLLECTOR BIKANER"
+    },
+    {
+      "id": 318,
+      "stringValue": "DISTRICT COLLECTOR BUNDI"
+    },
+    {
+      "id": 316,
+      "stringValue": "DISTRICT COLLECTOR CHITTORGARH"
+    },
+    {
+      "id": 373,
+      "stringValue": "DISTRICT COLLECTOR CHURU"
+    },
+    {
+      "id": 370,
+      "stringValue": "DISTRICT COLLECTOR DEEG"
+    },
+    {
+      "id": 348,
+      "stringValue": "DISTRICT COLLECTOR DIDWANA KUCHAMAN"
+    },
+    {
+      "id": 314,
+      "stringValue": "DISTRICT COLLECTOR HANUMANGARH"
+    },
+    {
+      "id": 297,
+      "stringValue": "DISTRICT COLLECTOR JAISALMER"
+    },
+    {
+      "id": 317,
+      "stringValue": "DISTRICT COLLECTOR JALORE"
+    },
+    {
+      "id": 343,
+      "stringValue": "DISTRICT COLLECTOR JHUNJHUNU"
+    },
+    {
+      "id": 358,
+      "stringValue": "DISTRICT COLLECTOR KARAULI"
+    },
+    {
+      "id": 369,
+      "stringValue": "DISTRICT COLLECTOR KHAIRTHAL-TIJARA"
+    },
+    {
+      "id": 319,
+      "stringValue": "DISTRICT COLLECTOR KOTA"
+    },
+    {
+      "id": 324,
+      "stringValue": "DISTRICT COLLECTOR NAGAUR"
+    },
+    {
+      "id": 290,
+      "stringValue": "District Collector office- Barmer"
+    },
+    {
+      "id": 325,
+      "stringValue": "DISTRICT COLLECTOR PALI"
+    },
+    {
+      "id": 337,
+      "stringValue": "DISTRICT COLLECTOR SAWAI MADHOPUR"
+    },
+    {
+      "id": 346,
+      "stringValue": "DISTRICT COLLECTOR SIKAR"
+    },
+    {
+      "id": 315,
+      "stringValue": "DISTRICT COLLECTOR SIROHI"
+    },
+    {
+      "id": 350,
+      "stringValue": "DISTRICT COLLECTOR SRI GANGANAGAR"
+    },
+    {
+      "id": 320,
+      "stringValue": "DISTRICT COLLECTOR TONK"
+    },
+    {
+      "id": 326,
+      "stringValue": "DISTRICT COLLECTOR UDAIPUR"
+    },
+    {
+      "id": 61,
+      "stringValue": "DLB"
+    },
+    {
+      "id": 29,
+      "stringValue": "DOP, Principal Secretary"
+    },
+    {
+      "id": 292,
+      "stringValue": "DR. BHIMRAO AMBEDKAR LAW UNIVERSITY- JAIPUR"
+    },
+    {
+      "id": 175,
+      "stringValue": "Dr. Sarvepalli Radhakrishnan Rajasthan Ayurved University-Jodhpur"
+    },
+    {
+      "id": 94,
+      "stringValue": "Dr. S.N.Medical College, Jodhpur"
+    },
+    {
+      "id": 36,
+      "stringValue": "Dy. Secy. - Ayush"
+    },
+    {
+      "id": 306,
+      "stringValue": "Eastern Rajasthan Canal Project Corporation Limited"
+    },
+    {
+      "id": 34,
+      "stringValue": "Election Department"
+    },
+    {
+      "id": 217,
+      "stringValue": "ELECTRICAL INSPECTORATE DEPARTMENT"
+    },
+    {
+      "id": 228,
+      "stringValue": "ELEMENTARY EDUCATION"
+    },
+    {
+      "id": 219,
+      "stringValue": "EMPLOYEE STATE INSURANCE SCHEME"
+    },
+    {
+      "id": 278,
+      "stringValue": "ENGINEERING COLLEGE AJMER-WORLD BANK BIDS"
+    },
+    {
+      "id": 277,
+      "stringValue": "ENGINEERING COLLEGE BARAN"
+    },
+    {
+      "id": 262,
+      "stringValue": "ENGINEERING COLLEGE BARMER"
+    },
+    {
+      "id": 280,
+      "stringValue": "ENGINEERING COLLEGE BIKANER- WORLD BANK BIDS"
+    },
+    {
+      "id": 375,
+      "stringValue": "ENGINEERING COLLEGE DHOLPUR"
+    },
+    {
+      "id": 357,
+      "stringValue": "ENGINEERING STAFF TRAINING INSTITUTE"
+    },
+    {
+      "id": 169,
+      "stringValue": "Excise Department"
+    },
+    {
+      "id": 182,
+      "stringValue": "Factories and Boilers Inspection Department"
+    },
+    {
+      "id": 48,
+      "stringValue": "Fisheries Department"
+    },
+    {
+      "id": 53,
+      "stringValue": "Food, Civil Supplies Department"
+    },
+    {
+      "id": 235,
+      "stringValue": "FOOD CRAFT INSTITUTE SUMERPUR- PALI"
+    },
+    {
+      "id": 52,
+      "stringValue": "Forest - PCCF (HoFF)"
+    },
+    {
+      "id": 65,
+      "stringValue": "GEC Bharatpur"
+    },
+    {
+      "id": 154,
+      "stringValue": "General Administrative Department (GAD)"
+    },
+    {
+      "id": 234,
+      "stringValue": "Gopalan Department"
+    },
+    {
+      "id": 258,
+      "stringValue": "GOVERNMENT ENGINEERING COLLEGE- AJMER"
+    },
+    {
+      "id": 223,
+      "stringValue": "GOVERNMENT ENGINEERING COLLEGE- BANSWARA"
+    },
+    {
+      "id": 176,
+      "stringValue": "GOVERNMENT ENGINEERING COLLEGE JHALAWAR"
+    },
+    {
+      "id": 220,
+      "stringValue": "GOVIND GURU TRIBAL UNIVERSITY- BANSWARA"
+    },
+    {
+      "id": 180,
+      "stringValue": "Govt. Engineering College Bikaner"
+    },
+    {
+      "id": 91,
+      "stringValue": "Govt. Medical College, Kota"
+    },
+    {
+      "id": 192,
+      "stringValue": "GOVT. WOMEN ENGINEERING COLLEGE- AJMER"
+    },
+    {
+      "id": 114,
+      "stringValue": "Ground Water Department"
+    },
+    {
+      "id": 273,
+      "stringValue": "HARIDEV JOSHI UNIVERSITY OF JOURNALISM AND MASS COMMUNICATION"
+    },
+    {
+      "id": 163,
+      "stringValue": "HCM- Rajasthan State Institute of Public Adminstration"
+    },
+    {
+      "id": 147,
+      "stringValue": "Heritage Protection and Promotion Authority of Rajasthan"
+    },
+    {
+      "id": 191,
+      "stringValue": "HOMOEOPATHY CHIKITSA VIBHAG"
+    },
+    {
+      "id": 33,
+      "stringValue": "Horticulture Department"
+    },
+    {
+      "id": 39,
+      "stringValue": "ICDS - Director"
+    },
+    {
+      "id": 82,
+      "stringValue": "IEC Department"
+    },
+    {
+      "id": 79,
+      "stringValue": "IGNP"
+    },
+    {
+      "id": 167,
+      "stringValue": "Indira Gandhi Panchayati Raj and Gramin Vikas sansthan"
+    },
+    {
+      "id": 246,
+      "stringValue": "INDUSTRIES DEPARTMENT"
+    },
+    {
+      "id": 197,
+      "stringValue": "JAGADGURU RAMANANDACHARYA RAJASTHAN SANSKRIT UNIVERSITY"
+    },
+    {
+      "id": 116,
+      "stringValue": "JAI NARAIN VYAS UNIVERSITY-JODHPUR"
+    },
+    {
+      "id": 120,
+      "stringValue": "Jaipur City Transport Services Ltd."
+    },
+    {
+      "id": 37,
+      "stringValue": "Jaipur Development Authority"
+    },
+    {
+      "id": 119,
+      "stringValue": "Jaipur Metro Rail Corporation Ltd."
+    },
+    {
+      "id": 200,
+      "stringValue": "JAIPUR SMART CITY LIMITED"
+    },
+    {
+      "id": 99,
+      "stringValue": "Jaipur Zila Dugdh Utpadak Sahakari Sangh Ltd."
+    },
+    {
+      "id": 166,
+      "stringValue": "JAWAHAR KALA KENDRA"
+    },
+    {
+      "id": 109,
+      "stringValue": "Jhalawar Medical College and SRG Hospital"
+    },
+    {
+      "id": 87,
+      "stringValue": "J.L.N. Medical College, Ajmer"
+    },
+    {
+      "id": 41,
+      "stringValue": "Jodhpur Development Authority"
+    },
+    {
+      "id": 60,
+      "stringValue": "Jodhpur VVNL - MD"
+    },
+    {
+      "id": 64,
+      "stringValue": "JVVNL - CMD"
+    },
+    {
+      "id": 224,
+      "stringValue": "KOTA SMART CITY LIMITED"
+    },
+    {
+      "id": 347,
+      "stringValue": "LABOUR DEPARTMENT"
+    },
+    {
+      "id": 242,
+      "stringValue": "Language and Library Department"
+    },
+    {
+      "id": 360,
+      "stringValue": "LAW AND LEGAL AFFAIRS DEPARTMENT"
+    },
+    {
+      "id": 257,
+      "stringValue": "MADAN MOHAN MALVIYA GOVT. AYURVED COLLEGE- UDAIPUR"
+    },
+    {
+      "id": 130,
+      "stringValue": "Maharaja Ganga Singh University- Bikaner"
+    },
+    {
+      "id": 156,
+      "stringValue": "MAHARAJA SURAJMAL BRIJ UNIVERSITY BHARATPUR"
+    },
+    {
+      "id": 110,
+      "stringValue": "Maharana Pratap Univ. of Agri. and Tech., Udaipur"
+    },
+    {
+      "id": 144,
+      "stringValue": "Maharshi Dayanand Saraswati University- Ajmer"
+    },
+    {
+      "id": 363,
+      "stringValue": "MAHATMA GANDHI INSTITUTE OF GOVERNANCE AND SOCIAL SCIENCES"
+    },
+    {
+      "id": 335,
+      "stringValue": "MARWAR MEDICAL UNIVERSITY- JODHPUR"
+    },
+    {
+      "id": 249,
+      "stringValue": "Maulana Abul Kalam Azad Arabic and Persian Research Institute"
+    },
+    {
+      "id": 304,
+      "stringValue": "MBM UNIVERSITY- JODHPUR"
+    },
+    {
+      "id": 18,
+      "stringValue": "MD, RISL"
+    },
+    {
+      "id": 55,
+      "stringValue": "Medical and Health"
+    },
+    {
+      "id": 201,
+      "stringValue": "MID DAY MEAL SCHEME"
+    },
+    {
+      "id": 203,
+      "stringValue": "M.L.V. TEXTILE AND ENGINEERING COLLEGE- BHILWARA"
+    },
+    {
+      "id": 230,
+      "stringValue": "MOBILE SURGICAL UNIT"
+    },
+    {
+      "id": 108,
+      "stringValue": "Mohan Lal Sukhadia University, Udaipur"
+    },
+    {
+      "id": 239,
+      "stringValue": "NATHDWARA TEMPLE BOARD"
+    },
+    {
+      "id": 153,
+      "stringValue": "National Ayush Mission Raj. State Ayush Society"
+    },
+    {
+      "id": 356,
+      "stringValue": "NATIONAL CADET CORPS"
+    },
+    {
+      "id": 1,
+      "stringValue": "NIC"
+    },
+    {
+      "id": 139,
+      "stringValue": "Panchayati Raj Department"
+    },
+    {
+      "id": 150,
+      "stringValue": "Pandit Deendayal Upadhyaya Shekhawati University Sikar"
+    },
+    {
+      "id": 321,
+      "stringValue": "PENSION AND PENSIONERS WELFARE DEPARTMENT"
+    },
+    {
+      "id": 7,
+      "stringValue": "PHED-CE(ADMIN) AND TMRWSSMB,JAIPUR"
+    },
+    {
+      "id": 10,
+      "stringValue": "PHED - C.E. (Project),Jodhpur"
+    },
+    {
+      "id": 5,
+      "stringValue": "PHED - Chief Engineer"
+    },
+    {
+      "id": 9,
+      "stringValue": "PHED-Chief Engineer(HQ),Jaipur"
+    },
+    {
+      "id": 8,
+      "stringValue": "PHED-Chief Engineer(Rural),Jaipur"
+    },
+    {
+      "id": 6,
+      "stringValue": "PHED-Chief Engineer(SP and EAP), Jaipur"
+    },
+    {
+      "id": 260,
+      "stringValue": "PLANNING (MANPOWER) DEPARTMENT"
+    },
+    {
+      "id": 69,
+      "stringValue": "Police Telecommunication"
+    },
+    {
+      "id": 49,
+      "stringValue": "Printing and Stationary"
+    },
+    {
+      "id": 330,
+      "stringValue": "PROSECUTION DEPARTMENT"
+    },
+    {
+      "id": 338,
+      "stringValue": "PUBLIC FINANCIAL MANAGEMENT AND TRAINING INSTITUTE- JAIPUR"
+    },
+    {
+      "id": 3,
+      "stringValue": "PWD - CE AND AS"
+    },
+    {
+      "id": 143,
+      "stringValue": "Rajasthan Agricultural Competetiveness Project"
+    },
+    {
+      "id": 98,
+      "stringValue": "Rajasthan Avas Vikas and Infra. Ltd- M.D."
+    },
+    {
+      "id": 333,
+      "stringValue": "RAJASTHAN CENTRE OF ADVANCED TECHNOLOGY"
+    },
+    {
+      "id": 132,
+      "stringValue": "Rajasthan Civil Defence and Home Guards"
+    },
+    {
+      "id": 255,
+      "stringValue": "RAJASTHAN COUNCIL FOR VOCATIONAL EDUCATION AND TRAINING- JODHPUR"
+    },
+    {
+      "id": 287,
+      "stringValue": "Rajasthan Council of School Education"
+    },
+    {
+      "id": 113,
+      "stringValue": "Rajasthan Council of Secondary Education"
+    },
+    {
+      "id": 161,
+      "stringValue": "Rajasthan Electricity Regulatory Commission"
+    },
+    {
+      "id": 334,
+      "stringValue": "RAJASTHAN EXPORT PROMOTION COUNCIL"
+    },
+    {
+      "id": 250,
+      "stringValue": "Rajasthan Ex-Servicemen Corporation Limited"
+    },
+    {
+      "id": 205,
+      "stringValue": "RAJASTHAN FINANCIAL CORPORATION"
+    },
+    {
+      "id": 305,
+      "stringValue": "RAJASTHAN FINANCIAL SERVICES DELIVERY LIMITED"
+    },
+    {
+      "id": 302,
+      "stringValue": "RAJASTHAN FOUNDATON"
+    },
+    {
+      "id": 308,
+      "stringValue": "RAJASTHAN GO SEWA AAYOG"
+    },
+    {
+      "id": 293,
+      "stringValue": "RAJASTHAN GOVERNMENT HEALTH SCHEME"
+    },
+    {
+      "id": 254,
+      "stringValue": "RAJASTHAN GRAMEEN AAJEEVIKA VIKAS PARISHAD"
+    },
+    {
+      "id": 198,
+      "stringValue": "RAJASTHAN GRAMIN ROJGAR GUARANTEE PARISHAD"
+    },
+    {
+      "id": 123,
+      "stringValue": "Rajasthan High Court - Jodhpur"
+    },
+    {
+      "id": 208,
+      "stringValue": "RAJASTHAN HINDI GRANTH ACADEMY"
+    },
+    {
+      "id": 24,
+      "stringValue": "Rajasthan Housing Board - CE"
+    },
+    {
+      "id": 245,
+      "stringValue": "RAJASTHAN ILD SKILLS UNIVERSITY"
+    },
+    {
+      "id": 233,
+      "stringValue": "RAJASTHAN INSTITUTE COOPERATIVE EDUCATION AND MANAGEMENT (RICEM)"
+    },
+    {
+      "id": 311,
+      "stringValue": "RAJASTHAN JAN AADHDHAAR AUTHORITY"
+    },
+    {
+      "id": 261,
+      "stringValue": "RAJASTHAN KHADI AND VILLAGE INDUSTRIES BOARD"
+    },
+    {
+      "id": 151,
+      "stringValue": "Rajasthan Knowledge Corporation Limited"
+    },
+    {
+      "id": 374,
+      "stringValue": "RAJASTHAN LALIT KALA ACADEMY- JAIPUR"
+    },
+    {
+      "id": 97,
+      "stringValue": "Rajasthan Land Development Corp."
+    },
+    {
+      "id": 177,
+      "stringValue": "RAJASTHAN LEGISLATIVE ASSEMBLY"
+    },
+    {
+      "id": 137,
+      "stringValue": "Rajasthan Madarsa Board"
+    },
+    {
+      "id": 291,
+      "stringValue": "RAJASTHAN MEDICAL COUNCIL"
+    },
+    {
+      "id": 216,
+      "stringValue": "RAJASTHAN MEDICAL EDUCATION SOCIETY"
+    },
+    {
+      "id": 279,
+      "stringValue": "RAJASTHAN NURSING COUNCIL"
+    },
+    {
+      "id": 298,
+      "stringValue": "RAJASTHAN OLIVE CULTIVATION LIMITED"
+    },
+    {
+      "id": 295,
+      "stringValue": "Rajasthan Para Medical Council"
+    },
+    {
+      "id": 322,
+      "stringValue": "RAJASTHAN PHARMACY COUNCIL"
+    },
+    {
+      "id": 2,
+      "stringValue": "RAJASTHAN POLICE - DGP"
+    },
+    {
+      "id": 190,
+      "stringValue": "RAJASTHAN POLICE HOUSING AND CONSTRUCTION CORP. LTD."
+    },
+    {
+      "id": 149,
+      "stringValue": "Rajasthan Public Service Commission"
+    },
+    {
+      "id": 244,
+      "stringValue": "RAJASTHAN RAJYA SAHAKARI BHOOMI VIKAS BANK LTD."
+    },
+    {
+      "id": 299,
+      "stringValue": "RAJASTHAN REAL ESTATE APPELLATE TRIBUNAL"
+    },
+    {
+      "id": 263,
+      "stringValue": "Rajasthan Real Estate Regulatory Authority"
+    },
+    {
+      "id": 323,
+      "stringValue": "Rajasthan Sahitya Academy"
+    },
+    {
+      "id": 227,
+      "stringValue": "RAJASTHAN SC ST FINANCE AND DEVELOPMENT COOPRATIVE CORP. LTD"
+    },
+    {
+      "id": 145,
+      "stringValue": "Rajasthan Skill and Livelihoods Development Corp."
+    },
+    {
+      "id": 344,
+      "stringValue": "RAJASTHAN SOCIAL AND PERFORMANCE AUDIT AUTHORITY"
+    },
+    {
+      "id": 269,
+      "stringValue": "RAJASTHAN STATE AIDS CONTROL SOCIETY"
+    },
+    {
+      "id": 355,
+      "stringValue": "RAJASTHAN STATE ARCHIVES DEPARTMENT- BIKANER"
+    },
+    {
+      "id": 331,
+      "stringValue": "RAJASTHAN STATE AYUSH SOCIETY"
+    },
+    {
+      "id": 206,
+      "stringValue": "RAJASTHAN STATE BEVERAGES CORPORATION LTD."
+    },
+    {
+      "id": 218,
+      "stringValue": "RAJASTHAN STATE BHARAT SCOUTS AND GUIDES"
+    },
+    {
+      "id": 196,
+      "stringValue": "RAJASTHAN STATE BUS TERMINAL DEVELOPMENT AUTHORITY"
+    },
+    {
+      "id": 152,
+      "stringValue": "Rajasthan State Co-Operative Marketing Federation Ltd."
+    },
+    {
+      "id": 264,
+      "stringValue": "RAJASTHAN STATE COUNCIL OF EDUCATIONAL RESEARCH AND TRAINING- UDAIPUR"
+    },
+    {
+      "id": 28,
+      "stringValue": "Rajasthan State Gangnagar Sugar Mills"
+    },
+    {
+      "id": 238,
+      "stringValue": "RAJASTHAN STATE HAJ COMMITTEE"
+    },
+    {
+      "id": 256,
+      "stringValue": "RAJASTHAN STATE HANDLOOM DEVELOPMENT CORPORATION LTD."
+    },
+    {
+      "id": 327,
+      "stringValue": "RAJASTHAN STATE HIGHWAYS AUTHORITY"
+    },
+    {
+      "id": 231,
+      "stringValue": "RAJASTHAN STATE HOTELS CORPORATION LTD"
+    },
+    {
+      "id": 288,
+      "stringValue": "RAJASTHAN STATE HUMAN RIGHTS COMMISSION"
+    },
+    {
+      "id": 247,
+      "stringValue": "RAJASTHAN STATE INFORMATION COMMISSION"
+    },
+    {
+      "id": 136,
+      "stringValue": "Rajasthan State Judicial Academy"
+    },
+    {
+      "id": 212,
+      "stringValue": "RAJASTHAN STATE LEGAL SERVICES AUTHORITY"
+    },
+    {
+      "id": 284,
+      "stringValue": "RAJASTHAN STATE MEDICINAL PLANTS BOARD"
+    },
+    {
+      "id": 158,
+      "stringValue": "RAJASTHAN STATE MOTOR GARAGE DEPARTMENT"
+    },
+    {
+      "id": 102,
+      "stringValue": "Rajasthan State Open School -Jaipur"
+    },
+    {
+      "id": 134,
+      "stringValue": "Rajasthan State Pollution Control Board"
+    },
+    {
+      "id": 313,
+      "stringValue": "Rajasthan State Power Finance and Financial Services Corporation Limited"
+    },
+    {
+      "id": 26,
+      "stringValue": "Rajasthan State Seeds Corp. Ltd"
+    },
+    {
+      "id": 138,
+      "stringValue": "Rajasthan State Sports Council"
+    },
+    {
+      "id": 332,
+      "stringValue": "RAJASTHAN STATE SPORTS INSTITUTE- JODHPUR"
+    },
+    {
+      "id": 148,
+      "stringValue": "Rajasthan Subordinate and Ministerial Services Selection Board"
+    },
+    {
+      "id": 112,
+      "stringValue": "Rajasthan Tourism Development Corp. Ltd."
+    },
+    {
+      "id": 364,
+      "stringValue": "RAJASTHAN UNIVERSITY OF VETERINARY AND ANIMAL SCIENCES (JOBNER) JAIPUR"
+    },
+    {
+      "id": 179,
+      "stringValue": "Rajasthan Urban Drinking Water Sewerage and Infrastructure Corp. Ltd. (RUDSICO)"
+    },
+    {
+      "id": 207,
+      "stringValue": "RAJASTHAN URJA VIKAS NIGAM LIMITED"
+    },
+    {
+      "id": 301,
+      "stringValue": "RAJASTHAN YOUTH BOARD"
+    },
+    {
+      "id": 210,
+      "stringValue": "RAJ BHAWAN"
+    },
+    {
+      "id": 379,
+      "stringValue": "RAJ. METRO RAIL CORP.- ADB Funded Projects"
+    },
+    {
+      "id": 103,
+      "stringValue": "RAJ. RAJYA SAHKARI MUDRANALAYA LTD."
+    },
+    {
+      "id": 78,
+      "stringValue": "Raj. Rajya Tilhan Utpadak Sahkari Sangh Ltd"
+    },
+    {
+      "id": 164,
+      "stringValue": "RAJ RISHI BHARTRIHARI MATSYA UNIVERSITY- ALWAR"
+    },
+    {
+      "id": 107,
+      "stringValue": "Rajsamand Transport Hub Dev. and Mang. Society"
+    },
+    {
+      "id": 27,
+      "stringValue": "RajSICO"
+    },
+    {
+      "id": 141,
+      "stringValue": "RAJ. STATE CO-OPERATIVE CONSUMER FEDERATION LTD (CONFED)"
+    },
+    {
+      "id": 106,
+      "stringValue": "Raj. State Power Fin. Corp. Ltd."
+    },
+    {
+      "id": 131,
+      "stringValue": "Raj. State Seeds and Organic Prod. Certification Agency"
+    },
+    {
+      "id": 101,
+      "stringValue": "Raj.Tribal Area Dev. Co-op. fed. Ltd.,Udaipur"
+    },
+    {
+      "id": 95,
+      "stringValue": "Raj.Univ. of Health Sciences, Jaipur"
+    },
+    {
+      "id": 296,
+      "stringValue": "Raj. Urban Infrastructure Development Project"
+    },
+    {
+      "id": 47,
+      "stringValue": "RAJUVAS - Bikaner"
+    },
+    {
+      "id": 267,
+      "stringValue": "RAVINDRA MANCH SOCIETY JAIPUR"
+    },
+    {
+      "id": 70,
+      "stringValue": "RCDF- MD"
+    },
+    {
+      "id": 56,
+      "stringValue": "RDPPC - Director"
+    },
+    {
+      "id": 162,
+      "stringValue": "Revenue Department"
+    },
+    {
+      "id": 115,
+      "stringValue": "RIDCOR Ltd."
+    },
+    {
+      "id": 4,
+      "stringValue": "RIICO-Sr. DGM(Tech)"
+    },
+    {
+      "id": 67,
+      "stringValue": "RLDB (Livestock Board)"
+    },
+    {
+      "id": 35,
+      "stringValue": "RMSCL- MD"
+    },
+    {
+      "id": 92,
+      "stringValue": "RNT  Medical College, Udaipur"
+    },
+    {
+      "id": 54,
+      "stringValue": "RRECL - Director(T)"
+    },
+    {
+      "id": 31,
+      "stringValue": "RRVPN - CMD"
+    },
+    {
+      "id": 30,
+      "stringValue": "RRVUN - CMD"
+    },
+    {
+      "id": 21,
+      "stringValue": "RSAMB"
+    },
+    {
+      "id": 58,
+      "stringValue": "RSFCSC - CMD"
+    },
+    {
+      "id": 73,
+      "stringValue": "RSMML"
+    },
+    {
+      "id": 11,
+      "stringValue": "RSRDCC-GM"
+    },
+    {
+      "id": 45,
+      "stringValue": "RSRTC - CMD"
+    },
+    {
+      "id": 42,
+      "stringValue": "RSWC - CMD"
+    },
+    {
+      "id": 88,
+      "stringValue": "RTU, Kota"
+    },
+    {
+      "id": 275,
+      "stringValue": "RTU Kota- World Bank Bids"
+    },
+    {
+      "id": 59,
+      "stringValue": "RUIDP - Project Director"
+    },
+    {
+      "id": 173,
+      "stringValue": "RURAL DEVELOPMENT DEPARTMENT"
+    },
+    {
+      "id": 178,
+      "stringValue": "Rural Non Farm Development Agency (RUDA)-CMD"
+    },
+    {
+      "id": 81,
+      "stringValue": "SAP"
+    },
+    {
+      "id": 185,
+      "stringValue": "SARDAR PATEL UNIV. OF POLICE SECURITY AND CRIMINAL JUSTICE- JODHPUR"
+    },
+    {
+      "id": 44,
+      "stringValue": "Secondary Education - Director"
+    },
+    {
+      "id": 122,
+      "stringValue": "Settlement Department"
+    },
+    {
+      "id": 310,
+      "stringValue": "SHILP AND MATI KALA BOARD"
+    },
+    {
+      "id": 272,
+      "stringValue": "SHRI SANWALIAJI MANDIR MANDAL"
+    },
+    {
+      "id": 72,
+      "stringValue": "S.K.R.A.U."
+    },
+    {
+      "id": 80,
+      "stringValue": "S.M.S. Medical College-Jaipur"
+    },
+    {
+      "id": 104,
+      "stringValue": "Social Justice and Empowerment Deptt.(RREIS)"
+    },
+    {
+      "id": 274,
+      "stringValue": "SOCIETY FOR SOCIAL AUDIT ACCOUNTABILITY TRANSPARENCY"
+    },
+    {
+      "id": 86,
+      "stringValue": "S.P. Medical college, Bikaner"
+    },
+    {
+      "id": 135,
+      "stringValue": "SRI KARAN NARENDRA AGRICULTURE UNIVERSITY- JOBNER"
+    },
+    {
+      "id": 32,
+      "stringValue": "SSA - Rajasthan"
+    },
+    {
+      "id": 199,
+      "stringValue": "State Directorate of Revenue Intelligence"
+    },
+    {
+      "id": 266,
+      "stringValue": "STATE ELECTION COMMISSION- RAJASTHAN"
+    },
+    {
+      "id": 170,
+      "stringValue": "State Forensic Science Laboratory"
+    },
+    {
+      "id": 193,
+      "stringValue": "STATE INSTI. OF EDUCATIONAL RESEARCH AND TRAINING- UDAIPUR"
+    },
+    {
+      "id": 171,
+      "stringValue": "STATE INSTITUTE OF AGRICULTURE MANAGEMENT"
+    },
+    {
+      "id": 232,
+      "stringValue": "STATE INSTITUTE OF EDUCATIONAL MANAGEMENT AND TRAINING (SIEMAT)"
+    },
+    {
+      "id": 174,
+      "stringValue": "STATE INSTITUTE OF HEALTH AND FAMILY WELFARE"
+    },
+    {
+      "id": 181,
+      "stringValue": "STATE INSURANCE AND PROVIDENT FUND DEPARTMENT"
+    },
+    {
+      "id": 345,
+      "stringValue": "STATE LEVEL ENVIRONMENT IMPACT ASSESSMENT AUTHORITY"
+    },
+    {
+      "id": 204,
+      "stringValue": "STRENTHENING OF PUBLIC FINANCIAL MANAGEMENT PROJECT"
+    },
+    {
+      "id": 168,
+      "stringValue": "SWACH PROJECT"
+    },
+    {
+      "id": 309,
+      "stringValue": "Swechik Kshetra Vikas Kendra"
+    },
+    {
+      "id": 20,
+      "stringValue": "SWRPD"
+    },
+    {
+      "id": 111,
+      "stringValue": "Technical Education Rajasthan, Jodhpur"
+    },
+    {
+      "id": 252,
+      "stringValue": "Technical Education (Training)"
+    },
+    {
+      "id": 195,
+      "stringValue": "Temprary"
+    },
+    {
+      "id": 25,
+      "stringValue": "TestOrg"
+    },
+    {
+      "id": 46,
+      "stringValue": "Text Book Board - Secretary"
+    },
+    {
+      "id": 215,
+      "stringValue": "The Rajasthan State Co-operative Bank Ltd."
+    },
+    {
+      "id": 376,
+      "stringValue": "The Rajasthan Urban Co-operative Banks Federation Limited"
+    },
+    {
+      "id": 128,
+      "stringValue": "Town Planning Department"
+    },
+    {
+      "id": 211,
+      "stringValue": "TRANSPORT DEPARTMENT"
+    },
+    {
+      "id": 140,
+      "stringValue": "Tribal Area Development Department- Udaipur"
+    },
+    {
+      "id": 251,
+      "stringValue": "UDAIPUR SMART CITY LIMITED"
+    },
+    {
+      "id": 187,
+      "stringValue": "UDHYAM PROTSAHAN SANSTHAN"
+    },
+    {
+      "id": 43,
+      "stringValue": "UIT Abu"
+    },
+    {
+      "id": 63,
+      "stringValue": "UIT-Ajmer - Secretary"
+    },
+    {
+      "id": 66,
+      "stringValue": "UIT -Alwar-Secretary"
+    },
+    {
+      "id": 194,
+      "stringValue": "UIT Barmer"
+    },
+    {
+      "id": 71,
+      "stringValue": "UIT- Bharatpur"
+    },
+    {
+      "id": 75,
+      "stringValue": "UIT-BHILWARA- Secretary"
+    },
+    {
+      "id": 76,
+      "stringValue": "UIT-BHIWADI-Secretary"
+    },
+    {
+      "id": 51,
+      "stringValue": "UIT Bikaner"
+    },
+    {
+      "id": 159,
+      "stringValue": "UIT- CHITTORGARH"
+    },
+    {
+      "id": 359,
+      "stringValue": "UIT DAUSA- BANDIKUI"
+    },
+    {
+      "id": 183,
+      "stringValue": "UIT- JAISALMER"
+    },
+    {
+      "id": 22,
+      "stringValue": "UIT Kota"
+    },
+    {
+      "id": 165,
+      "stringValue": "UIT- PALI"
+    },
+    {
+      "id": 157,
+      "stringValue": "UIT - SAWAI MADHOPUR"
+    },
+    {
+      "id": 209,
+      "stringValue": "UIT- SIKAR"
+    },
+    {
+      "id": 96,
+      "stringValue": "UIT- SRIGANGANAGAR"
+    },
+    {
+      "id": 38,
+      "stringValue": "UIT Udaipur"
+    },
+    {
+      "id": 270,
+      "stringValue": "UNANI CHIKITSA DEPARTMENT"
+    },
+    {
+      "id": 124,
+      "stringValue": "University of Kota"
+    },
+    {
+      "id": 93,
+      "stringValue": "University of Rajasthan, Jaipur"
+    },
+    {
+      "id": 361,
+      "stringValue": "URBAN IMPROVEMENT TRUST BALOTRA"
+    },
+    {
+      "id": 117,
+      "stringValue": "Vardhaman Mahaveer Open University-Kota"
+    },
+    {
+      "id": 329,
+      "stringValue": "VISHVAKARMA SKILLS UNIVERSITY"
+    },
+    {
+      "id": 85,
+      "stringValue": "Women Empowerment"
+    },
+    {
+      "id": 276,
+      "stringValue": "WOMEN ENGINEERING COLLEGE-AJMER - WORLD BANK BIDS"
+    },
+    {
+      "id": 12,
+      "stringValue": "WRD - CE AND AS"
+    },
+    {
+      "id": 16,
+      "stringValue": "WRD - CE NARMADA PROJECT"
+    },
+    {
+      "id": 14,
+      "stringValue": "WRD - CE WR NORTH"
+    },
+    {
+      "id": 17,
+      "stringValue": "WRD - CE WR ZONE - KOTA"
+    }
+  ]
+}
