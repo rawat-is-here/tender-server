@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="" />
+    <meta name="title" content="" />
+    <meta name="keywords" content="" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tenders |  Solar Energy Corporation of India Limited (SECI)</title>
+
+    <link rel="SHORTCUT ICON" href="https://seci.co.in/assets/images/favicon.ico">
+    <!-- bootstrap css start -->
+    <link rel="stylesheet" href="https://www.seci.co.in//frontend/assets/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://www.seci.co.in//assets/vendors/sweetalert2/sweetalert2.min.css">
+    <!-- bootstrap css end -->
+    <!-- carousel css start -->
+    <link rel="stylesheet" href="https://www.seci.co.in//frontend/assets/css/owl.carousel.min.css" />
+    <link rel="stylesheet" href="https://www.seci.co.in//frontend/assets/css/jquery.fancybox.min.css" />
+    <!-- carousel css end -->
+    <!-- fontawesome css start -->
+    <link rel="stylesheet" href="https://www.seci.co.in/frontend/assets/css/all.min.css" />
+    <!-- fontawesome css end -->
+    <!-- Theme-style css start -->
+    <link rel="stylesheet" href="https://www.seci.co.in//frontend/assets/css/style.min.css" />
+    <!-- Theme-style css end -->
+    <!-- Aos css start -->
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css" />
+    <!-- Aos css end -->
+    <!-- Theme-style responsive css start -->
+    <link rel="stylesheet" href="https://www.seci.co.in//frontend/assets/css/responsive.css" />
+    <!-- Theme-style responsive css end -->
+    <style>
+    #load {
+        width: 100%;
+        height: 100%;
+        position: fixed;
+        z-index: 9999;
+        background: url("https://www.seci.co.in//frontend/assets/images/seci-logo.gif") no-repeat center center rgba(255, 255, 255, 1);
+        background-size: 25%;
+        background-position: center;
+    }
+    div.dt-search { display: none; }
+    
+    .parent-menu>.submenu .parent-submenu>li .sub-submenu {
+        /* display: none; */
+        background-color: #ffffff;
+        padding: 10px;
+        transition: ease .3s all;
+        box-shadow: -1px 1px 20px rgba(0 0 0 / 15%) !important;
+        min-height: 100px;
+    }
+
+    .parent-menu>.submenu .parent-submenu>li .sub-submenu>li { background-color: #e4f2cc; }
+
+    .parent-menu>.submenu>.parent-menu,
+    .parent-menu>.submenu>.parent-menu>.sub-submenu {
+        max-width: 350px;
+    }
+
+    .parent-menu>.submenu .parent-submenu>li .sub-submenu {
+        position: absolute;
+        min-width: 50%;
+        width: 100%;
+        top: 0;
+        height:initial !important;
+        right: -100%;
+        border-radius: 10px;
+    }
+
+    .parent-menu>.submenu > ul,
+    .parent-menu>.submenu .parent-submenu{padding-left: 0px;}
+    
+    .parent-menu>.submenu .parent-submenu {
+        position: relative;
+        min-height: 100%;
+    }
+    @media screen and (max-width: 991px) {
+        .parent-menu>.submenu .parent-submenu>li .sub-submenu {
+            position: static;
+        }
+        .parent-menu>.submenu .parent-submenu {
+            max-width: 100%;
+        }
+        
+    }
+
+    .theme-primary-btn.active {
+        background:var(--primary-color);
+        color: var(--white-color)
+    }
+    /* Modal Overlay 30-06-2025 */
+.custom-modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background: rgba(0, 0, 0, 0.6);
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+/* Modal Box */
+.custom-modal-box {
+  background: white;
+  padding: 30px 40px;
+  border-radius: 4px;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  max-width: 500px;
+  width: 90%;
+}
+
+.custom-modal-box1 {
+  background: white;
+  padding: 30px;
+  position:relative;
+  border-radius: 4px;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  max-width: 850px;
+  width: 90%;
+}
+
+/* Buttons */
+.custom-modal-buttons {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* .custom-modal-buttons .btn {
+  padding: 8px 20px;
+  border: none;
+  border-radius: 3px;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+} */
+
+/* .custom-modal-buttons .btn-dark {
+  background-color: #333;
+  color: white;
+} */
+
+.custom-modal-buttons .btn-grey {
+  background-color: #ccc;
+  color: #333;
+  padding: 8px 20px;
+  border: none;
+  border-radius: 3px;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+    </style>
+    <link rel="stylesheet"
+        href="https://www.seci.co.in//assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.css">
+</head>
+
+<body>
+    <!-- <div id="load"></div> -->
+    <!-- header start -->
+    <header class="site-header">
+        <div class="top-navigation-bar">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="navigation w-100">
+                        <nav class="navbar navbar-expand-lg navbar-light">
+                            <div class="collapse navbar-collapse">
+                                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                                                                        <li class="nav-item parent-menu blink-text">
+                                        <a class="nav-link" href="https://www.seci.co.in/uploads/media/SECI_Concept_note_-_for_website_2.pdf"
+                                            target="_blank">
+                                            NEW LOGO                                                                                        
+                                        </a>
+
+                                                                            </li>
+                                                                        <li class="nav-item parent-menu ">
+                                        <a class="nav-link" href="https://www.seci.co.in/license-information"
+                                            target="_blank">
+                                            Statutory Information                                                                                        
+                                        </a>
+
+                                                                                <div class="submenu">
+                                            <ul>
+                                                                                                <li>
+                                                    <a href="https://www.seci.co.in/form-iv-form-v"
+                                                        target="_blank">
+                                                        FORM IV & FORM V                                                    </a>
+                                                </li>
+                                                                                                <li>
+                                                    <a href="https://www.seci.co.in/license-information"
+                                                        target="_blank">
+                                                        License Information                                                    </a>
+                                                </li>
+                                                                                            </ul>
+                                        </div>
+                                                                            </li>
+                                                                        <li class="nav-item parent-menu ">
+                                        <a class="nav-link" href="https://43.248.56.37/"
+                                            target="_blank">
+                                            Link to Old Website                                                                                        
+                                        </a>
+
+                                                                            </li>
+                                                                        <li class="nav-item parent-menu ">
+                                        <a class="nav-link" href="https://www.seci.co.in/vigilance-activities"
+                                            target="_blank">
+                                            Vigilance                                                                                        
+                                        </a>
+
+                                                                            </li>
+                                                                        <li class="nav-item search-form">
+                                        <form method="get" action="/search" id="search-form">
+                                            <div class="input-group">
+                                                <input style="padding: 0.2rem 0.6rem;" type="search" name="search" class="form-control"
+                                                    placeholder="Search Keyword"
+                                                    id="" required>
+                                                <span class="input-group-text" style="padding: 0.2rem;">
+                                                   <button style="border:none" class="btn-sm" type="submit" name="submit" value="Submit"><i class="fa-solid fa-magnifying-glass"></i> </button></span>
+                                            </div>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="main-header">
+            <div class="container-fluid">
+                <div class="row justify-content-between">
+                    <div class="site-logo">
+                        <a class="navbar-brand d-inline-flex" href="/">
+                            <img class="flex-shrink-0" src="/frontend/assets/images/seci-logo.png" alt="Solar Energy Corporation of India Limited">
+                            <div class="logo-title d-none ms-2">
+                                <h1>Solar Energy Corporation of India Limited</h1>
+                                <p>(A Navratna Government of India Enterprise)</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="navigation">
+                        <nav class="navbar navbar-expand-lg navbar-light py-0">
+                            <div class="container-fluid px-0">
+                                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                                    aria-expanded="false" aria-label="Toggle navigation">
+                                    <span class="line"></span>
+                                    <span class="line"></span>
+                                    <span class="line"></span>
+                                </button>
+                                <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                                                                                                                        <li class="nav-item parent-menu mobile-view">
+                                            <a class="nav-link" href="https://www.seci.co.in/uploads/media/SECI_Concept_note_-_for_website_2.pdf"
+                                                target="_blank">
+                                                NEW LOGO                                            </a>
+
+                                                                                                                                </li>
+                                                                                                                        <li class="nav-item parent-menu">
+                                            <a class="nav-link" href="https://seci.co.in/"
+                                                >
+                                                Home                                            </a>
+
+                                                                                                                                </li>
+                                                                                                                        <li class="nav-item parent-menu mobile-view">
+                                            <a class="nav-link" href="https://www.seci.co.in/license-information"
+                                                target="_blank">
+                                                Statutory Information                                            </a>
+
+                                                                                                                                    <div class="submenu">
+                                                <ul class="parent-submenu">
+                                                                                                                                                                                                                <li>
+                                                        <a href="https://www.seci.co.in/form-iv-form-v"
+                                                            target="_blank">
+                                                            FORM IV & FORM V                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/license-information"
+                                                            target="_blank">
+                                                            License Information                                                        </a>
+                                                    </li>
+                                                                                                                                                            <li class="mobile-view"><a class="nav-link close-submenu" href="#">Back</a></li>
+                                                </ul>
+                                            </div>
+                                                                                    </li>
+                                                                                                                        <li class="nav-item parent-menu mobile-view">
+                                            <a class="nav-link" href="https://43.248.56.37/"
+                                                target="_blank">
+                                                Link to Old Website                                            </a>
+
+                                                                                                                                </li>
+                                                                                                                        <li class="nav-item parent-menu">
+                                            <a class="nav-link" href="#"
+                                                >
+                                                Who We Are                                            </a>
+
+                                                                                                                                    <div class="submenu">
+                                                <ul class="parent-submenu">
+                                                                                                                                                                                                                <li>
+                                                        <a href="https://www.seci.co.in/empowering-sustainable-growth-with-renewable-energy"
+                                                            >
+                                                            About Us                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/our-journey"
+                                                            >
+                                                            Our Journey                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/vision-mission"
+                                                            >
+                                                            Vision & Mission                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/board-of-directors"
+                                                            >
+                                                            Board of Directors and CVO                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/senior-executives"
+                                                            target="_blank">
+                                                            Senior Executives                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/what-we-do"
+                                                            target="_blank">
+                                                            What We Do                                                        </a>
+                                                    </li>
+                                                                                                                                                            <li class="mobile-view"><a class="nav-link close-submenu" href="#">Back</a></li>
+                                                </ul>
+                                            </div>
+                                                                                    </li>
+                                                                                                                        <li class="nav-item parent-menu">
+                                            <a class="nav-link" href="#"
+                                                >
+                                                Business Partners                                            </a>
+
+                                                                                                                                    <div class="submenu">
+                                                <ul class="parent-submenu">
+                                                                                                                                                                                                                <li>
+                                                        <a href="https://www.seci.co.in/developers"
+                                                            >
+                                                            Developers                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/discoms"
+                                                            >
+                                                            DISCOMs                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/associations"
+                                                            >
+                                                            Associations                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/treds"
+                                                            >
+                                                            TReDS                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/psm-fund"
+                                                            >
+                                                            PSM                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/payment-modes"
+                                                            >
+                                                            Payment Modes                                                        </a>
+                                                    </li>
+                                                                                                                                                            <li class="mobile-view"><a class="nav-link close-submenu" href="#">Back</a></li>
+                                                </ul>
+                                            </div>
+                                                                                    </li>
+                                                                                                                        <li class="nav-item parent-menu">
+                                            <a class="nav-link" href="#"
+                                                target="_blank">
+                                                Investor Information                                            </a>
+
+                                                                                                                                    <div class="submenu">
+                                                <ul class="parent-submenu">
+                                                                                                                                                                                                                <li
+                                                        class="parent-menu">
+                                                        <a href="javascript:void(0)" role="anchor-link" aria-controls="cid_101" href="#"
+                                                            target="_blank">
+                                                            Financials                                                                                                                        <span class="submenu-arrow"><i class="fa-solid fa-arrow-right-long"></i></span>
+                                                            <!-- Arrow ▶ or use an icon -->
+                                                                                                                    </a>
+                                                        <ul class="submenu">
+                                                                                                                        <li>
+                                                                <a href="https://www.seci.co.in/reports/annual"
+                                                                    target="_blank">
+                                                                    Annual Reports                                                                </a>
+                                                            </li>
+                                                                                                                        <li>
+                                                                <a href="https://www.seci.co.in/reports/periodic/"
+                                                                    target="_blank">
+                                                                    Periodic Financial Reports                                                                </a>
+                                                            </li>
+                                                                                                                        <li class="mobile-view"><a class="nav-link close-submenu" href="#">Back</a></li>
+                                                        </ul>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li
+                                                        class="parent-menu">
+                                                        <a href="javascript:void(0)" role="anchor-link" aria-controls="cid_110" href="#"
+                                                            target="_blank">
+                                                            Compliances                                                                                                                        <span class="submenu-arrow"><i class="fa-solid fa-arrow-right-long"></i></span>
+                                                            <!-- Arrow ▶ or use an icon -->
+                                                                                                                    </a>
+                                                        <ul class="submenu">
+                                                                                                                        <li>
+                                                                <a href="https://www.seci.co.in/committees-of-the-board"
+                                                                    target="_blank">
+                                                                    Committees of the Board                                                                </a>
+                                                            </li>
+                                                                                                                        <li>
+                                                                <a href="https://www.seci.co.in/assets/uploads/1AE4A48C-A238-4EAE-9EDA-C5355D7FB6C9.pdf"
+                                                                    target="_blank">
+                                                                    Terms of appointment of Independent Director                                                                </a>
+                                                            </li>
+                                                                                                                        <li>
+                                                                <a href="https://www.seci.co.in/disclosures-under-regulation-62-of-sebi-lodr-2015"
+                                                                    target="_blank">
+                                                                    Disclosures under Regulation 62 of SEBI (LODR), 2015                                                                </a>
+                                                            </li>
+                                                                                                                        <li>
+                                                                <a href="https://www.seci.co.in/credit-ratings"
+                                                                    target="_blank">
+                                                                    Credit Ratings                                                                </a>
+                                                            </li>
+                                                                                                                        <li>
+                                                                <a href="https://www.seci.co.in/policies"
+                                                                    target="_blank">
+                                                                    Policies                                                                </a>
+                                                            </li>
+                                                                                                                        <li>
+                                                                <a href="https://www.seci.co.in/world-bank-project-financial-audit-report"
+                                                                    target="_blank">
+                                                                    World Bank Project Financial Audit Report                                                                </a>
+                                                            </li>
+                                                                                                                        <li>
+                                                                <a href="https://www.seci.co.in/reports/annualreturn"
+                                                                    target="_blank">
+                                                                    Annual Return                                                                </a>
+                                                            </li>
+                                                                                                                        <li>
+                                                                <a href="https://www.seci.co.in/general-meetings"
+                                                                    target="_blank">
+                                                                    General Meetings                                                                </a>
+                                                            </li>
+                                                                                                                        <li>
+                                                                <a href="https://seci.co.in/notices"
+                                                                    target="_blank">
+                                                                    Notice and Announcements                                                                </a>
+                                                            </li>
+                                                                                                                        <li class="mobile-view"><a class="nav-link close-submenu" href="#">Back</a></li>
+                                                        </ul>
+                                                    </li>
+                                                                                                                                                            <li class="mobile-view"><a class="nav-link close-submenu" href="#">Back</a></li>
+                                                </ul>
+                                            </div>
+                                                                                    </li>
+                                                                                                                        <li class="nav-item parent-menu">
+                                            <a class="nav-link" href="#"
+                                                >
+                                                CSR                                            </a>
+
+                                                                                                                                    <div class="submenu">
+                                                <ul class="parent-submenu">
+                                                                                                                                                                                                                <li>
+                                                        <a href="https://www.seci.co.in/csr-theme"
+                                                            >
+                                                            CSR Theme                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/csr-policy"
+                                                            >
+                                                            CSR Policy                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/csr-gallery"
+                                                            target="_blank">
+                                                            CSR Gallery                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/composition-of-csr-sub-committee-of-board"
+                                                            >
+                                                            Composition of CSR Sub-Committee of Board                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/csr-projects"
+                                                            target="_blank">
+                                                            CSR Projects                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/csr"
+                                                            >
+                                                            Submit CSR Request                                                        </a>
+                                                    </li>
+                                                                                                                                                            <li class="mobile-view"><a class="nav-link close-submenu" href="#">Back</a></li>
+                                                </ul>
+                                            </div>
+                                                                                    </li>
+                                                                                                                        <li class="nav-item parent-menu">
+                                            <a class="nav-link" href="#"
+                                                >
+                                                Media                                            </a>
+
+                                                                                                                                    <div class="submenu">
+                                                <ul class="parent-submenu">
+                                                                                                                                                                                                                <li>
+                                                        <a href="https://www.seci.co.in/uploads/media/Seci_brochure_A4_2_compressed.pdf"
+                                                            target="_blank">
+                                                            Corporate Brochure                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/press-release"
+                                                            >
+                                                            Press Release                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/corporate-videos"
+                                                            >
+                                                            Corporate Videos                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="/awards-accolades-1"
+                                                            >
+                                                            Awards                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/archive"
+                                                            >
+                                                            Archive                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/photo-gallery"
+                                                            >
+                                                            Photo Gallery                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/social-media"
+                                                            >
+                                                            Social Media                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/seci-in-media"
+                                                            target="_blank">
+                                                            SECI In Media                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/industry-engagement"
+                                                            target="_blank">
+                                                            Industry Engagement                                                        </a>
+                                                    </li>
+                                                                                                                                                            <li class="mobile-view"><a class="nav-link close-submenu" href="#">Back</a></li>
+                                                </ul>
+                                            </div>
+                                                                                    </li>
+                                                                                                                        <li class="nav-item parent-menu">
+                                            <a class="nav-link" href="/latest-news"
+                                                >
+                                                What's New                                            </a>
+
+                                                                                                                                </li>
+                                                                                                                        <li class="nav-item parent-menu">
+                                            <a class="nav-link" href="#"
+                                                target="_blank">
+                                                Careers                                            </a>
+
+                                                                                                                                    <div class="submenu">
+                                                <ul class="parent-submenu">
+                                                                                                                                                                                                                <li>
+                                                        <a href="https://www.seci.co.in/jobs"
+                                                            >
+                                                            Jobs at SECI                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/career-growth-opportunities"
+                                                            >
+                                                            Career Growth Opportunities                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/medical-norms"
+                                                            >
+                                                            Medical Norms                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/internship"
+                                                            >
+                                                            SECI Internship                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/employee-corner"
+                                                            >
+                                                            Employee Corner                                                        </a>
+                                                    </li>
+                                                                                                                                                            <li class="mobile-view"><a class="nav-link close-submenu" href="#">Back</a></li>
+                                                </ul>
+                                            </div>
+                                                                                    </li>
+                                                                                                                        <li class="nav-item parent-menu">
+                                            <a class="nav-link" href="#"
+                                                >
+                                                Tenders                                            </a>
+
+                                                                                                                                    <div class="submenu">
+                                                <ul class="parent-submenu">
+                                                                                                                                                                                                                <li>
+                                                        <a href="https://www.seci.co.in/tenders"
+                                                            >
+                                                            Live Tenders                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://www.seci.co.in/tenders/archive"
+                                                            >
+                                                            Archived Tenders                                                        </a>
+                                                    </li>
+                                                                                                                                                                                                                                                                    <li>
+                                                        <a href="https://seci.co.in/tenders/results"
+                                                            >
+                                                            Tenders Results                                                        </a>
+                                                    </li>
+                                                                                                                                                            <li class="mobile-view"><a class="nav-link close-submenu" href="#">Back</a></li>
+                                                </ul>
+                                            </div>
+                                                                                    </li>
+                                                                                                                        <li class="nav-item parent-menu mobile-view">
+                                            <a class="nav-link" href="https://www.seci.co.in/vigilance-activities"
+                                                target="_blank">
+                                                Vigilance                                            </a>
+
+                                                                                                                                </li>
+                                                                                <li class="nav-item">
+                                            <div class="switch">
+                                                <input id="language-toggle" class="check-toggle check-toggle-round-flat"
+                                                    type="checkbox">
+                                                <label for="language-toggle"></label>
+                                                <span class="off">हिन्दी</span>
+                                                <span class="on">EN</span>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- header end --><style>
+.highlight {
+    background-color: yellow;
+}
+
+/* .table-container {
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    border-radius: 10px;
+    overflow: hidden;
+} */
+
+.table th,
+.table td {
+    vertical-align: middle;
+}
+.dt-layout-full {width: 100%;}
+
+</style>
+<!-- tender section start -->
+<section class="tender-section py-5">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="page-tabs mb-4 text-center">
+                    <a href="/tenders/" class="btn theme-primary-btn">All</a>
+                    <a href="https://eprocure.gov.in/epublish/app" target="_blank" rel="noopener noreferrer"
+                        class="btn theme-primary-btn">CPP Portal</a>
+                    <a href="https://www.bharat-electronictender.com/etshome/ETSPreReq.aspx" target="_blank"
+                        rel="noopener noreferrer" class="btn theme-primary-btn">ETS Portal</a>
+                    <a href="/tenders/archive" class="btn theme-primary-btn">Archived Tenders</a>
+                    <a href="https://gem.gov.in/"  target="_blank"
+                    rel="noopener noreferrer" class="btn theme-primary-btn">GEM Portal</a>
+                    <a href="/tenders/results" class="btn theme-primary-btn">Results</a>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <div class="table-responsive">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <!-- <select id="tender-filter" class="form-select">
+                                <option value="all">All Tenders</option>
+                                <option value="3">Tenders in last 3 Days</option>
+                                <option value="7">Tenders in last 7 Days</option>
+                                <option value="14">Tenders in last 2 Weeks</option>
+                                <option value="30">Tenders in last 1 Month</option>
+                            </select> -->
+                        </div>
+                        <div class="col-md-6"></div>
+                        <div class="col-md-3">
+                            <input type="text" id="custom-search" class="form-control" placeholder="Search...">
+                        </div>
+                    </div>
+                    <table class="table table-bordered" id="tender-list">
+                        <thead>
+                            <tr>
+                                <th>S No.</th>
+                                <th>Tender ID</th>
+                                <th>TSC on ETS Portal</th>
+                                <!-- <th>Tender ID on CPPP</th> -->
+                                <th>Tender Ref No.</th>
+                                <th>Tender Title</th>
+                                <th>Publication Date</th>
+                                <th>Bid Submission Date</th>
+                                <th>Tender Details</th>
+                                <!-- <th>More Details</th> -->
+                            </tr>
+                        </thead>
+                        <tbody>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000300</td>
+                                
+                                <td>                                </td>
+                                <!-- <td>2026_SECI_858841_1 -->
+                                <!-- </td> -->
+                                <td>GEM/2026/B/8360108                                </td>
+                                <td>Design, Establishment and Operation of a Centralized Renewable Energy Asset Management Centre (CAMC) for SECI's Portfolio for Five Years                                </td>
+                                <td data-order="2026-12-07">
+                                    07/12/2026                                </td>
+                                <td data-order="2027-01-18">
+                                    18/01/2027                                </td>
+
+
+                                <td><a href="/tender-details/Y2J3" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc=""
+                                        data-id="Y2J3">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000304</td>
+                                
+                                <td>SECI-2026-TN000041                                </td>
+                                <!-- <td> -->
+                                <!-- </td> -->
+                                <td>SECI/C&P/IPP/15/0016/26-27                                </td>
+                                <td>RfS for setting up of 1500 MW/12000 MWh Pumped Storage Plants in India (PSP-II)                                </td>
+                                <td data-order="2026-12-14">
+                                    14/12/2026                                </td>
+                                <td data-order="2027-01-15">
+                                    15/01/2027                                </td>
+
+
+                                <td><a href="/tender-details/Y2Jz" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc="SECI-2026-TN000041"
+                                        data-id="Y2Jz">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000305</td>
+                                
+                                <td>SECI-2026-TN000040                                </td>
+                                <!-- <td> -->
+                                <!-- </td> -->
+                                <td>SECI/C&P/IPP/11/0014/26-27                                 </td>
+                                <td>RfS for Setting up of 1200 MW ISTS-Connected Solar PV Power Projects with 1200 MW/ 4800 MWh BESS in Pang, Leh District, Union Territory of Ladakh                                </td>
+                                <td data-order="2026-12-15">
+                                    15/12/2026                                </td>
+                                <td data-order="2027-01-15">
+                                    15/01/2027                                </td>
+
+
+                                <td><a href="/tender-details/Y2Jy" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc="SECI-2026-TN000040"
+                                        data-id="Y2Jy">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000301</td>
+                                
+                                <td>SECI-2026-TN000039                                </td>
+                                <!-- <td> -->
+                                <!-- </td> -->
+                                <td>SECI/C&P/IPP/13/0015/26-27                                </td>
+                                <td>RfS for assured Peak Supply of 24000 MWh from ISTS-Connected Solar Projects                                </td>
+                                <td data-order="2026-12-07">
+                                    07/12/2026                                </td>
+                                <td data-order="2027-01-07">
+                                    07/01/2027                                </td>
+
+
+                                <td><a href="/tender-details/Y2J2" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc="SECI-2026-TN000039"
+                                        data-id="Y2J2">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000303</td>
+                                
+                                <td>                                </td>
+                                <!-- <td>2026_SECI_858848_1 -->
+                                <!-- </td> -->
+                                <td>GEM/2026/B/8368500                                </td>
+                                <td>Notice Inviting Tender (NIT) Document for The supply & installation of 55 Desktop Computers with 3-year comprehensive on-site warranty at SECI, New Delhi Office                                </td>
+                                <td data-order="2026-12-08">
+                                    08/12/2026                                </td>
+                                <td data-order="2027-01-07">
+                                    07/01/2027                                </td>
+
+
+                                <td><a href="/tender-details/Y2J0" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc=""
+                                        data-id="Y2J0">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000284</td>
+                                
+                                <td>SECI-2026-TN000030                                </td>
+                                <!-- <td>2026_SECI_852713_1 -->
+                                <!-- </td> -->
+                                <td>SECI/C&P/OP/11/0007/26-27                                </td>
+                                <td>Tender for Design, Engineering, Supply, Construction, Erection, Testing, Commissioning and O&M of ISTS-Connected 60 MW (AC) Solar PV Power Plant at Gaya, Bihar, India                                </td>
+                                <td data-order="2026-09-30">
+                                    30/09/2026                                </td>
+                                <td data-order="2027-01-04">
+                                    04/01/2027                                </td>
+
+
+                                <td><a href="/tender-details/Ympz" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc="SECI-2026-TN000030"
+                                        data-id="Ympz">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000278</td>
+                                
+                                <td>SECI-2026-TN000027                                </td>
+                                <!-- <td>2026_SECI_850226_1 -->
+                                <!-- </td> -->
+                                <td>SECI/C&P/IPP/15/0009/26-27                                </td>
+                                <td>700 MW ISTS-Connected Solar PV Power Projects in India under TBCB (C&I-1)                                </td>
+                                <td data-order="2026-09-03">
+                                    03/09/2026                                </td>
+                                <td data-order="2026-12-31">
+                                    31/12/2026                                </td>
+
+
+                                <td><a href="/tender-details/YmV_" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc="SECI-2026-TN000027"
+                                        data-id="YmV_">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000283</td>
+                                
+                                <td>                                </td>
+                                <!-- <td> -->
+                                <!-- </td> -->
+                                <td>SECI/C&P/EOI/17/0005/26-27                                </td>
+                                <td>Call for Proposals (CfP) for Selection of Executing Agency(ies) for preparation of Detailed Project Reports (DPRs) for Green Hydrogen Hubs in India under Component-B1 of the National Green Hydrogen Mission                                </td>
+                                <td data-order="2026-09-28">
+                                    28/09/2026                                </td>
+                                <td data-order="2026-12-31">
+                                    31/12/2026                                </td>
+
+
+                                <td><a href="/tender-details/Ymp0" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc=""
+                                        data-id="Ymp0">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000298</td>
+                                
+                                <td>-                                </td>
+                                <!-- <td>- -->
+                                <!-- </td> -->
+                                <td>SECI/C&P/OP/11/0009/26-28                                 </td>
+                                <td>Request for Empanelment of Battery Energy Storage System (BESS) Suppliers                                </td>
+                                <td data-order="2026-11-17">
+                                    17/11/2026                                </td>
+                                <td data-order="2026-12-31">
+                                    31/12/2026                                </td>
+
+
+                                <td><a href="/tender-details/Ymt_" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc="-"
+                                        data-id="Ymt_">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000295</td>
+                                
+                                <td>SECI-2026-TN000036                                </td>
+                                <!-- <td> -->
+                                <!-- </td> -->
+                                <td>SECI/C&P/PMC/11/07/2025-26                                </td>
+                                <td>RfS for setting up Solar PV Power Project for NHAI (Phase-I) under Tariff-Based Competitive Bidding                                </td>
+                                <td data-order="2026-10-28">
+                                    28/10/2026                                </td>
+                                <td data-order="2026-12-28">
+                                    28/12/2026                                </td>
+
+
+                                <td><a href="/tender-details/Ymty" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc="SECI-2026-TN000036"
+                                        data-id="Ymty">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000302</td>
+                                
+                                <td>                                </td>
+                                <!-- <td>2026_SECI_858898_1  -->
+                                <!-- </td> -->
+                                <td>GEM/2026/B/8401826                                </td>
+                                <td>Notice Inviting Tender (NIT) Document for Renewal of 2 Nos of AutoCAD® and Procurement of 3 Nos of AutoCAD® LT 2027 Software Subscription Licenses                                </td>
+                                <td data-order="2026-12-16">
+                                    16/12/2026                                </td>
+                                <td data-order="2026-12-28">
+                                    28/12/2026                                </td>
+
+
+                                <td><a href="/tender-details/Y2J1" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc=""
+                                        data-id="Y2J1">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000296</td>
+                                
+                                <td>SECI-2026-TN000037                                </td>
+                                <!-- <td>2026_SECI_855673_1 -->
+                                <!-- </td> -->
+                                <td>SECI/C&P/IPP/15/0013/26-27                                </td>
+                                <td>Supply of Energy from 4000 MW/ 16000 MWh Standalone Battery Energy Storage Systems in Rajasthan and Gujarat                                </td>
+                                <td data-order="2026-10-28">
+                                    28/10/2026                                </td>
+                                <td data-order="2026-12-24">
+                                    24/12/2026                                </td>
+
+
+                                <td><a href="/tender-details/Ymtx" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc="SECI-2026-TN000037"
+                                        data-id="Ymtx">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000299</td>
+                                
+                                <td>SECI-2026-TN000038                                </td>
+                                <!-- <td>2026_SECI_857962_1 -->
+                                <!-- </td> -->
+                                <td>SECI/C&P/MI/00/07/2026-27                                </td>
+                                <td>Request for Selection of Collaboration Partner for Trading of Renewable Power available with SECI                                </td>
+                                <td data-order="2026-11-20">
+                                    20/11/2026                                </td>
+                                <td data-order="2026-12-18">
+                                    18/12/2026                                </td>
+
+
+                                <td><a href="/tender-details/Ymt-" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc="SECI-2026-TN000038"
+                                        data-id="Ymt-">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000285</td>
+                                
+                                <td>SECI-2026-TN000031                                </td>
+                                <!-- <td> -->
+                                <!-- </td> -->
+                                <td>SECI/C&P/IPP/11/0009/26-27                                </td>
+                                <td>Request for Selection (RfS Document) of Solar Power Developers for Setting up of 11,159 kW Grid-Connected Rooftop Solar PV Projects under RESCO Mode through Tariff-Based Competitive Bidding (RTSPV-Tranche-XIV)                                </td>
+                                <td data-order="2026-10-01">
+                                    01/10/2026                                </td>
+                                <td data-order="2026-12-15">
+                                    15/12/2026                                </td>
+
+
+                                <td><a href="/tender-details/Ympy" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc="SECI-2026-TN000031"
+                                        data-id="Ympy">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000282</td>
+                                
+                                <td>SECI-2026-TN000029                                </td>
+                                <!-- <td>2026_SECI_852183_1 -->
+                                <!-- </td> -->
+                                <td>SECI/C&P/MI/00/06/2026-27                                 </td>
+                                <td>RfS for Green Ammonia (Mode-2A Tranche-I-B)                                </td>
+                                <td data-order="2026-09-24">
+                                    24/09/2026                                </td>
+                                <td data-order="2026-12-14">
+                                    14/12/2026                                </td>
+
+
+                                <td><a href="/tender-details/Ymp1" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc="SECI-2026-TN000029"
+                                        data-id="Ymp1">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000286</td>
+                                
+                                <td>SECI-2026-TN000032                                </td>
+                                <!-- <td> -->
+                                <!-- </td> -->
+                                <td>SECI/C&P/IPP/15/0010/26-27                                </td>
+                                <td>RfS for Supply of Energy from 800 MW/ 3200 MWh Standalone Battery Energy Storage Systems in India (SECI-ESS-IV)                                </td>
+                                <td data-order="2026-10-01">
+                                    01/10/2026                                </td>
+                                <td data-order="2026-12-11">
+                                    11/12/2026                                </td>
+
+
+                                <td><a href="/tender-details/Ympx" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc="SECI-2026-TN000032"
+                                        data-id="Ympx">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000289</td>
+                                
+                                <td>SECI-2026-TN000035                                </td>
+                                <!-- <td> -->
+                                <!-- </td> -->
+                                <td>SECI/C&P/IPP/13/0012/26-27                                </td>
+                                <td>RfS for Assured Peak Supply of 4800 MWh (1200 MW x 4 Hrs.) from ISTS-Connected RE Projects in India (SECI-FDRE-X)                                </td>
+                                <td data-order="2026-10-07">
+                                    07/10/2026                                </td>
+                                <td data-order="2026-12-08">
+                                    08/12/2026                                </td>
+
+
+                                <td><a href="/tender-details/Ymp-" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc="SECI-2026-TN000035"
+                                        data-id="Ymp-">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000281</td>
+                                
+                                <td>SECI-2026-TN000028                                </td>
+                                <!-- <td>2026_SECI_853417_1 -->
+                                <!-- </td> -->
+                                <td>SECI/C&P/IPP/11/0008/26-27                                </td>
+                                <td>RfS for setting up of 4083.75 kW Grid-Connected Rooftop Solar PV Projects under RESCO mode at Constituent Colleges/Institutions of Central Agricultural University (CAU), Imphal - North Eastern Region (RTSPV T-XIII)                                </td>
+                                <td data-order="2026-09-18">
+                                    18/09/2026                                </td>
+                                <td data-order="2026-12-08">
+                                    08/12/2026                                </td>
+
+
+                                <td><a href="/tender-details/Ymp2" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc="SECI-2026-TN000028"
+                                        data-id="Ymp2">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000287</td>
+                                
+                                <td>SECI-2026-TN000033                                </td>
+                                <!-- <td> -->
+                                <!-- </td> -->
+                                <td>SECI/C&P/IPP/11/0010/26-27                                </td>
+                                <td>Request for Selection (RfS) of Solar Power Developer for setting up of 3680 kW Grid-Connected Rooftop Solar PV Projects on NDMC Buildings under RESCO Mode through Tariff-based Competitive Bidding (RTSPV T-XV)                                </td>
+                                <td data-order="2026-10-07">
+                                    07/10/2026                                </td>
+                                <td data-order="2026-12-08">
+                                    08/12/2026                                </td>
+
+
+                                <td><a href="/tender-details/Ympw" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc="SECI-2026-TN000033"
+                                        data-id="Ympw">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000249</td>
+                                
+                                <td>SECI-2026-TN000007                                </td>
+                                <!-- <td> -->
+                                <!-- </td> -->
+                                <td>SECI/C&P/IPP/13/0002/26-27                                </td>
+                                <td>RfS for assured Peak Supply of 1000 MWh (500 MW x 2 Hrs.) under CfD Mechanism from ISTS-Connected RE Projects (SECI-CfD-I)                                </td>
+                                <td data-order="2026-04-19">
+                                    19/04/2026                                </td>
+                                <td data-order="2026-12-07">
+                                    07/12/2026                                </td>
+
+
+                                <td><a href="/tender-details/YmZ-" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc="SECI-2026-TN000007"
+                                        data-id="YmZ-">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                        <tr class="tender-row">
+                                <td></td>
+                                <td>SECI000288</td>
+                                
+                                <td>SECI-2026-TN000034                                </td>
+                                <!-- <td> -->
+                                <!-- </td> -->
+                                <td>SECI/C&P/IPP/12/0011/26-27                                </td>
+                                <td>RfS for 1200 MW ISTS-Connected Wind Power Projects in India (SECI-Tranche-XXI)                                </td>
+                                <td data-order="2026-10-07">
+                                    07/10/2026                                </td>
+                                <td data-order="2026-12-04">
+                                    04/12/2026                                </td>
+
+
+                                <td><a href="/tender-details/Ymp_" target="_blank"
+                                        class="view-detail">View Details</a></td>
+                                <!-- <td>
+                                    <a href="javascript:void(0);" class="toggle-details"
+                                        data-tsc="SECI-2026-TN000034"
+                                        data-id="Ymp_">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </a>
+                                </td> -->
+                            </tr>
+                                                    </tbody>
+
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- section tender end -->         
+<!-- footer section start -->
+<footer class="footer">
+    <div class="container-xl container-fluid">
+        <div class="row align-items-center justify-content-md-between justify-content-center pb-3 g-4">
+            <div class="col-auto">
+                <div class="footer-logo">
+                    <img src="/frontend/assets/images/seci-logo-footer.png" width="120" alt="seci">
+                </div>
+            </div>
+            <div class="col-md-6 col-12">
+                <div class="org-address">
+                    <ul class="footer-list">
+                        <li><span><img src="/frontend/assets/images/address.png" alt="seci-address"></span>
+                            Solar Energy Corporation of India Limited (SECI), F-300, Commercial Complex, World Trade Centre, Nauroji Nagar, New Delhi, Delhi, India – 110029</li>
+                        <li>
+                            <a class="d-sm-inline d-block pe-sm-4" href="mailto: corporate@seci.co.in"><span><img
+                                        src="/frontend/assets/images/envelop.png" alt="seci-address"></span>
+                                corporate[at]seci[dot]co[dot]in</a>
+                            <a class="d-sm-inline d-block" href="tel: 011-24666-20"><span><i
+                                        style="color:#ffffff" class="fa fa-phone"></i></span> 011-24666-200</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="social-media">
+                    <a href="https://www.facebook.com/SeciLimited/" target="_blank"><svg
+                            class="svg-inline--fa fa-facebook-f" aria-hidden="true" focusable="false" data-prefix="fab"
+                            data-icon="facebook-f" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"
+                            data-fa-i2svg="">
+                            <path fill="currentColor"
+                                d="M80 299.3V512H196V299.3h86.5l18-97.8H196V166.9c0-51.7 20.3-71.5 72.7-71.5c16.3 0 29.4 .4 37 1.2V7.9C291.4 4 256.4 0 236.2 0C129.3 0 80 50.5 80 159.4v42.1H14v97.8H80z">
+                            </path>
+                        </svg><!-- <span class="fa-brands fa-facebook-f"></span> Font Awesome fontawesome.com -->
+                    </a>
+                    <a href="https://www.instagram.com/secilimited?evlk=MTdoOHUybHpzZ2VqNA%3D%3D&utm_source=qr" target="_blank">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+                    <a href="https://x.com/seci_ltd" target="_blank"><svg class="svg-inline--fa fa-x-twitter"
+                            aria-hidden="true" focusable="false" data-prefix="fab" data-icon="x-twitter" role="img"
+                            xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg="">
+                            <path fill="currentColor"
+                                d="M389.2 48h70.6L305.6 224.2 487 464H345L233.7 318.6 106.5 464H35.8L200.7 275.5 26.8 48H172.4L272.9 180.9 389.2 48zM364.4 421.8h39.1L151.1 88h-42L364.4 421.8z">
+                            </path>
+                        </svg><!-- <span class="fa-brands fa-x-twitter"></span> Font Awesome fontawesome.com --></a>
+                    <a href="https://www.youtube.com/channel/UCZG2Q72sTiocplOo8Bdqp6A" target="_blank"><svg
+                            class="svg-inline--fa fa-youtube" aria-hidden="true" focusable="false" data-prefix="fab"
+                            data-icon="youtube" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"
+                            data-fa-i2svg="">
+                            <path fill="currentColor"
+                                d="M549.655 124.083c-6.281-23.65-24.787-42.276-48.284-48.597C458.781 64 288 64 288 64S117.22 64 74.629 75.486c-23.497 6.322-42.003 24.947-48.284 48.597-11.412 42.867-11.412 132.305-11.412 132.305s0 89.438 11.412 132.305c6.281 23.65 24.787 41.5 48.284 47.821C117.22 448 288 448 288 448s170.78 0 213.371-11.486c23.497-6.321 42.003-24.171 48.284-47.821 11.412-42.867 11.412-132.305 11.412-132.305s0-89.438-11.412-132.305zm-317.51 213.508V175.185l142.739 81.205-142.739 81.201z">
+                            </path>
+                        </svg><!-- <span class="fa-brands fa-youtube"></span> Font Awesome fontawesome.com --></a>
+                    <a href="https://www.linkedin.com/company/solar-energy-corporation-of-india" target="_blank"><svg
+                            class="svg-inline--fa fa-linkedin-in" aria-hidden="true" focusable="false" data-prefix="fab"
+                            data-icon="linkedin-in" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"
+                            data-fa-i2svg="">
+                            <path fill="currentColor"
+                                d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 0 1 107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 142.3V448z">
+                            </path>
+                        </svg><!-- <span class="fa-brands fa-linkedin-in"></span> Font Awesome fontawesome.com --></a>
+                </div>
+            </div>
+        </div>
+        <hr>
+        <div class="row">
+                                    <div class="col-lg col-sm-6">
+                <div class="footer-navigation pt-3">
+                    <h5 class='fs-5 mb-3'>Former Management</h5><ul class='footer-list footer-links flex-wrap mb-3'><li class='footer-link f-nav'>
+                                <a href='https://www.seci.co.in/former-management' target='_self'>Former Management</a>
+                              </li></ul><h5 class='fs-5 mb-3'>SECI Links</h5><ul class='footer-list footer-links flex-wrap mb-3'><li class='footer-link f-nav'>
+                                <a href='https://hiam.seci.co.in/Login.aspx' target='_blank'>SECI HRMS Portal</a>
+                              </li><li class='footer-link f-nav'>
+                                <a href='https://iiem-srp.seci.co.in/' target='_blank'>SECI IIEM SRP Portal</a>
+                              </li></ul>                </div>
+            </div>
+                        <div class="col-lg col-sm-6">
+                <div class="footer-navigation pt-3">
+                    <h5 class='fs-5 mb-3'>Documents/FAQs</h5><ul class='footer-list footer-links flex-wrap mb-3'><li class='footer-link f-nav'>
+                                <a href='https://www.seci.co.in/publications' target='_self'>Publications</a>
+                              </li><li class='footer-link f-nav'>
+                                <a href='https://www.seci.co.in/documentsfaq' target='_self'>Documents</a>
+                              </li><li class='footer-link f-nav'>
+                                <a href='https://seci.co.in/assets/uploads/C921026C-7777-4703-96A8-4C3BFEADA83F.pdf' target='_self'>FAQ</a>
+                              </li><li class='footer-link f-nav'>
+                                <a href='https://www.seci.co.in/mou' target='_self'>MOU</a>
+                              </li><li class='footer-link f-nav'>
+                                <a href='https://www.seci.co.in/uploads/media/Contact_Details_of_Liaison_Officers_and_Grievance_Redressal_Officer_at_SECI.pdf ' target='_blank'>Details of Liaison Officers and Grievance Redressal Officers</a>
+                              </li><li class='footer-link f-nav'>
+                                <a href='https://www.seci.co.in/uploads/media/QEHS_POLICY_SECI.pdf' target='_self'>QEHS Policy</a>
+                              </li></ul>                </div>
+            </div>
+                        <div class="col-lg col-sm-6">
+                <div class="footer-navigation pt-3">
+                    <h5 class='fs-5 mb-3'>Quick Links</h5><ul class='footer-list footer-links flex-wrap mb-3'><li class='footer-link f-nav'>
+                                <a href='/rti' target='_self'>RTI</a>
+                              </li><li class='footer-link f-nav'>
+                                <a href='/sitemap' target='_self'>Sitemap</a>
+                              </li><li class='footer-link f-nav'>
+                                <a href='https://www.seci.co.in/website-policy' target='_self'>Website Policy</a>
+                              </li><li class='footer-link f-nav'>
+                                <a href='https://www.seci.co.in/code-of-conduct-1' target='_self'>Code of Conduct</a>
+                              </li><li class='footer-link f-nav'>
+                                <a href='https://www.seci.co.in/uploads/media/POSH_POLICY_without_circular_compressed.pdf	' target='_self'>SECI POSH Policy</a>
+                              </li><li class='footer-link f-nav'>
+                                <a href='https://www.seci.co.in/joint-ventures' target='_blank'>Joint Ventures</a>
+                              </li><li class='footer-link f-nav'>
+                                <a href='https://www.seci.co.in/hr-policies' target='_self'>HR Policies</a>
+                              </li><li class='footer-link f-nav'>
+                                <a href='/vigilance' target='_blank'>Vigilance Complaint Portal</a>
+                              </li></ul>                </div>
+            </div>
+                        <div class="col-lg col-sm-6">
+                <div class="footer-navigation pt-3">
+                    <div class="p-2 rounded bg-white">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3504.0444805952443!2d77.1928171!3d28.568427!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390d1d86d3db98c3%3A0x323d809f7fbbeb52!2sWorld%20Trade%20Centre!5e0!3m2!1sen!2sin!4v1795168322423!5m2!1sen!2sin" 
+                            frameborder="0" style="border:0;width:100%;height:300px;border-radius:10px"
+                            allowfullscreen=""></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <a id="back-top" class=""></a>
+</footer>
+<!-- footer section end -->
+
+<!-- Latest Announcements section end -->
+<!-- jquery js start -->
+<script src="https://www.seci.co.in//frontend/assets/js/jquery.min.js"></script>
+<!-- jquery js end -->
+<!-- bootstrap js start -->
+<script src="https://www.seci.co.in//frontend/assets/js/bootstrap.bundle.min.js"></script>
+<!-- bootstrap js end -->
+<!-- owl carousel js start -->
+<script src="https://www.seci.co.in//frontend/assets/js/owl.carousel.min.js"></script>
+<script src="https://www.seci.co.in//frontend/assets/js/dataTables.bootstrap5.js"></script>
+<script src="https://www.seci.co.in//frontend/assets/js/dataTables.js"></script>
+
+<!-- owl carousel js end -->
+<!-- aos js start -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<!-- aos js end -->
+<!-- tilt js start -->
+<script src="https://unpkg.com/tilt.js@1.1.21/dest/tilt.jquery.min.js"></script>
+<!-- tilt js end -->
+<!-- fontawesome js start -->
+<script src="https://www.seci.co.in//frontend/assets/js/all.min.js"></script>
+<!-- fontawesome js end -->
+<!-- custom js start -->
+<script src="https://www.seci.co.in//frontend/assets/js/custom.js"></script>
+<script src="https://www.seci.co.in//assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.js"></script>
+<!-- <script src="https://www.seci.co.in//frontend/assets/js/career.js"></script> -->
+
+<script src='https://ebz-static.s3.ap-south-1.amazonaws.com/easecheckout/easebuzz-checkout.js'></script>
+<script>
+let dy_txnid = "TXN1797593514G91NT5WS";
+</script>
+<script src="https://www.seci.co.in//assets/vendors/sweetalert2/sweetalert2.min.js"></script>
+<script src="https://www.seci.co.in/frontend/assets/js/jquery.fancybox.min.js"></script>
+<script src="https://www.seci.co.in/frontend/assets/js/mixitup.min.js"></script>
+    <!-- External Link Warning Modal -->
+    <div id="externalLinkModal" class="custom-modal-overlay">
+        <div class="custom-modal-box">
+            <p>You are about to proceed to an external website. Do you want to continue ?</p>
+            <div class="custom-modal-buttons">
+                <a href="#" id="confirmExternalLink" target="_blank" class="btn theme-primary-btn active border-0">Continue</a>
+                <button id="cancelModalBtn" class="btn theme-primary-btn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const modal = document.getElementById("externalLinkModal");
+        const confirmBtn = document.getElementById("confirmExternalLink");
+        const cancelBtn = document.getElementById("cancelModalBtn");
+        const allLinks = document.querySelectorAll("a[href^='http']");
+
+        // Normalize hostname to handle www and non-www
+        const currentHost = window.location.hostname.replace(/^www\./, "");
+
+        // Allow both www and non-www versions
+        const trustedHosts = [currentHost, "www." + currentHost];
+
+        allLinks.forEach(link => {
+          try {
+            const linkHost = new URL(link.href).hostname.replace(/^www\./, "");
+
+            if (!trustedHosts.includes(linkHost)) {
+              link.addEventListener("click", function (e) {
+                e.preventDefault();
+                confirmBtn.href = this.href;
+                confirmBtn.target = this.target || "_blank";
+                modal.style.display = "flex";
+              });
+            }
+          } catch (err) {
+            console.warn("Invalid URL detected:", link.href);
+          }
+        });
+
+        cancelBtn.addEventListener("click", () => {
+          modal.style.display = "none";
+        });
+
+        window.addEventListener("click", function (e) {
+          if (e.target === modal) {
+            modal.style.display = "none";
+          }
+        });
+      });
+    </script>
+
+    <!-- Page Load Popup -->
+
+    <!-- External Link Warning Modal -->
+    <!-- <div id="HomepagePopup" class="custom-modal-overlay">
+        <div class="custom-modal-box1">
+            <button id="closeHomepagePopup" class="close-popup-btn" style="position:absolute; background: none; border: none; top:0;right:0; font-size: 35px; cursor: pointer;">&times;</button>
+            <img src="/assets/images/seci-notice-popup.png">
+        </div>
+    </div> -->
+    <script>
+        // document.addEventListener("DOMContentLoaded", function () {
+        //     const modal = document.getElementById("HomepagePopup");
+        //     const closeBtn = document.getElementById("closeHomepagePopup");
+
+        //     // Check if the current page is the homepage
+        //     if (window.location.pathname === "/") {
+        //         modal.style.display = "flex";
+
+        //         closeBtn.addEventListener("click", function () {
+        //             modal.style.display = "none";
+        //         });
+
+        //         window.addEventListener("click", function (e) {
+        //             if (e.target === modal) {
+        //                 modal.style.display = "none";
+        //             }
+        //         });
+        //     }
+        // });
+    </script>
+    
+    <!-- Page Load Popup ENd -->
+<script>
+// Initialize MixItUp
+let scrollTop = 0;
+
+$('[data-fancybox="gallery"]').fancybox({
+    autoFocus: false,
+    backFocus: false,
+    trapFocus: false,
+    scrollZoom: false,
+
+    beforeShow: function () {
+        scrollTop = $(window).scrollTop();
+    },
+
+    afterClose: function () {
+        $(window).scrollTop(scrollTop);
+    }
+});
+
+</script>
+<script>
+/*Downloaded from https://www.codeseek.co/ezra_siton/mixitup-fancybox3-JydYqm */
+// 1. querySelector
+var containerEl = document.querySelector(".seniors-item");
+// 2. Passing the configuration object inline
+//https://www.kunkalabs.com/mixitup/docs/configuration-object/
+var mixer = mixitup(containerEl, {
+    animation: {
+        effects: "fade translateZ(-100px)",
+        effectsIn: "fade translateY(-100%)",
+        easing: "cubic-bezier(0.645, 0.045, 0.355, 1)"
+    }
+});
+// fancybox insilaze & options //
+// $("[data-fancybox]").fancybox({
+//   loop: true,
+//   hash: true,
+//   transitionEffect: "slide",
+//   /* zoom VS next////////////////////
+//   clickContent - i modify the deafult - now when you click on the image you go to the next image - i more like this approach than zoom on desktop (This idea was in the classic/first lightbox) */
+//   clickContent: function(current, event) {
+//     return current.type === "image" ? "next" : false;
+//   }
+// });
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const hash = window.location.hash;
+    if (hash) {
+        const target = document.querySelector(hash);
+        if (target) {
+            setTimeout(() => {
+                target.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            }, 300); // wait for layout to finish
+        }
+    }
+});
+</script>
+<script>
+$(document).ready(function() {
+    // Hide all sub-submenus initially
+    $('.sub-submenu').hide();
+
+    // Handle click on submenu toggle
+    $('.has-arrow > a').click(function(e) {
+        e.preventDefault();
+        var target = $(this).attr('href');
+
+        // Close any other open sub-submenus
+        $('.sub-submenu').not($(target)).slideUp().removeClass('show');
+
+        // Toggle the clicked submenu
+        $(target).slideToggle().toggleClass('show');
+    });
+
+    // Hide sub-submenu when mouse leaves the entire .submenu container
+    $('.submenu').mouseleave(function() {
+        $('.sub-submenu').slideUp().removeClass('show');
+    });
+});
+</script>
+
+<script>
+function showSwal(type, msg) {
+    const Toast = Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 5000
+    });
+
+    Toast.fire({
+        icon: type,
+        title: msg.replace(/\n/g, '<br>')
+    })
+}
+
+function showSwals(type, msg) {
+    const Toast = Swal.fire({
+        icon: 'error',
+        html: msg,
+        confirmButtonText: 'Okay',
+        confirmButtonClass: 'btn btn-danger'
+    });
+    Toast.fire({
+        icon: type,
+        title: msg.replace(/\n/g, '<br>')
+    })
+}
+</script>
+<!-- end custom js for this page -->
+<!-- custom js end -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const modalEl = document.getElementById('vigilancepopup');
+    const modalEl1 = document.getElementById('vigilancepopup1');
+    const mainContent = document.getElementById('mainContent');
+
+    let declineClicked = false;
+    let proceedClicked = false;
+
+    const vigilanceModal = new bootstrap.Modal(modalEl);
+    const vigilanceModal1 = new bootstrap.Modal(modalEl1);
+
+    vigilanceModal.show();
+
+    // Accept button (First modal)
+    document.getElementById('acceptBtn').addEventListener('click', function() {
+        vigilanceModal.hide();
+        setTimeout(() => vigilanceModal1.show(), 300);
+    });
+
+    // Decline button (First modal)
+    document.getElementById('declineBtn').addEventListener('click', function() {
+        declineClicked = true;
+        vigilanceModal.hide();
+    });
+
+    // Second modal (questions)
+    const q1Radios = document.getElementsByName('question1');
+    const q2Radios = document.getElementsByName('question2');
+    const proceedBtn = document.getElementById('proceedBtn');
+
+    // Initially hide the proceed button
+    proceedBtn.style.display = 'none';
+    proceedBtn.disabled = true;
+
+    function getSelectedValue(radios) {
+        for (const r of radios) {
+            if (r.checked) return r.value;
+        }
+        return null;
+    }
+
+    function checkEligibility() {
+        const q1 = getSelectedValue(q1Radios);
+        const q2 = getSelectedValue(q2Radios);
+
+        if (q1 === 'yes' && q2 === 'yes') {
+            proceedBtn.style.display = 'block';
+            proceedBtn.disabled = false;
+        } else {
+            proceedBtn.style.display = 'none';
+            proceedBtn.disabled = true;
+        }
+    }
+
+    // Attach listeners for both questions
+    q1Radios.forEach(r => r.addEventListener('change', checkEligibility));
+    q2Radios.forEach(r => r.addEventListener('change', checkEligibility));
+
+    // Proceed button click
+    proceedBtn.addEventListener('click', function() {
+        if (getSelectedValue(q1Radios) === 'yes' && getSelectedValue(q2Radios) === 'yes') {
+            proceedClicked = true;
+            vigilanceModal1.hide();
+            setTimeout(() => {
+                mainContent.style.display = 'block';
+            }, 300);
+        }
+    });
+
+    // Cancel button click (Second modal)
+    document.getElementById('cancelBtn').addEventListener('click', function() {
+        vigilanceModal1.hide();
+        setTimeout(() => {
+            window.location.href = '/';
+        }, 300);
+    });
+
+    // When first modal closes
+    modalEl.addEventListener('hidden.bs.modal', function() {
+        if (declineClicked) {
+            window.location.href = '/';
+        }
+    });
+
+    // When second modal closes (redirect if not proceeded)
+    modalEl1.addEventListener('hidden.bs.modal', function() {
+        if (!proceedClicked) {
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 100);
+        }
+    });
+});
+
+
+
+
+
+
+$('#joining_date,#relieving_date,#date_of_appoint,#start_date,#completion_date,#app_sub_date').datepicker({
+    format: 'dd-mm-yyyy',
+    todayHighlight: true,
+    autoclose: true
+});
+
+$('#intern_start_date').datepicker({
+    format: 'dd/mm/yyyy',
+    todayHighlight: true,
+    startDate: new Date(),
+    autoclose: true
+});
+$('#intern_completion_date').datepicker({
+    format: 'dd/mm/yyyy',
+    todayHighlight: false, // Disable highlighting today
+    startDate: new Date(new Date().setDate(new Date().getDate() + 1)),
+    autoclose: true
+});
+const today = new Date();
+const maxDOB = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+
+$('#dob').datepicker({
+    format: 'dd-mm-yyyy',
+    endDate: '-18y',
+    todayHighlight: true,
+    autoclose: true
+}).datepicker('setDate', maxDOB);
+
+$('#dobintern').datepicker({
+    format: 'dd/mm/yyyy',
+    endDate: '-18y',
+    todayHighlight: true,
+    autoclose: true
+}).datepicker('setDate', maxDOB);
+</script>
+<script>
+$(document).ready(function() {
+    let toggle = $("#language-toggle");
+
+    // Read the language from cookies
+    let lang = getCookie("language") || "en"; // Default to English
+    if (lang === "hi") {
+        toggle.prop("checked", true); // Set to Hindi
+    } else {
+        toggle.prop("checked", false); // Set to English
+    }
+
+    toggle.change(function() {
+        let selectedLang = $(this).is(":checked") ? "hi" : "en";
+        document.cookie = "language=" + selectedLang + "; path=/"; // Store in cookie
+        location.reload(); // Reload page to apply change
+    });
+
+    function getCookie(name) {
+        let matches = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+        return matches ? decodeURIComponent(matches[1]) : undefined;
+    }
+});
+// onload show logo
+// document.onreadystatechange = function() {
+//     var state = document.readyState
+//     if (state == 'interactive') {
+//         document.getElementById('contents').style.visibility = "hidden";
+//     } else if (state == 'complete') {
+//         setTimeout(function() {
+//             document.getElementById('interactive');
+//             document.getElementById('load').style.visibility = "hidden";
+//             document.getElementById('contents').style.visibility = "visible";
+//         }, 500);
+//     }
+// }
+
+//header js
+$(".site-header").hide().fadeIn(3000);
+$(document).ready(function() {
+    $('.close-submenu').click(function() {
+        $(this).closest('.submenu').css("left", "-100%");
+    });
+    const width = $(window).width();
+    if(width < 1200){
+        $('.parent-menu > a').click(function(e) {
+            var submenu = $(this).siblings('.submenu');
+            if (submenu.length > 0) {
+                e.preventDefault(); // only block navigation if submenu exists
+                submenu.css("left", "0");
+            }
+        });
+    } else{
+        $('.submenu').removeAttr('style');
+        $('.parent-menu > a').removeClass('active');
+    }
+
+});
+// Aos Animated js
+AOS.init();
+
+// owlCarousel js
+$('#what-do').owlCarousel({
+    items: 3,
+    autoplay: true,
+    loop: true,
+    margin: 10,
+    nav: true,
+    navText: [
+        '<i class="fa-solid fa-chevron-left"></i>',
+        '<i class="fa-solid fa-chevron-right"></i>'
+    ],
+    responsive: {
+        0: {
+            items: 1
+        },
+        600: {
+            items: 3
+        },
+        1000: {
+            items: 4
+        }
+    }
+})
+
+// Switch
+$('#edu_status_completed').removeClass('d-none');
+$('.edu_status').change(function() {
+    var selectedValue = $(this).val();
+    if (selectedValue === 'Pursuing') {
+        $('#edu_status_persuing').removeClass('d-none');
+        $('#edu_status_completed').addClass('d-none');
+    } else {
+        $('#edu_status_persuing').addClass('d-none');
+        $('#edu_status_completed').removeClass('d-none');
+    }
+});
+// owlCarousel js
+// $('#latest-annoucements').owlCarousel({
+//     items: 4,
+//     autoplay: false,
+//     loop: true,
+//     margin: 10,
+//     nav: true,
+//     navText: [
+//         '<i class="fa-solid fa-chevron-left"></i>',
+//         '<i class="fa-solid fa-chevron-right"></i>'
+//     ],
+//     responsive: {
+//         0: {
+//             items: 1
+//         },
+//         600: {
+//             items: 2
+//         },
+//         990: {
+//             items: 3
+//         },
+//         1000: {
+//             items: 4
+//         }
+//     }
+// });
+
+//our projects
+$('#our-journey').owlCarousel({
+    items: 1,
+    autoplay: true,
+    loop: true,
+    margin: 20,
+    nav: true,
+    dot: true,
+    autoplayTimeout: 5000,
+    autoplayHoverPause: true,
+    responsive: {
+        0: {
+            items: 1
+        },
+        600: {
+            items: 2.5
+        },
+        1000: {
+            items: 2.5
+        }
+    }
+});
+
+// play audion on load
+// setTimeout(function () {
+//     document.getElementById("myAudio").play();
+// }, 100);
+
+// play video on load auto
+
+document.addEventListener('DOMContentLoaded', function() {
+    const carouselElement = document.getElementById('carouselExampleIndicators');
+    const carousel = new bootstrap.Carousel(carouselElement, {
+        interval: false,
+        ride: false,
+        pause: false,
+        wrap: true
+    });
+
+    const indicators = document.querySelectorAll('.carousel-indicators button .progress-bar');
+
+    function resetAllVideos() {
+        document.querySelectorAll('#carouselExampleIndicators video').forEach(video => {
+            video.pause();
+            video.currentTime = 0;
+        });
+    }
+
+    function startActiveSlide() {
+        const activeSlide = document.querySelector('.carousel-item.active');
+        const allSlides = document.querySelectorAll('.carousel-item');
+        const activeIndex = Array.from(allSlides).indexOf(activeSlide);
+        const video = activeSlide.querySelector('video');
+
+        // Reset progress bars
+        indicators.forEach(i => i.style.width = '0%');
+
+        if (video) {
+            // When slide is a video
+            video.currentTime = 0;
+            video.play().then(() => {
+                // Update progress bar as video plays
+                video.ontimeupdate = () => {
+                    const progress = (video.currentTime / video.duration) * 100;
+                    indicators[activeIndex].style.width = progress + '%';
+                };
+
+                video.onended = () => {
+                    carousel.next();
+                };
+            }).catch(err => {
+                console.warn('Video play failed:', err);
+            });
+        } else {
+            // When slide is an image
+            let duration = 5000; // 5 seconds
+            let start = Date.now();
+            let timer = setInterval(() => {
+                let progress = ((Date.now() - start) / duration) * 100;
+                indicators[activeIndex].style.width = progress + '%';
+                if (progress >= 100) {
+                    clearInterval(timer);
+                    carousel.next();
+                }
+            }, 100);
+        }
+    }
+
+    carouselElement.addEventListener('slid.bs.carousel', function() {
+        resetAllVideos();
+        setTimeout(startActiveSlide, 200); // slight delay to allow slide transition
+    });
+
+    // Initial autoplay
+    startActiveSlide();
+});
+
+// scroll counts impact
+// BACK TOP button js
+var btn = $('#back-top');
+$(window).scroll(function() {
+    if ($(window).scrollTop() > 300) {
+        btn.addClass('show');
+    } else {
+        btn.removeClass('show');
+    }
+});
+
+btn.on('click', function(e) {
+    e.preventDefault();
+    $('html, body').animate({
+        scrollTop: 0
+    }, '300');
+});
+</script>
+<script>
+$('#dataTableExample').DataTable({
+    pageLength: 10,
+    searching: true, // Enable DataTables' built-in search
+    lengthChange: false
+});
+$(document).ready(function() {
+var newstable = $('#news-list').DataTable({
+    lengthChange: false,
+    pageLength: 10,
+    searching: true, // Enable DataTables' built-in search
+    info: true,
+    columnDefs: [{
+        targets: 0, // Target the S.No. column (first)
+        orderable: false, // Disable sorting
+        searchable: false // Disable search
+    }]
+});
+
+// Dynamically set S.No. on every draw
+newstable.on('order.dt search.dt page.dt draw.dt', function() {
+    let pageInfo = newstable.page.info();
+    newstable.column(0, {
+        page: 'current'
+    }).nodes().each(function(cell, i) {
+        cell.innerHTML = i + 1 + pageInfo.start;
+    });
+}).draw();
+
+// Custom filter function
+$.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
+
+    var searchTerm = $('#custom-search').val().toLowerCase().trim();
+    var textMatch = (searchTerm === '' || data.join(' ').toLowerCase().includes(searchTerm));
+
+    return textMatch;
+});
+
+// Trigger redraw on input
+$('#custom-search').on('input change', function() {
+    newstable.draw();
+});
+
+newstable.draw(); // Initial draw
+
+});
+</script>
+<script>
+$(document).ready(function() {
+
+    var table = $('#tender-list').DataTable({
+        lengthChange: false,
+        pageLength: 10,
+        searching: true, // Enable DataTables' built-in search
+        info: true,
+        columnDefs: [{
+            targets: 0, // Target the S.No. column (first)
+            orderable: false, // Disable sorting
+            searchable: false // Disable search
+        }]
+    });
+
+    // Dynamically set S.No. on every draw
+    table.on('order.dt search.dt page.dt draw.dt', function() {
+        let pageInfo = table.page.info();
+        table.column(0, {
+            page: 'current'
+        }).nodes().each(function(cell, i) {
+            cell.innerHTML = i + 1 + pageInfo.start;
+        });
+    }).draw();
+
+    // Toggle Details Row
+    // $('#tender-list tbody').on('click', '.toggle-details', function(e) {
+    //     e.preventDefault();
+    //     var tr = $(this).closest('tr');
+    //     var row = table.row(tr);
+
+    //     var tenderId = $(this).data('id');
+    //     var tscPortal = $(this).data('tsc') || '-';
+    //     var cppPortal = $(this).data('cpp') || '-';
+    //     var pdate = $(this).data('pdate') || '-';
+
+    //     if (row.child.isShown()) {
+    //         row.child.hide();
+    //         tr.removeClass('shown');
+    //         $(this).find('i').removeClass('fa-minus-circle').addClass('fa-plus-circle');
+    //     } else {
+    //         let childTable = `
+    //         <table class="table collapse-table">
+    //             <thead>
+    //                 <tr>
+    //                     <th>Corrigendum</th>
+    //                     <th>View Parties</th>
+    //                 </tr>
+    //             </thead>
+    //             <tbody>
+    //                 <tr>
+    //                     <td><a href="corrigendums/${tenderId}" class="view-detail" target="_blank">Corrigendum Details</a></td>
+    //                     <td><a href="bidders/${tenderId}" class="view-detail" target="_blank">View Bidder Detail</a></td>
+    //                 </tr>
+    //             </tbody>
+    //         </table>
+    //         `;
+
+    //         row.child(childTable).show();
+    //         tr.addClass('shown');
+    //         $(this).find('i').removeClass('fa-plus-circle').addClass('fa-minus-circle');
+    //     }
+    // });
+
+    // Custom filter function
+    $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
+        var days = $('#tender-filter').val();
+        var searchTerm = $('#custom-search').val().toLowerCase().trim();
+        var today = new Date();
+
+        // Column 5: Bid Submission Date (index 6)
+        var tenderDateStr = data[6].trim();
+        var parts = tenderDateStr.split('/');
+        if (parts.length !== 3) return false;
+
+        var tenderDate = new Date(parts[2], parts[1] - 1, parts[0]);
+        var diffDays = Math.ceil(Math.abs(today - tenderDate) / (1000 * 60 * 60 * 24));
+
+        // var dateMatch = (days === 'all' || diffDays <= parseInt(days));
+        var textMatch = (searchTerm === '' || data.join(' ').toLowerCase().includes(searchTerm));
+
+        // return dateMatch && textMatch;
+        return textMatch;
+    });
+
+    // Trigger redraw on input
+    $('#tender-filter, #custom-search').on('input change', function() {
+        table.draw();
+    });
+
+    table.draw(); // Initial draw
+
+});
+</script>
+<script>
+$(document).ready(function() {
+    // Filter for Monthly Reports
+    $('#filter_year_monthly').on('change', function() {
+        var selectedYear = $(this).val();
+        $('.download-list').each(function() {
+            var reportYear = $(this).data('report-year');
+            if (selectedYear === '' || reportYear == selectedYear) {
+                $(this).show();
+            } else {
+                $(this).hide();
+            }
+        });
+    });
+
+    // Filter for Periodic Reports
+    $('#filter_periodic_subtype').on('change', function() {
+        var selectedSubtype = $(this).val().toLowerCase();
+        $('.periodic-report-item').each(function() {
+            var reportSubtype = $(this).data('report-subtype').toLowerCase();
+            if (selectedSubtype === '' || reportSubtype.includes(selectedSubtype)) {
+                $(this).show();
+            } else {
+                $(this).hide();
+            }
+        });
+    });
+
+    // Filter for Annual Reports
+    $('#filter_year_annual').on('change', function() {
+        var selectedYear = $(this).val();
+        $('.annual-report-item').each(function() {
+            var reportYear = $(this).data('report-year');
+            if (selectedYear === '' || reportYear == selectedYear) {
+                $(this).show();
+            } else {
+                $(this).hide();
+            }
+        });
+    });
+});
+$(document).ready(function() {
+    var owl = $('#latest-annoucements');
+    // Store all original items' HTML as a string or detached jQuery objects
+    // We'll store them as detached jQuery objects for easier manipulation.
+    // Ensure this is done BEFORE the first Owl Carousel initialization.
+    var allOriginalItemElements = owl.find('.item.latest-item').detach();
+
+    // Function to get the current items configuration based on screen width
+    // This should mirror your responsive settings for Owl Carousel
+    function getResponsiveItemsCount() {
+        var width = $(window).width();
+        if (width < 600) return 1;
+        if (width < 990) return 2; // Matches your 990 breakpoint
+        if (width < 1000) return 3; // Corrected to match your 1000 breakpoint
+        return 4; // Default for 1000px and up
+    }
+
+    // Function to initialize or re-initialize Owl Carousel with given items
+    function initOrReinitOwlCarousel(itemsToRender) {
+        // 1. Destroy existing carousel if it's initialized
+        if (owl.hasClass('owl-loaded')) {
+            owl.owlCarousel('destroy');
+        }
+
+        // 2. Clear the current content of the carousel container
+        owl.empty();
+
+        // 3. Append the items to display
+        if (itemsToRender.length > 0) {
+            // Append the actual DOM elements from the detached list
+            owl.append(itemsToRender);
+        } else {
+            // Display "No records found" message
+            owl.append('<p>' + 'No Records Found' + '</p>');
+            return; // Exit if no items to display
+        }
+
+        // 4. Determine carousel options based on the number of items
+        var currentItemsSetting = getResponsiveItemsCount();
+        var enableLoop = true;
+        var enableNav = true;
+        var enableDots = false; // Based on your initial setup
+
+        // Condition to disable loop and nav if fewer items than the current responsive setting
+        if (itemsToRender.length <= currentItemsSetting) {
+            enableLoop = false;
+            enableNav = false;
+            // You can also control dots here if needed: enableDots = false;
+        }
+
+        // 5. Re-initialize Owl Carousel with the determined options
+        owl.owlCarousel({
+            items: currentItemsSetting, // Use the dynamically determined number of items
+            autoplay: false,
+            loop: enableLoop,
+            margin: 10,
+            nav: enableNav,
+            navText: [
+                '<i class="fa-solid fa-chevron-left"></i>',
+                '<i class="fa-solid fa-chevron-right"></i>'
+            ],
+            dots: enableDots,
+            responsive: {
+                0: { items: 1 },
+                600: { items: 2 },
+                990: { items: 3 }, // Your existing breakpoint
+                1000: { items: 4 } // Your existing breakpoint
+            }
+        });
+
+        // 6. Go to the first item after re-initialization (optional, but good UX)
+        if (itemsToRender.length > 0) {
+            owl.trigger('to.owl.carousel', [0]);
+        }
+    }
+
+    // Initial load: Display all original items
+    initOrReinitOwlCarousel(allOriginalItemElements.clone()); // Clone for initial rendering
+
+    // Handle filter change event
+    $('#filter_type').on('change', function() {
+        var selectedType = $(this).val();
+        var filteredItems = [];
+
+        // Iterate through the stored original elements (not current DOM)
+        allOriginalItemElements.each(function() {
+            var $item = $(this);
+            var itemType = $item.data('type');
+
+            // If "All" is selected, or item type matches
+            if (selectedType === '' || itemType == selectedType) {
+                // Add a clone of the item to the filtered list
+                // Cloning here is necessary because 'append' moves the element.
+                // If we didn't clone, the original `allOriginalItemElements` set would become empty
+                // as items are moved into the carousel, making subsequent filters fail.
+                filteredItems.push($item.clone());
+            }
+        });
+
+        // Re-initialize the carousel with the filtered items
+        initOrReinitOwlCarousel(filteredItems);
+    });
+});
+</script>
+<div class="modal fade" id="updatesModal" tabindex="-1" role="dialog" aria-labelledby="updatesModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm " role="document">
+    <div class="modal-content rounded-4">
+      <div class="modal-header border-0 pb-0">
+        <h4 class="modal-title fw-bold text-body" id="updatesModalLabel">JOB UPDATES</h4>
+        <button type="button" class="btn-close opacity-75" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="jobDetailsContent">
+        <!-- Fetched details will appear here -->
+        <div class="text-center">Loading...</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+$(document).on('click', '.viewDetailsBtn', function() {
+    var encryptedId = $(this).data('id');
+    $('#jobDetailsContent').html('<div class="text-center">Loading...</div>');
+
+    $.ajax({
+        url: "https://www.seci.co.in/home/detailed_jobs/" + encryptedId,
+        type: "POST",
+        dataType: "json",
+        success: function(response) {
+            var html = `
+                <div class="mb-3">
+                    <h5 class="fw-normal">${response.job_title}</h5>
+                </div>
+            `;
+
+            if (response.documents.length > 0) {
+                // First doc = Recruitment Notification
+                var notif = response.documents[0];
+                html += `
+                    <div class="mb-4">
+                        <a href="https://www.seci.co.in/uploads/careers/${notif.file}" 
+                           target="_blank" 
+                           class="d-inline-flex align-items-center p-2 border rounded text-decoration-none notf-btn">
+                            <img src="https://www.seci.co.in/assets/images/pdf-icon.png" width="30" class="me-2">
+                            <span>${notif.title}</span>
+                        </a>
+                    </div>
+                `;
+            }
+
+            // Updates
+            var updates = response.documents.slice(1);
+            if (updates.length > 0) {
+                html += `<div class="mb-2">
+                            <h5 class="fw-semibold mb-4"><i class="bi bi-bell"></i> Post Notification Updates</h5>
+                            <div class="d-flex flex-wrap gap-3 notification-document">
+                        `;
+
+                updates.forEach(function(doc) {
+                    html += `
+                        <a href="https://www.seci.co.in/uploads/careers/documents/${doc.file}" 
+                           target="_blank" 
+                           class="p-2 border rounded bg-white shadow-sm text-center"
+                           style="width: 120px;">
+                            <img src="https://www.seci.co.in/assets/images/pdf-icon.png" width="40" class="mb-2">
+                            <div class="small fw-medium text-break">${doc.title}</div>
+                        </a>
+                    `;
+                });
+
+                html += `</div></div>`;
+            } else {
+                html += `<p class="text-muted"><em>No Updates available</em></p>`;
+            }
+
+            $('#jobDetailsContent').html(html);
+        },
+        error: function() {
+            $('#jobDetailsContent').html('<div class="text-danger">Error loading job updates.</div>');
+        }
+    });
+});
+
+</script>
+
+</body>
+
+</html>
