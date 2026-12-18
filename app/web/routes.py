@@ -103,9 +103,16 @@ def _build_tender_rows(
     return rows
 
 
-def _filter_context(criteria: TenderFilterCriteria, selected_websites, expiry_error: str) -> dict:
+def _filter_context(
+    criteria: TenderFilterCriteria,
+    selected_websites,
+    expiry_error: str,
+    *,
+    all_websites_label: str = "All Selected Websites",
+) -> dict:
     return {
         "websites_filter": selected_websites,
+        "all_websites_label": all_websites_label,
         "selected_source": criteria.source,
         "selected_outcome": criteria.outcome,
         "q": criteria.q,
@@ -423,10 +430,10 @@ def alerts_page(
     db: Session = Depends(get_db),
 ) -> HTMLResponse:
     now = utc_now()
-    selected_websites = get_selected_websites(db)
+    all_websites = list(WEBSITES_CATALOG)
     cfg = get_alert_config(db)
-    results, expiry_error = query_filtered_tenders(db, selected_websites, cfg.filters, now=now, limit=50)
-    preview_rows = _build_tender_rows(results, selected_websites, now)
+    results, expiry_error = query_filtered_tenders(db, None, cfg.filters, now=now, limit=50)
+    preview_rows = _build_tender_rows(results, all_websites, now)
 
     return templates.TemplateResponse(
         request=request,
@@ -437,7 +444,7 @@ def alerts_page(
             "display_name": read_name_cookie(request),
             "recipients": cfg.recipients or settings.email_recipients,
             "alerts_enabled": cfg.enabled,
-            **_filter_context(cfg.filters, selected_websites, expiry_error),
+            **_filter_context(cfg.filters, all_websites, expiry_error, all_websites_label="All 25 Portals"),
             "preview_rows": preview_rows,
             "status_msg": "Alert filters saved." if saved else "",
             "alert_error": "",
@@ -468,7 +475,7 @@ def alerts_submit(
     email_sender: EmailSender = Depends(get_alert_email_sender),
 ) -> Response:
     now = utc_now()
-    selected_websites = get_selected_websites(db)
+    all_websites = list(WEBSITES_CATALOG)
     criteria = TenderFilterCriteria(
         source=source,
         outcome=outcome,
@@ -484,8 +491,8 @@ def alerts_submit(
         amt_max=amt_max,
         include_expired=include_expired,
     )
-    results, expiry_error = query_filtered_tenders(db, selected_websites, criteria, now=now, limit=50)
-    preview_rows = _build_tender_rows(results, selected_websites, now)
+    results, expiry_error = query_filtered_tenders(db, None, criteria, now=now, limit=50)
+    preview_rows = _build_tender_rows(results, all_websites, now)
 
     if expiry_error:
         return templates.TemplateResponse(
@@ -497,7 +504,7 @@ def alerts_submit(
                 "display_name": read_name_cookie(request),
                 "recipients": recipients,
                 "alerts_enabled": alerts_enabled,
-                **_filter_context(criteria, selected_websites, expiry_error),
+                **_filter_context(criteria, all_websites, expiry_error, all_websites_label="All 25 Portals"),
                 "preview_rows": preview_rows,
                 "status_msg": "",
                 "alert_error": expiry_error,
@@ -520,7 +527,7 @@ def alerts_submit(
                     "display_name": read_name_cookie(request),
                     "recipients": recipients,
                     "alerts_enabled": alerts_enabled,
-                    **_filter_context(criteria, selected_websites, ""),
+                    **_filter_context(criteria, all_websites, "", all_websites_label="All 25 Portals"),
                     "preview_rows": preview_rows,
                     "status_msg": "",
                     "alert_error": "Please enter at least one recipient email address before sending.",
@@ -537,7 +544,7 @@ def alerts_submit(
                     "display_name": read_name_cookie(request),
                     "recipients": recipients,
                     "alerts_enabled": alerts_enabled,
-                    **_filter_context(criteria, selected_websites, ""),
+                    **_filter_context(criteria, all_websites, "", all_websites_label="All 25 Portals"),
                     "preview_rows": preview_rows,
                     "status_msg": "Alert filters saved. No open tenders matched to send.",
                     "alert_error": "",
@@ -545,7 +552,7 @@ def alerts_submit(
             )
         email_pairs = []
         for t, src_code in results:
-            site = resolve_display_website(selected_websites, src_code, t.authority)
+            site = resolve_display_website(all_websites, src_code, t.authority)
             label = site.badge_label if site and site.badge_label else src_code
             email_pairs.append((t, label))
 
@@ -567,7 +574,7 @@ def alerts_submit(
                     "display_name": read_name_cookie(request),
                     "recipients": recipients,
                     "alerts_enabled": alerts_enabled,
-                    **_filter_context(criteria, selected_websites, ""),
+                    **_filter_context(criteria, all_websites, "", all_websites_label="All 25 Portals"),
                     "preview_rows": preview_rows,
                     "status_msg": "",
                     "alert_error": "Saved alert filters, but SMTP email delivery failed. Check SMTP settings.",
@@ -583,7 +590,7 @@ def alerts_submit(
                 "display_name": read_name_cookie(request),
                 "recipients": recipients,
                 "alerts_enabled": alerts_enabled,
-                **_filter_context(criteria, selected_websites, ""),
+                **_filter_context(criteria, all_websites, "", all_websites_label="All 25 Portals"),
                 "preview_rows": preview_rows,
                 "status_msg": f"Alert email sent to {', '.join(parsed_recipients)} with {len(email_pairs)} matching tender(s).",
                 "alert_error": "",
