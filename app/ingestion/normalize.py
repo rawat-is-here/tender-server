@@ -1,8 +1,11 @@
 import hashlib
+import io
 import re
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo
+
+import httpx
 
 IST = ZoneInfo("Asia/Kolkata")
 
@@ -96,6 +99,93 @@ def parse_amount(raw: object) -> float | None:
         val = float(stripped)
         return val if val >= 0 else None
     except ValueError:
+        return None
+
+
+_AMOUNT_UNIT_RE = re.compile(
+    r"(?:(?:rs\.?|inr|₹|estimated\s+(?:bid\s+)?(?:cost|value)|tender\s+value|approx\.?\s+cost|put\s+to\s+tender)\s*[:\-]?\s*)?"
+    r"([0-9][0-9,]*(?:\.[0-9]+)?)\s*(crores?|cr\.?|lakhs?|lacs?)\b",
+    re.I,
+)
+_AMOUNT_LABELED_RUPEES_RE = re.compile(
+    r"(?:estimated\s+(?:bid\s+)?(?:cost|value)|tender\s+value(?:\s+in\s*(?:₹|rs\.?|inr))?|approx\.?\s+cost|put\s+to\s+tender|rs\.?|inr|₹)"
+    r"\s*[:\-]?\s*([0-9][0-9,]*(?:\.[0-9]+)?)",
+    re.I,
+)
+_PDF_LABEL_LINE_RE = re.compile(
+    r"(?:estimated\s+(?:bid\s+)?(?:cost|value)|tender\s+value|approx\.?\s+cost|put\s+to\s+tender)",
+    re.I,
+)
+
+
+def extract_amount_from_text(text: str | None) -> float | None:
+    """Extract an estimated rupee amount from tender title/description text."""
+    cleaned = clean_text(text)
+    if not cleaned:
+        return None
+    unit_match = _AMOUNT_UNIT_RE.search(cleaned)
+    if unit_match:
+        num = parse_amount(unit_match.group(1))
+        if num is not None:
+            unit = unit_match.group(2).lower()
+            mult = 1e7 if unit.startswith("cr") else 1e5
+            return num * mult
+
+    for m in _AMOUNT_LABELED_RUPEES_RE.finditer(cleaned):
+        raw_num = m.group(1)
+        num = parse_amount(raw_num)
+        # Require >= 1000 or comma formatting to avoid mistaking small codes/years for rupees
+        if num is not None and (num >= 1000 or "," in raw_num):
+            return num
+    return None
+
+
+def extract_amount_from_pdf_bytes(pdf_bytes: bytes, *, max_pages: int = 3) -> float | None:
+    """Deterministically extract estimated tender value from a digital text PDF (no AI needed)."""
+    if not pdf_bytes or not pdf_bytes.lstrip().startswith(b"%PDF-"):
+        return None
+    try:
+        from pypdf import PdfReader
+
+        reader = PdfReader(io.BytesIO(pdf_bytes))
+        pages_text = [
+            (page.extract_text() or "")
+            for page in reader.pages[:max_pages]
+        ]
+    except Exception:
+        return None
+
+    full_text = "\n".join(pages_text)
+    for line in full_text.splitlines():
+        if _PDF_LABEL_LINE_RE.search(line):
+            found = extract_amount_from_text(line)
+            if found is not None:
+                return found
+    return extract_amount_from_text(full_text)
+
+
+def fetch_amount_from_pdf_url(
+    url: str | None,
+    *,
+    timeout_seconds: int = 10,
+    max_bytes: int = 5 * 1024 * 1024,
+) -> float | None:
+    """Download a direct PDF URL (e.g. GeM bid PDF or portal NIT PDF) and extract its amount."""
+    if not url:
+        return None
+    lower = url.lower()
+    if not (".pdf" in lower or "showbiddocument" in lower):
+        return None
+    try:
+        with httpx.Client(timeout=timeout_seconds, follow_redirects=True, headers={"User-Agent": "Mozilla/5.0"}) as client:
+            resp = client.get(url)
+            resp.raise_for_status()
+            ctype = (resp.headers.get("content-type") or "").lower()
+            content = resp.content[:max_bytes]
+            if "pdf" not in ctype and not content.lstrip().startswith(b"%PDF-"):
+                return None
+            return extract_amount_from_pdf_bytes(content)
+    except Exception:
         return None
 
 

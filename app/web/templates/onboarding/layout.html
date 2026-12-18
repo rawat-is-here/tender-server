@@ -105,7 +105,7 @@
       </a>
       <div class="nav-right">
         {% if onboarding_step %}
-        <span class="user-pill">Step {{ onboarding_step }} of 3</span>
+        <span class="user-pill">Step {{ onboarding_step }} of 2</span>
         {% else %}
         <span class="user-pill">Portal Ready</span>
         {% endif %}
@@ -117,8 +117,7 @@
   <div class="pill-dock-wrap">
     <div class="pill-dock">
       <span class="pill-step {{ 'active' if onboarding_step == 1 else '' }}">1. Your Name</span>
-      <span class="pill-step {{ 'active' if onboarding_step == 2 else '' }}">2. Authorised Login</span>
-      <span class="pill-step {{ 'active' if onboarding_step == 3 else '' }}">3. Select Websites (25)</span>
+      <span class="pill-step {{ 'active' if onboarding_step == 2 else '' }}">2. Select Websites (25)</span>
     </div>
   </div>
   {% endif %}

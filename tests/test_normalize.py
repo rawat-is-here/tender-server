@@ -1,6 +1,12 @@
 from datetime import UTC, datetime
 
-from app.ingestion.normalize import clean_text, compute_content_hash, ensure_utc, parse_indian_datetime
+from app.ingestion.normalize import (
+    clean_text,
+    compute_content_hash,
+    ensure_utc,
+    extract_amount_from_text,
+    parse_indian_datetime,
+)
 
 
 def test_clean_text_collapses_whitespace() -> None:
@@ -37,3 +43,10 @@ def test_content_hash_stable_across_whitespace_and_case() -> None:
     extended = parse_indian_datetime("11-Jan-2027 03:00 PM")
     h3 = compute_content_hash("4-Laning of Highway", extended)
     assert h1 != h3
+
+
+def test_extract_amount_from_text_parses_crore_lakh_and_rupees() -> None:
+    assert extract_amount_from_text("4-laning EPC project worth Rs. 12.5 Cr in UP") == 125_000_000.0
+    assert extract_amount_from_text("Road repair ₹ 45 Lakh work") == 4_500_000.0
+    assert extract_amount_from_text("Estimated Bid Value: 2,50,00,000") == 25_000_000.0
+    assert extract_amount_from_text("Routine road maintenance 2026") is None

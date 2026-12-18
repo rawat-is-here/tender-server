@@ -1,7 +1,6 @@
 import base64
 import hashlib
 import hmac
-import secrets
 import time
 
 from fastapi import HTTPException, Request, status
@@ -51,21 +50,7 @@ def verify_session_cookie(token: str | None) -> str | None:
             return None
     except ValueError:
         return None
-    if not secrets.compare_digest(username, settings.web_username):
-        return None
-    return username
-
-
-def verify_credentials(username: str, password: str) -> bool:
-    user_ok = secrets.compare_digest(
-        username.encode("utf-8"),
-        settings.web_username.encode("utf-8"),
-    )
-    pass_ok = secrets.compare_digest(
-        password.encode("utf-8"),
-        settings.web_password.encode("utf-8"),
-    )
-    return user_ok and pass_ok
+    return username.strip() or None
 
 
 def create_name_cookie(display_name: str) -> str:
@@ -83,34 +68,8 @@ def read_name_cookie(request: Request) -> str:
         return ""
 
 
-def _check_basic_auth(request: Request) -> str | None:
-    auth_header = request.headers.get("authorization") or ""
-    if not auth_header.lower().startswith("basic "):
-        return None
-    try:
-        decoded = base64.b64decode(auth_header[6:].strip()).decode("utf-8")
-        username, password = decoded.split(":", 1)
-    except Exception:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid credentials",
-            headers={"WWW-Authenticate": "Basic"},
-        )
-    if not verify_credentials(username, password):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid credentials",
-            headers={"WWW-Authenticate": "Basic"},
-        )
-    return username
-
-
 def require_web_auth(request: Request) -> str:
-    """Authenticate via HTTP Basic or signed session cookie; redirect browsers to /welcome."""
-    basic_user = _check_basic_auth(request)
-    if basic_user is not None:
-        return basic_user
-
+    """Authenticate via signed onboarding session cookie; redirect browsers to /welcome."""
     cookie_user = verify_session_cookie(request.cookies.get(SESSION_COOKIE_NAME))
     if cookie_user is not None:
         return cookie_user
@@ -125,5 +84,4 @@ def require_web_auth(request: Request) -> str:
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Authentication required",
-        headers={"WWW-Authenticate": "Basic"},
     )

@@ -15,17 +15,23 @@ from app.ingestion.dedup import IncomingTender, upsert_tender
 from app.main import app
 from app.notifications.mailer import InMemoryEmailSender
 from app.rules.engine import evaluate_and_save_tender, load_ruleset
+from app.web.auth import (
+    DISPLAY_NAME_COOKIE_NAME,
+    SESSION_COOKIE_NAME,
+    create_name_cookie,
+    create_session_cookie,
+)
 from app.web.routes import get_alert_email_sender
 
 
-def _auth_header(username: str | None = None, password: str | None = None) -> dict[str, str]:
-    u = username or settings.web_username
-    p = password or settings.web_password
-    token = b64encode(f"{u}:{p}".encode("utf-8")).decode("ascii")
-    return {"Authorization": f"Basic {token}"}
+def _session_cookies(name: str = "Akash Rawat") -> dict[str, str]:
+    return {
+        SESSION_COOKIE_NAME: create_session_cookie(name),
+        DISPLAY_NAME_COOKIE_NAME: create_name_cookie(name),
+    }
 
 
-def test_web_ui_requires_basic_auth_while_health_is_public(db_session: Session) -> None:
+def test_web_ui_requires_session_while_health_is_public(db_session: Session) -> None:
     seed_from_configs(db_session)
 
     def _override_db():
@@ -40,7 +46,7 @@ def test_web_ui_requires_basic_auth_while_health_is_public(db_session: Session) 
         assert client.get("/alerts").status_code == 401
         assert client.get("/websites").status_code == 401
         assert client.get("/onboarding/sites").status_code == 401
-        assert client.get("/", headers=_auth_header("wrong", "creds")).status_code == 401
+        assert client.get("/", cookies={SESSION_COOKIE_NAME: "bad.token"}).status_code == 401
 
         # Browser visit without session redirects to splash screen
         browser_resp = client.get("/", headers={"Accept": "text/html"}, follow_redirects=False)
@@ -50,7 +56,7 @@ def test_web_ui_requires_basic_auth_while_health_is_public(db_session: Session) 
         app.dependency_overrides.clear()
 
 
-def test_onboarding_splash_name_login_and_25_websites_dropdown(db_session: Session) -> None:
+def test_onboarding_splash_name_and_25_websites_dropdown(db_session: Session) -> None:
     seed_from_configs(db_session)
 
     def _override_db():
@@ -69,57 +75,32 @@ def test_onboarding_splash_name_login_and_25_websites_dropdown(db_session: Sessi
         assert "900" in splash.text
         assert client.get("/static/pnc-logo.png").status_code == 200
 
-        # Page 1 cannot be bypassed via direct GET or POST to /onboarding/login
-        bypass_get = client.get("/onboarding/login", follow_redirects=False)
-        assert bypass_get.status_code == 303
-        assert bypass_get.headers["location"] == "/onboarding/name"
+        # Cannot bypass onboarding name step directly to /onboarding/sites without session
+        bypass_sites = client.get("/onboarding/sites", headers={"Accept": "text/html"}, follow_redirects=False)
+        assert bypass_sites.status_code == 303
+        assert bypass_sites.headers["location"] == "/welcome"
 
-        bypass_post = client.post(
-            "/onboarding/login",
-            data={"username": settings.web_username, "password": settings.web_password},
-            follow_redirects=False,
-        )
-        assert bypass_post.status_code == 303
-        assert bypass_post.headers["location"] == "/onboarding/name"
-
-        # Page 1 HTML has no "Page 1" badge and no clickable step link to /onboarding/login
+        # Page 1 HTML has no "Page 1" badge and no removed login step
         name_page = client.get("/onboarding/name")
         assert name_page.status_code == 200
         assert "Page 1" not in name_page.text
+        assert "Step 1 of 2" in name_page.text
+        assert "Authorised Login" not in name_page.text
         assert 'href="/onboarding/login"' not in name_page.text
 
-        # Page 1: User Name -> Next
+        # Page 1: User Name -> Next (sets session and goes straight to 25-website selector)
         r_name = client.post(
             "/onboarding/name",
             data={"display_name": "Neeraj Sehra"},
             follow_redirects=False,
         )
         assert r_name.status_code == 303
-        assert r_name.headers["location"] == "/onboarding/login"
+        assert r_name.headers["location"] == "/onboarding/sites"
 
-        # Page 2 HTML has no "Page 2" badge
-        login_page = client.get("/onboarding/login")
-        assert login_page.status_code == 200
-        assert "Page 2" not in login_page.text
-
-        # Page 2: Authorised Username & Password (reject wrong password)
-        r_bad = client.post(
-            "/onboarding/login",
-            data={"username": "tender_team", "password": "wrong"},
-        )
-        assert r_bad.status_code == 401
-
-        r_ok = client.post(
-            "/onboarding/login",
-            data={"username": settings.web_username, "password": settings.web_password},
-            follow_redirects=False,
-        )
-        assert r_ok.status_code == 303
-        assert r_ok.headers["location"] == "/onboarding/sites"
-
-        # Page 3: 25-website dropdown (no "Page 3" badge, no yellow priority note box, no blue coverage boxes)
+        # Step 2: 25-website dropdown (no "Page 3" badge, no yellow priority note box, no blue coverage boxes)
         sites_page = client.get("/onboarding/sites")
         assert sites_page.status_code == 200
+        assert "Step 2 of 2" in sites_page.text
         assert "Page 3" not in sites_page.text
         assert "priority sources" not in sites_page.text
         assert 'class="site-tag"' not in sites_page.text
@@ -147,12 +128,13 @@ def test_onboarding_splash_name_login_and_25_websites_dropdown(db_session: Sessi
         assert etenders.poll_interval_mins == 5
         assert seci.poll_interval_mins == 5
 
-        # Dashboard greets user by Page 1 name, renders only the single pill-dock nav, and links Websites tab to /websites
+        # Dashboard greets user by Page 1 name, renders single inline header nav, and links Websites tab to /websites
         dash = client.get("/")
         assert dash.status_code == 200
         assert "Neeraj Sehra" in dash.text
         assert 'class="nav-links"' not in dash.text
-        assert 'class="pill-dock"' in dash.text
+        assert 'class="nav-center-links"' in dash.text
+        assert 'class="pill-dock"' not in dash.text
         assert "dot-live" not in dash.text
         assert 'href="/websites"' in dash.text
         assert 'href="/onboarding/sites"' not in dash.text
@@ -173,12 +155,11 @@ def test_onboarding_splash_name_login_and_25_websites_dropdown(db_session: Sessi
         assert save_tab.status_code == 303
         assert save_tab.headers["location"] == "/"
 
-        # Logging out clears the Page 1 gate too
+        # Logging out clears the session and redirects to /welcome
         out = client.get("/logout", follow_redirects=False)
         assert out.status_code == 303
-        after_logout = client.get("/onboarding/login", follow_redirects=False)
-        assert after_logout.status_code == 303
-        assert after_logout.headers["location"] == "/onboarding/name"
+        after_logout = client.get("/onboarding/sites", follow_redirects=False)
+        assert after_logout.status_code == 401
     finally:
         app.dependency_overrides.clear()
 
@@ -208,10 +189,9 @@ def test_web_ui_tenders_feedback_and_rule_reevaluation(db_session: Session) -> N
 
     app.dependency_overrides[get_db] = _override_db
     try:
-        client = TestClient(app)
-        headers = _auth_header()
+        client = TestClient(app, cookies=_session_cookies())
 
-        page = client.get("/", headers=headers)
+        page = client.get("/")
         assert page.status_code == 200
         assert "Engagement of user fee agency" in page.text
         assert "Matched Tenders" in page.text
@@ -233,7 +213,7 @@ def test_web_ui_tenders_feedback_and_rule_reevaluation(db_session: Session) -> N
         assert "Discovery Dashboard" not in page.text
         assert "Real-time classification breakdown" not in page.text
 
-        matched_page = client.get("/?outcome=MATCHED", headers=headers)
+        matched_page = client.get("/?outcome=MATCHED")
         assert matched_page.status_code == 200
         assert "Engagement of user fee agency" in matched_page.text
 
@@ -241,7 +221,6 @@ def test_web_ui_tenders_feedback_and_rule_reevaluation(db_session: Session) -> N
         fb_resp = client.post(
             f"/tenders/{res.tender.id}/feedback",
             data={"verdict": "NOT_RELEVANT", "next_url": "/"},
-            headers=headers,
             follow_redirects=False,
         )
         assert fb_resp.status_code == 303
@@ -251,17 +230,17 @@ def test_web_ui_tenders_feedback_and_rule_reevaluation(db_session: Session) -> N
         assert fb is not None and fb.verdict == "NOT_RELEVANT"
 
         # Sources Health page uses "Recent Fetches", and Pilot Report is completely removed
-        src_resp = client.get("/sources", headers=headers)
+        src_resp = client.get("/sources")
         assert src_resp.status_code == 200
         assert "CPPP / Central eProcurement" in src_resp.text
         assert "Recent Fetches" in src_resp.text
         assert "Recent Polling Runs" not in src_resp.text
         assert "Pilot Report" not in page.text
-        assert client.get("/pilot", headers=headers).status_code == 404
-        assert client.get("/pilot/export.csv", headers=headers).status_code == 404
+        assert client.get("/pilot").status_code == 404
+        assert client.get("/pilot/export.csv").status_code == 404
 
         # Smart Checks page has been erased and its nav links removed
-        assert client.get("/rules", headers=headers).status_code == 404
+        assert client.get("/rules").status_code == 404
         assert 'href="/rules"' not in page.text
         assert "Smart Checks Rules" not in page.text
 
@@ -269,7 +248,6 @@ def test_web_ui_tenders_feedback_and_rule_reevaluation(db_session: Session) -> N
         blank_params = client.get(
             "/?source=&outcome=ALL&q=&dept=&include_kw=&exclude_kw="
             "&pub_from=&pub_to=&exp_lt=&closing_days=&amt_min=&amt_max=",
-            headers=headers,
         )
         assert blank_params.status_code == 200
         assert "Engagement of user fee agency" in blank_params.text
@@ -280,15 +258,15 @@ def test_web_ui_tenders_feedback_and_rule_reevaluation(db_session: Session) -> N
         assert 'name="amt_lt"' not in blank_params.text
 
         # Include & Exclude word checks in dashboard filters
-        inc_hit = client.get("/?include_kw=highway", headers=headers)
+        inc_hit = client.get("/?include_kw=highway")
         assert inc_hit.status_code == 200
         assert "Engagement of user fee agency" in inc_hit.text
 
-        inc_miss = client.get("/?include_kw=solar", headers=headers)
+        inc_miss = client.get("/?include_kw=solar")
         assert inc_miss.status_code == 200
         assert "Engagement of user fee agency" not in inc_miss.text
 
-        exc_hit = client.get("/?exclude_kw=user+fee+agency", headers=headers)
+        exc_hit = client.get("/?exclude_kw=user+fee+agency")
         assert exc_hit.status_code == 200
         assert "Engagement of user fee agency" not in exc_hit.text
     finally:
@@ -340,77 +318,76 @@ def test_dashboard_checks_date_expiry_department_amount_and_keywords(db_session:
 
     app.dependency_overrides[get_db] = _override_db
     try:
-        client = TestClient(app)
-        headers = _auth_header()
+        client = TestClient(app, cookies=_session_cookies())
 
         # Announcement date range & From-only (>= date)
-        pub_range = client.get("/?pub_from=2026-12-14&pub_to=2026-12-18", headers=headers)
+        pub_range = client.get("/?pub_from=2026-12-14&pub_to=2026-12-18")
         assert pub_range.status_code == 200
         assert "Road widening" in pub_range.text
         assert "Annual consultancy" not in pub_range.text
 
-        pub_from_only = client.get("/?pub_from=2026-12-13", headers=headers)
+        pub_from_only = client.get("/?pub_from=2026-12-13")
         assert pub_from_only.status_code == 200
         assert "Road widening" in pub_from_only.text
         assert "Annual consultancy" not in pub_from_only.text
 
         # Expiry date less than & closing within X days
         exp_cutoff = (now + timedelta(days=10)).strftime("%Y-%m-%d")
-        exp_lt = client.get(f"/?exp_lt={exp_cutoff}", headers=headers)
+        exp_lt = client.get(f"/?exp_lt={exp_cutoff}")
         assert exp_lt.status_code == 200
         assert "Road widening" in exp_lt.text
         assert "Annual consultancy" not in exp_lt.text
 
-        within_5 = client.get("/?closing_days=5", headers=headers)
+        within_5 = client.get("/?closing_days=5")
         assert within_5.status_code == 200
         assert "Road widening" in within_5.text
         assert "Annual consultancy" not in within_5.text
 
         # Mutually exclusive check: filling BOTH exp_lt and closing_days shows red marker and blocks combined query
-        conflict_resp = client.get(f"/?exp_lt={exp_cutoff}&closing_days=5", headers=headers)
+        conflict_resp = client.get(f"/?exp_lt={exp_cutoff}&closing_days=5")
         assert conflict_resp.status_code == 200
         assert "both cannot be filled together" in conflict_resp.text
         assert "Road widening" not in conflict_resp.text
         assert "syncExpiryMutualExclusion" in conflict_resp.text
 
         # Leaving From blank (only To filled) treats From as -infinity
-        pub_to_only = client.get("/?pub_to=2026-12-12", headers=headers)
+        pub_to_only = client.get("/?pub_to=2026-12-12")
         assert pub_to_only.status_code == 200
         assert "Annual consultancy" in pub_to_only.text
         assert "Road widening" not in pub_to_only.text
 
         # Department name searches authority; Search Title / ID searches title/ID only
-        dept_resp = client.get("/?dept=Civil+Engineering", headers=headers)
+        dept_resp = client.get("/?dept=Civil+Engineering")
         assert dept_resp.status_code == 200
         assert "Road widening" in dept_resp.text
         assert "Annual consultancy" not in dept_resp.text
 
-        q_dept_miss = client.get("/?q=Civil+Engineering", headers=headers)
+        q_dept_miss = client.get("/?q=Civil+Engineering")
         assert q_dept_miss.status_code == 200
         assert "Road widening" not in q_dept_miss.text
 
-        q_id_hit = client.get("/?q=NMDC_CHK_1", headers=headers)
+        q_id_hit = client.get("/?q=NMDC_CHK_1")
         assert q_id_hit.status_code == 200
         assert "Road widening" in q_id_hit.text
 
         # Amount checks: range, min-only (>=), max-only (<=)
-        amt_range = client.get("/?amt_min=5000000&amt_max=10000000", headers=headers)
+        amt_range = client.get("/?amt_min=5000000&amt_max=10000000")
         assert amt_range.status_code == 200
         assert "Road widening" in amt_range.text
         assert "Annual consultancy" not in amt_range.text
 
-        amt_min_only = client.get("/?amt_min=5000000", headers=headers)
+        amt_min_only = client.get("/?amt_min=5000000")
         assert amt_min_only.status_code == 200
         assert "Road widening" in amt_min_only.text
         assert "Annual consultancy" not in amt_min_only.text
 
-        amt_max_only = client.get("/?amt_max=2000000", headers=headers)
+        amt_max_only = client.get("/?amt_max=2000000")
         assert amt_max_only.status_code == 200
         assert "Annual consultancy" in amt_max_only.text
         assert "Road widening" not in amt_max_only.text
 
         # Combined include + exclude keyword checks
-        kw_combo = client.get("/?include_kw=road,consultancy&exclude_kw=manpower", headers=headers)
+        kw_combo = client.get("/?include_kw=road,consultancy&exclude_kw=manpower")
         assert kw_combo.status_code == 200
         assert "Road widening" in kw_combo.text
         assert "Annual consultancy" not in kw_combo.text
@@ -421,20 +398,18 @@ def test_dashboard_checks_date_expiry_department_amount_and_keywords(db_session:
 
         td_only = client.get(
             "/?table_dept=NMDC+Ltd+(DONIMALAI)+-+Civil+Engineering+Department",
-            headers=headers,
         )
         assert td_only.status_code == 200
         assert "Road widening" in td_only.text
         assert "Annual consultancy" not in td_only.text
 
-        tq_words = client.get("/?table_q=DONIMALAI+widening", headers=headers)
+        tq_words = client.get("/?table_q=DONIMALAI+widening")
         assert tq_words.status_code == 200
         assert "Road widening" in tq_words.text
         assert "Annual consultancy" not in tq_words.text
 
         tq_combined = client.get(
             "/?table_dept=NMDC+Ltd+(BAILADILA)+-+HR+Department&table_q=consultancy",
-            headers=headers,
         )
         assert tq_combined.status_code == 200
         assert "Annual consultancy" in tq_combined.text
@@ -492,19 +467,17 @@ def test_dashboard_shows_only_selected_websites_not_unselected_cppp_orgs(db_sess
 
     app.dependency_overrides[get_db] = _override_db
     try:
-        client = TestClient(app)
-        headers = _auth_header()
+        client = TestClient(app, cookies=_session_cookies())
 
         # Select ONLY GeM and NHAI (not CPPP or AAI)
         save = client.post(
             "/websites",
             data={"selected_sites": ["gem", "nhai"]},
-            headers=headers,
             follow_redirects=False,
         )
         assert save.status_code == 303
 
-        dash = client.get("/", headers=headers)
+        dash = client.get("/")
         assert dash.status_code == 200
         assert "GeM Highway Barrier Supply" in dash.text
         assert "NHAI Four Laning Project" in dash.text
@@ -515,7 +488,7 @@ def test_dashboard_shows_only_selected_websites_not_unselected_cppp_orgs(db_sess
         assert ">GeM<" in dash.text
         assert "National Highways Authority of India — Head Office - NHAI" in dash.text
 
-        nhai_only = client.get("/?source=nhai", headers=headers)
+        nhai_only = client.get("/?source=nhai")
         assert nhai_only.status_code == 200
         assert "NHAI Four Laning Project" in nhai_only.text
         assert "GeM Highway Barrier Supply" not in nhai_only.text
@@ -565,11 +538,10 @@ def test_set_alert_page_saves_filters_and_sends_email(db_session: Session) -> No
     app.dependency_overrides[get_db] = _override_db
     app.dependency_overrides[get_alert_email_sender] = lambda: sender
     try:
-        client = TestClient(app)
-        headers = _auth_header()
+        client = TestClient(app, cookies=_session_cookies())
 
         # Nav bar has Set Alert between Websites and Sources Health
-        dash = client.get("/", headers=headers)
+        dash = client.get("/")
         assert dash.status_code == 200
         pos_websites = dash.text.index('href="/websites"')
         pos_alerts = dash.text.index('href="/alerts"')
@@ -577,9 +549,12 @@ def test_set_alert_page_saves_filters_and_sends_email(db_session: Session) -> No
         assert pos_websites < pos_alerts < pos_sources
         assert "Set Alert" in dash.text
 
-        alerts_get = client.get("/alerts", headers=headers)
+        alerts_get = client.get("/alerts")
         assert alerts_get.status_code == 200
         assert "Set Email Alert" in alerts_get.text
+        assert "Matching Tenders Preview" not in alerts_get.text
+        assert "Save &amp; Send Alert Email Now" not in alerts_get.text
+        assert "Save Alert Filters" in alerts_get.text
         assert 'class="filter-group-acc"' in alerts_get.text
 
         # Mutual exclusion check applies on Set Alert too
@@ -590,9 +565,7 @@ def test_set_alert_page_saves_filters_and_sends_email(db_session: Session) -> No
                 "alerts_enabled": "1",
                 "exp_lt": "2026-12-30",
                 "closing_days": "5",
-                "action": "save",
             },
-            headers=headers,
         )
         assert conflict.status_code == 400
         assert "both cannot be filled together" in conflict.text
@@ -603,37 +576,36 @@ def test_set_alert_page_saves_filters_and_sends_email(db_session: Session) -> No
             data={
                 "recipients": "neersehra@gmail.com, not-an-email",
                 "alerts_enabled": "1",
-                "action": "send_now",
             },
-            headers=headers,
         )
         assert bad_email.status_code == 400
         assert "Invalid recipient email address: not-an-email" in bad_email.text
 
-        # Save & Send Alert Email Now activates 5-min upcoming alerts for multiple comma-separated
+        # Save Alert Filters activates 5-min upcoming alerts for multiple comma-separated
         # recipients WITHOUT emailing existing/past tenders immediately.
-        send_resp = client.post(
+        save_resp = client.post(
             "/alerts",
             data={
                 "recipients": "neersehra@gmail.com, bids@pnc.com",
+                "alerts_enabled": "1",
                 "include_kw": "road",
                 "exclude_kw": "manpower",
                 "amt_min": "5000000",
-                "action": "send_now",
             },
-            headers=headers,
         )
-        assert send_resp.status_code == 200
-        assert "Instant alerts activated for neersehra@gmail.com, bids@pnc.com." in send_resp.text
-        assert "within 5 minutes" in send_resp.text
+        assert save_resp.status_code == 200
+        assert "Alert filters saved for neersehra@gmail.com, bids@pnc.com." in save_resp.text
+        assert "within 5 minutes" in save_resp.text
         assert len(sender.sent_messages) == 0
 
-        # Saved filters persist when reopening /alerts
-        reloaded = client.get("/alerts", headers=headers)
+        # Saved filters persist when reopening /alerts (without Matching Tenders Preview)
+        reloaded = client.get("/alerts")
         assert reloaded.status_code == 200
+        assert "Matching Tenders Preview" not in reloaded.text
         assert "neersehra@gmail.com, bids@pnc.com" in reloaded.text
-        assert "Four laning road construction package" in reloaded.text
-        assert "Manpower supply" not in reloaded.text
+        assert 'value="road"' in reloaded.text
+        assert 'value="manpower"' in reloaded.text
+        assert 'value="5000000"' in reloaded.text
     finally:
         app.dependency_overrides.clear()
 
@@ -687,32 +659,29 @@ def test_alerts_page_covers_all_25_portals_even_when_only_three_websites_selecte
     app.dependency_overrides[get_db] = _override_db
     app.dependency_overrides[get_alert_email_sender] = lambda: sender
     try:
-        client = TestClient(app)
-        headers = _auth_header()
+        client = TestClient(app, cookies=_session_cookies())
 
         # Dashboard only showcases the 3 selected websites
-        dash = client.get("/", headers=headers)
+        dash = client.get("/")
         assert dash.status_code == 200
         assert "Selected portal highway package" in dash.text
         assert "Unselected 4th portal tunnel alert package" not in dash.text
 
-        # Set Alert previews & emails all 25 portals (including the 4th unselected portal)
-        alerts_get = client.get("/alerts", headers=headers)
+        # Set Alert covers all 25 portals (including the 4th unselected portal) without preview table
+        alerts_get = client.get("/alerts")
         assert alerts_get.status_code == 200
         assert "All 25 Portals" in alerts_get.text
-        assert "Unselected 4th portal tunnel alert package" in alerts_get.text
+        assert "Matching Tenders Preview" not in alerts_get.text
 
-        send_resp = client.post(
+        save_resp = client.post(
             "/alerts",
             data={
                 "recipients": "neersehra@gmail.com, alerts@pnc.com",
                 "alerts_enabled": "1",
-                "action": "send_now",
             },
-            headers=headers,
         )
-        assert send_resp.status_code == 200
-        assert "Instant alerts activated for neersehra@gmail.com, alerts@pnc.com." in send_resp.text
+        assert save_resp.status_code == 200
+        assert "Alert filters saved for neersehra@gmail.com, alerts@pnc.com." in save_resp.text
         # Existing/past tenders are NOT bulk-emailed on save; only newly discovered tenders fire.
         assert len(sender.sent_messages) == 0
     finally:
@@ -761,11 +730,10 @@ def test_include_expired_updates_ignored_and_matched_counts(db_session: Session)
 
     app.dependency_overrides[get_db] = _override_db
     try:
-        client = TestClient(app)
-        headers = _auth_header()
+        client = TestClient(app, cookies=_session_cookies())
 
         # Without include_expired: 1 matched, 1 ignored (the expired one)
-        default_resp = client.get("/", headers=headers)
+        default_resp = client.get("/")
         assert default_resp.status_code == 200
         assert "Open NHAI highway tender" in default_resp.text
         assert "Expired NHAI highway tender" not in default_resp.text
@@ -773,11 +741,65 @@ def test_include_expired_updates_ignored_and_matched_counts(db_session: Session)
         assert '<div class="overview-bar-num">1</div>\n          <div class="overview-bar-label">Ignored Tenders</div>' in default_resp.text
 
         # With include_expired=1: expired tender is included -> 2 matched, 0 ignored
-        exp_resp = client.get("/?include_expired=1", headers=headers)
+        exp_resp = client.get("/?include_expired=1")
         assert exp_resp.status_code == 200
         assert "Open NHAI highway tender" in exp_resp.text
         assert "Expired NHAI highway tender" in exp_resp.text
         assert '<div class="overview-bar-num">2</div>\n          <div class="overview-bar-label">Matched Tenders</div>' in exp_resp.text
         assert '<div class="overview-bar-num">0</div>\n          <div class="overview-bar-label">Ignored Tenders</div>' in exp_resp.text
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_discovered_tenders_batch_size_dropdown_and_pagination(db_session: Session) -> None:
+    seed_from_configs(db_session)
+    apply_selected_websites(db_session, ["nhai"])
+    etenders_src = db_session.scalar(select(Source).where(Source.code == "etenders"))
+    assert etenders_src is not None
+    now = datetime(2026, 12, 18, 9, 0, tzinfo=UTC)
+    ruleset = load_ruleset(db_session)
+
+    for idx in range(1, 56):
+        t = upsert_tender(
+            db_session,
+            etenders_src,
+            IncomingTender(
+                original_tender_id=f"NHAI_BATCH_{idx:03d}",
+                title=f"Highway batch tender #{idx:03d}",
+                official_url=f"https://etenders.gov.in/batch-{idx}",
+                authority="National Highways Authority of India",
+                raw_closing_date="28-Dec-2026 04:00 PM",
+            ),
+            now=now,
+        ).tender
+        evaluate_and_save_tender(t, ruleset, now=now)
+    db_session.commit()
+
+    def _override_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_db
+    try:
+        client = TestClient(app, cookies=_session_cookies())
+
+        # Default batch size 50: page 1 has 50 rows, page 2 has 5 rows
+        p1 = client.get("/")
+        assert p1.status_code == 200
+        assert "Show 100" in p1.text
+        assert "Show 150" in p1.text
+        assert "Showing <strong>1&ndash;50</strong> of <strong>55</strong> tenders" in p1.text
+        assert "Page <strong>1</strong> of <strong>2</strong>" in p1.text
+        assert "per_page=50&amp;page=2" in p1.text
+
+        p2 = client.get("/?per_page=50&page=2")
+        assert p2.status_code == 200
+        assert "Showing <strong>51&ndash;55</strong> of <strong>55</strong> tenders" in p2.text
+        assert "Page <strong>2</strong> of <strong>2</strong>" in p2.text
+
+        # Switching batch size to 100 fits all 55 on page 1
+        p100 = client.get("/?per_page=100")
+        assert p100.status_code == 200
+        assert "Showing <strong>1&ndash;55</strong> of <strong>55</strong> tenders" in p100.text
+        assert "Page <strong>1</strong> of <strong>1</strong>" in p100.text
     finally:
         app.dependency_overrides.clear()

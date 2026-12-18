@@ -14,15 +14,17 @@ from app.ingestion.dedup import IncomingTender, upsert_tender
 from app.main import app
 from app.notifications.templates import render_instant_alert
 from app.rules.engine import MatchOutcome
+from app.web.auth import DISPLAY_NAME_COOKIE_NAME, SESSION_COOKIE_NAME, create_name_cookie, create_session_cookie
 from scripts.backup_db import run_backup
+from scripts.clear_cache import clear_cache_tables
 from scripts.restore_db import run_restore
 
 
-def _auth_header() -> dict[str, str]:
-    token = b64encode(f"{settings.web_username}:{settings.web_password}".encode("utf-8")).decode(
-        "ascii"
-    )
-    return {"Authorization": f"Basic {token}"}
+def _session_cookies() -> dict[str, str]:
+    return {
+        SESSION_COOKIE_NAME: create_session_cookie("Akash Rawat"),
+        DISPLAY_NAME_COOKIE_NAME: create_name_cookie("Akash Rawat"),
+    }
 
 
 def test_sqlite_backup_and_restore_roundtrip(tmp_path: Path) -> None:
@@ -80,17 +82,16 @@ def test_security_xss_sqli_and_open_redirect_protection(db_session: Session) -> 
 
     app.dependency_overrides[get_db] = _override_db
     try:
-        client = TestClient(app)
-        headers = _auth_header()
+        client = TestClient(app, cookies=_session_cookies())
 
         # Web UI escapes <script>
-        page = client.get("/", headers=headers)
+        page = client.get("/")
         assert page.status_code == 200
         assert "<script>alert" not in page.text
         assert "&lt;script&gt;" in page.text
 
         # Parameterized search query resists SQL injection
-        sqli = client.get("/?q=' OR 1=1; --", headers=headers)
+        sqli = client.get("/?q=' OR 1=1; --")
         assert sqli.status_code == 200
         assert "XSS-1" not in sqli.text
 
@@ -98,10 +99,43 @@ def test_security_xss_sqli_and_open_redirect_protection(db_session: Session) -> 
         redir = client.post(
             f"/tenders/{tender.id}/feedback",
             data={"verdict": "RELEVANT", "next_url": "https://evil.example/phish"},
-            headers=headers,
             follow_redirects=False,
         )
         assert redir.status_code == 303
         assert redir.headers["location"] == "/"
     finally:
         app.dependency_overrides.clear()
+
+
+def test_clear_cache_keeps_tenders_and_sources_but_clears_cache_tables(tmp_path: Path) -> None:
+    db_file = tmp_path / "cache_test.db"
+    conn = sqlite3.connect(db_file)
+    conn.executescript(
+        """
+        CREATE TABLE tenders (id INTEGER PRIMARY KEY);
+        CREATE TABLE sources (id INTEGER PRIMARY KEY);
+        CREATE TABLE tender_feedback (id INTEGER PRIMARY KEY);
+        CREATE TABLE notification_logs (id INTEGER PRIMARY KEY);
+        CREATE TABLE source_runs (id INTEGER PRIMARY KEY);
+        CREATE TABLE app_settings (key TEXT PRIMARY KEY);
+        INSERT INTO tenders VALUES (1), (2);
+        INSERT INTO sources VALUES (1);
+        INSERT INTO tender_feedback VALUES (1);
+        INSERT INTO notification_logs VALUES (1);
+        INSERT INTO source_runs VALUES (1);
+        INSERT INTO app_settings VALUES ('alert_config');
+        """
+    )
+    conn.commit()
+    conn.close()
+
+    clear_cache_tables(db_file)
+
+    verify = sqlite3.connect(db_file)
+    assert verify.execute("SELECT COUNT(*) FROM tenders").fetchone()[0] == 2
+    assert verify.execute("SELECT COUNT(*) FROM sources").fetchone()[0] == 1
+    assert verify.execute("SELECT COUNT(*) FROM tender_feedback").fetchone()[0] == 0
+    assert verify.execute("SELECT COUNT(*) FROM notification_logs").fetchone()[0] == 0
+    assert verify.execute("SELECT COUNT(*) FROM source_runs").fetchone()[0] == 0
+    assert verify.execute("SELECT COUNT(*) FROM app_settings").fetchone()[0] == 0
+    verify.close()

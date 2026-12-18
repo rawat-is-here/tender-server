@@ -40,6 +40,7 @@
 
     {% if table_dept %}<input type="hidden" name="table_dept" value="{{ table_dept }}" />{% endif %}
     {% if table_q %}<input type="hidden" name="table_q" value="{{ table_q }}" />{% endif %}
+    {% if per_page %}<input type="hidden" name="per_page" value="{{ per_page }}" />{% endif %}
     <div class="filter-actions">
       <div class="field">
         <label class="checkbox-label"><input type="checkbox" name="include_expired" value="1" {{ 'checked' if include_expired else '' }} /> Include expired</label>
@@ -73,6 +74,11 @@
     {% endfor %}
   </select>
   <input type="text" name="table_q" id="table_q" value="{{ table_q }}" placeholder="Search words in Authority &amp; Tender..." aria-label="Search words in Authority and Tender" />
+  <select name="per_page" id="per_page" class="table-per-page" aria-label="Tenders per page" onchange="this.form.submit()">
+    {% for opt in pagination.per_page_options %}
+    <option value="{{ opt }}" {{ 'selected' if per_page == opt else '' }}>Show {{ opt }}</option>
+    {% endfor %}
+  </select>
   <div class="table-search-actions">
     <button type="submit" class="primary">Search</button>
     {% if table_dept or table_q %}
@@ -87,6 +93,7 @@
       <tr>
         <th style="padding-left:20px;">Portal</th>
         <th>Authority &amp; Tender</th>
+        <th>Amount</th>
         <th>Closing (IST)</th>
         <th>Status</th>
         <th style="padding-right:20px;">Tender ID</th>
@@ -94,7 +101,7 @@
     </thead>
     <tbody>
       {% if not rows %}
-      <tr><td colspan="5" class="muted" style="padding:26px 20px;">No tenders match the current filter.</td></tr>
+      <tr><td colspan="6" class="muted" style="padding:26px 20px;">No tenders match the current filter.</td></tr>
       {% endif %}
       {% for r in rows %}
       <tr>
@@ -105,8 +112,14 @@
           <div class="muted">
             {% if r.reference_no %}Ref: {{ r.reference_no }}{% endif %}
             {% if r.publish_ist and r.publish_ist != '-' %}{% if r.reference_no %} &middot; {% endif %}Announced: {{ r.publish_ist }}{% endif %}
-            {% if r.amount_display %}{% if r.reference_no or (r.publish_ist and r.publish_ist != '-') %} &middot; {% endif %}Amount: {{ r.amount_display }}{% endif %}
           </div>
+        </td>
+        <td style="white-space:nowrap;font-weight:600;">
+          {% if r.amount_display %}
+          {{ r.amount_display }}
+          {% else %}
+          <span class="muted">-</span>
+          {% endif %}
         </td>
         <td style="white-space:nowrap;">
           <div style="font-weight:600;">{{ r.closing_ist }}</div>
@@ -132,4 +145,35 @@
     </tbody>
   </table>
 </div>
+
+{% if pagination.total_count > 0 %}
+<nav class="table-pagination" aria-label="Discovered tenders pagination">
+  <div class="pagination-meta">
+    Showing <strong>{{ pagination.showing_start }}&ndash;{{ pagination.showing_end }}</strong> of <strong>{{ pagination.total_count }}</strong> tenders &middot; Page <strong>{{ pagination.page }}</strong> of <strong>{{ pagination.total_pages }}</strong>
+  </div>
+  <div class="pagination-controls">
+    {% if pagination.prev_url %}
+    <a href="{{ pagination.prev_url }}" class="page-btn">&lsaquo; Prev</a>
+    {% else %}
+    <span class="page-btn is-disabled" aria-disabled="true">&lsaquo; Prev</span>
+    {% endif %}
+
+    {% for item in pagination.page_items %}
+      {% if item.type == 'ellipsis' %}
+      <span class="page-ellipsis">&hellip;</span>
+      {% elif item.active %}
+      <span class="page-btn is-active" aria-current="page">{{ item.num }}</span>
+      {% else %}
+      <a href="{{ item.url }}" class="page-btn">{{ item.num }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if pagination.next_url %}
+    <a href="{{ pagination.next_url }}" class="page-btn">Next &rsaquo;</a>
+    {% else %}
+    <span class="page-btn is-disabled" aria-disabled="true">Next &rsaquo;</span>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}
 {% endblock %}

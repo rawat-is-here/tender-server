@@ -1,4 +1,6 @@
+from math import ceil
 from pathlib import Path
+from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
@@ -15,7 +17,9 @@ from app.db.tender_filters import (
     TenderFilterCriteria,
     format_inr,
     get_alert_config,
-    query_filtered_tenders,
+    paginate_filtered_tenders,
+    parse_ist_date,
+    parse_optional_int,
     save_alert_config,
 )
 from app.db.websites_catalog import (
@@ -36,7 +40,6 @@ from app.web.auth import (
     create_session_cookie,
     read_name_cookie,
     require_web_auth,
-    verify_credentials,
 )
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -130,13 +133,74 @@ def _filter_context(
     }
 
 
+ALLOWED_PER_PAGE = (50, 100, 150, 200, 500)
+
+
+def _page_url(base_params: list[tuple[str, str]], page_num: int) -> str:
+    params = [(k, v) for k, v in base_params if k != "page"]
+    params.append(("page", str(page_num)))
+    return f"/?{urlencode(params)}"
+
+
+def _build_pagination_context(
+    request: Request,
+    *,
+    page: int,
+    per_page: int,
+    total_count: int,
+    shown_count: int,
+) -> dict:
+    total_pages = max(1, ceil(total_count / per_page)) if total_count > 0 else 1
+    safe_page = min(max(1, page), total_pages)
+    base_params = [(k, v) for k, v in request.query_params.multi_items() if k != "page"]
+    if not any(k == "per_page" for k, _ in base_params):
+        base_params.append(("per_page", str(per_page)))
+
+    showing_start = ((safe_page - 1) * per_page + 1) if shown_count > 0 else 0
+    showing_end = ((safe_page - 1) * per_page + shown_count) if shown_count > 0 else 0
+
+    # Windowed page numbers: always show 1, last, and current +/- 2
+    pages_to_show: set[int] = {1, total_pages}
+    for p in range(max(1, safe_page - 2), min(total_pages, safe_page + 2) + 1):
+        pages_to_show.add(p)
+    sorted_pages = sorted(pages_to_show)
+
+    page_items: list[dict] = []
+    prev_p: int | None = None
+    for p in sorted_pages:
+        if prev_p is not None and p - prev_p > 1:
+            page_items.append({"type": "ellipsis"})
+        page_items.append(
+            {
+                "type": "page",
+                "num": p,
+                "active": p == safe_page,
+                "url": _page_url(base_params, p),
+            }
+        )
+        prev_p = p
+
+    return {
+        "page": safe_page,
+        "per_page": per_page,
+        "per_page_options": ALLOWED_PER_PAGE,
+        "total_count": total_count,
+        "total_pages": total_pages,
+        "showing_start": showing_start,
+        "showing_end": showing_end,
+        "page_items": page_items,
+        "prev_url": _page_url(base_params, safe_page - 1) if safe_page > 1 else "",
+        "next_url": _page_url(base_params, safe_page + 1) if safe_page < total_pages else "",
+    }
+
+
 def _safe_redirect_target(raw_url: str | None, default: str = "/") -> str:
     if raw_url and raw_url.startswith("/") and not raw_url.startswith("//"):
         return raw_url
     return default
 
 
-# --- Public Onboarding Routes: Splash -> Name (Page 1) -> Login (Page 2) ---
+# --- Public Onboarding Routes: Splash -> Name (Step 1) -> Websites (Step 2) ---
 
 
 @router.get("/welcome", response_class=HTMLResponse)
@@ -180,61 +244,16 @@ def onboarding_name_submit(
             },
             status_code=400,
         )
-    resp = RedirectResponse(url="/onboarding/login", status_code=303)
+    resp = RedirectResponse(url="/onboarding/sites", status_code=303)
     resp.set_cookie(
         key=DISPLAY_NAME_COOKIE_NAME,
         value=create_name_cookie(cleaned),
         httponly=True,
         samesite="lax",
     )
-    return resp
-
-
-@router.get("/onboarding/login", response_class=HTMLResponse)
-def onboarding_login_page(request: Request) -> Response:
-    display_name = read_name_cookie(request).strip()
-    if not display_name:
-        return RedirectResponse(url="/onboarding/name", status_code=303)
-    return templates.TemplateResponse(
-        request=request,
-        name="onboarding/login.html",
-        context={
-            "page_title": "Authorised Sign In — PNC Tender Portal",
-            "onboarding_step": 2,
-            "display_name": display_name,
-            "username": "",
-            "error": "",
-        },
-    )
-
-
-@router.post("/onboarding/login")
-def onboarding_login_submit(
-    request: Request,
-    username: str = Form(...),
-    password: str = Form(...),
-) -> Response:
-    display_name = read_name_cookie(request).strip()
-    if not display_name:
-        return RedirectResponse(url="/onboarding/name", status_code=303)
-    cleaned_user = username.strip()
-    if not verify_credentials(cleaned_user, password):
-        return templates.TemplateResponse(
-            request=request,
-            name="onboarding/login.html",
-            context={
-                "page_title": "Authorised Sign In — PNC Tender Portal",
-                "onboarding_step": 2,
-                "display_name": display_name,
-                "username": cleaned_user,
-                "error": "Invalid authorised username or password.",
-            },
-            status_code=401,
-        )
-    resp = RedirectResponse(url="/onboarding/sites", status_code=303)
     resp.set_cookie(
         key=SESSION_COOKIE_NAME,
-        value=create_session_cookie(cleaned_user),
+        value=create_session_cookie(cleaned),
         httponly=True,
         samesite="lax",
         max_age=60 * 60 * 24,
@@ -250,7 +269,7 @@ def logout() -> RedirectResponse:
     return resp
 
 
-# --- Protected Onboarding Page 3: 25-Website Dropdown ---
+# --- Protected Onboarding Step 2: 25-Website Dropdown ---
 
 
 @router.get("/onboarding/sites", response_class=HTMLResponse, dependencies=[Depends(require_web_auth)])
@@ -261,7 +280,7 @@ def onboarding_sites_page(request: Request, db: Session = Depends(get_db)) -> HT
         name="onboarding/sites.html",
         context={
             "page_title": "Select Websites — PNC Tender Portal",
-            "onboarding_step": 3,
+            "onboarding_step": 2,
             "websites": WEBSITES_CATALOG,
             "selected_slugs": selected_slugs,
         },
@@ -328,6 +347,8 @@ def tenders_page(
     table_dept: str = Query(default=""),
     table_q: str = Query(default=""),
     include_expired: bool = Query(default=False),
+    page: int = Query(default=1, ge=1),
+    per_page: int = Query(default=50),
     db: Session = Depends(get_db),
 ) -> HTMLResponse:
     now = utc_now()
@@ -404,7 +425,26 @@ def tenders_page(
         table_dept=table_dept,
         table_q=table_q,
     )
-    results, expiry_error = query_filtered_tenders(db, selected_websites, criteria, now=now, limit=200)
+    safe_per_page = per_page if per_page in ALLOWED_PER_PAGE else 50
+    results, total_count, expiry_error = paginate_filtered_tenders(
+        db,
+        selected_websites,
+        criteria,
+        now=now,
+        page=page,
+        per_page=safe_per_page,
+    )
+    total_pages = max(1, ceil(total_count / safe_per_page)) if total_count > 0 else 1
+    safe_page = min(max(1, page), total_pages)
+    if safe_page != page:
+        results, total_count, expiry_error = paginate_filtered_tenders(
+            db,
+            selected_websites,
+            criteria,
+            now=now,
+            page=safe_page,
+            per_page=safe_per_page,
+        )
 
     tender_ids = [t.id for t, _ in results]
     latest_feedback: dict[int, str] = {}
@@ -418,6 +458,13 @@ def tenders_page(
             latest_feedback[fb.tender_id] = fb.verdict
 
     rows = _build_tender_rows(results, selected_websites, now, latest_feedback)
+    pagination = _build_pagination_context(
+        request,
+        page=safe_page,
+        per_page=safe_per_page,
+        total_count=total_count,
+        shown_count=len(rows),
+    )
 
     current_url = str(request.url.path)
     if request.url.query:
@@ -436,9 +483,20 @@ def tenders_page(
             "department_options": department_options,
             "counts": counts,
             "rows": rows,
+            "pagination": pagination,
+            "per_page": safe_per_page,
             "current_url": current_url,
         },
     )
+
+
+def _validate_expiry_inputs(exp_lt: str, closing_days: str) -> str:
+    has_exp_lt = parse_ist_date(exp_lt, end_of_day=False) is not None
+    closing_days_val = parse_optional_int(closing_days)
+    has_closing_days = closing_days_val is not None and closing_days_val >= 0
+    if has_exp_lt and has_closing_days:
+        return "Choose either Expiry Before (<) date or Closing Within (X Days) — both cannot be filled together."
+    return ""
 
 
 @router.get("/alerts", response_class=HTMLResponse, dependencies=[Depends(require_web_auth)])
@@ -447,11 +505,20 @@ def alerts_page(
     saved: int = Query(default=0),
     db: Session = Depends(get_db),
 ) -> HTMLResponse:
-    now = utc_now()
     all_websites = list(WEBSITES_CATALOG)
     cfg = get_alert_config(db)
-    results, expiry_error = query_filtered_tenders(db, None, cfg.filters, now=now, limit=50)
-    preview_rows = _build_tender_rows(results, all_websites, now)
+    expiry_error = _validate_expiry_inputs(cfg.filters.exp_lt, cfg.filters.closing_days)
+
+    status_msg = ""
+    if saved:
+        active_recipients = cfg.recipients or settings.email_recipients
+        if cfg.enabled and active_recipients:
+            status_msg = (
+                f"Alert filters saved for {active_recipients}. "
+                "New matching tenders across all 25 portals will be emailed within 5 minutes of discovery."
+            )
+        else:
+            status_msg = "Alert filters saved."
 
     return templates.TemplateResponse(
         request=request,
@@ -463,8 +530,7 @@ def alerts_page(
             "recipients": cfg.recipients or settings.email_recipients,
             "alerts_enabled": cfg.enabled,
             **_filter_context(cfg.filters, all_websites, expiry_error, all_websites_label="All 25 Portals"),
-            "preview_rows": preview_rows,
-            "status_msg": "Alert filters saved." if saved else "",
+            "status_msg": status_msg,
             "alert_error": "",
         },
     )
@@ -475,7 +541,6 @@ def alerts_submit(
     request: Request,
     recipients: str = Form(default=""),
     alerts_enabled: bool = Form(default=False),
-    action: str = Form(default="save"),
     source: str = Form(default=""),
     outcome: str = Form(default="ALL"),
     q: str = Form(default=""),
@@ -490,9 +555,7 @@ def alerts_submit(
     amt_max: str = Form(default=""),
     include_expired: bool = Form(default=False),
     db: Session = Depends(get_db),
-    email_sender: EmailSender = Depends(get_alert_email_sender),
 ) -> Response:
-    now = utc_now()
     all_websites = list(WEBSITES_CATALOG)
     criteria = TenderFilterCriteria(
         source=source,
@@ -509,8 +572,7 @@ def alerts_submit(
         amt_max=amt_max,
         include_expired=include_expired,
     )
-    results, expiry_error = query_filtered_tenders(db, None, criteria, now=now, limit=50)
-    preview_rows = _build_tender_rows(results, all_websites, now)
+    expiry_error = _validate_expiry_inputs(exp_lt, closing_days)
 
     if expiry_error:
         return templates.TemplateResponse(
@@ -523,7 +585,6 @@ def alerts_submit(
                 "recipients": recipients,
                 "alerts_enabled": alerts_enabled,
                 **_filter_context(criteria, all_websites, expiry_error, all_websites_label="All 25 Portals"),
-                "preview_rows": preview_rows,
                 "status_msg": "",
                 "alert_error": expiry_error,
             },
@@ -542,7 +603,6 @@ def alerts_submit(
                 "recipients": recipients,
                 "alerts_enabled": alerts_enabled,
                 **_filter_context(criteria, all_websites, "", all_websites_label="All 25 Portals"),
-                "preview_rows": preview_rows,
                 "status_msg": "",
                 "alert_error": recipient_error,
             },
@@ -550,46 +610,6 @@ def alerts_submit(
         )
 
     normalized_recipients = ", ".join(parsed_recipients)
-
-    if action == "send_now":
-        if not parsed_recipients:
-            return templates.TemplateResponse(
-                request=request,
-                name="alerts.html",
-                context={
-                    "page_title": "Set Email Alert — PNC Tender Portal",
-                    "active_nav": "alerts",
-                    "display_name": read_name_cookie(request),
-                    "recipients": recipients,
-                    "alerts_enabled": alerts_enabled,
-                    **_filter_context(criteria, all_websites, "", all_websites_label="All 25 Portals"),
-                    "preview_rows": preview_rows,
-                    "status_msg": "",
-                    "alert_error": "Please enter at least one recipient email address (comma-separated for multiple).",
-                },
-                status_code=400,
-            )
-        cfg = AlertConfig(enabled=True, recipients=normalized_recipients, filters=criteria)
-        save_alert_config(db, cfg)
-        return templates.TemplateResponse(
-            request=request,
-            name="alerts.html",
-            context={
-                "page_title": "Set Email Alert — PNC Tender Portal",
-                "active_nav": "alerts",
-                "display_name": read_name_cookie(request),
-                "recipients": normalized_recipients,
-                "alerts_enabled": True,
-                **_filter_context(criteria, all_websites, "", all_websites_label="All 25 Portals"),
-                "preview_rows": preview_rows,
-                "status_msg": (
-                    f"Instant alerts activated for {normalized_recipients}. "
-                    "Upcoming matching tenders across all 25 portals will be emailed within 5 minutes of discovery."
-                ),
-                "alert_error": "",
-            },
-        )
-
     cfg = AlertConfig(enabled=alerts_enabled, recipients=normalized_recipients, filters=criteria)
     save_alert_config(db, cfg)
     return RedirectResponse(url="/alerts?saved=1", status_code=303)

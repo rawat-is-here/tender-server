@@ -7,7 +7,7 @@ from app.connectors.base import BaseConnector
 from app.db.models import Source, SourceRun, utc_now
 from app.db.tender_filters import get_alert_config, matches_alert_criteria
 from app.ingestion.dedup import UpsertAction, upsert_tender
-from app.ingestion.normalize import ensure_utc
+from app.ingestion.normalize import ensure_utc, fetch_amount_from_pdf_url
 from app.notifications.mailer import EmailSender
 from app.notifications.service import parse_recipients, send_instant_alert, send_source_error_alert
 from app.rules.engine import MatchOutcome, RuleSet, evaluate_and_save_tender, load_ruleset
@@ -78,6 +78,7 @@ def run_source_poll(
                 None,
                 alert_config.filters,
                 now=current_time,
+                pdf_amount_resolver=fetch_amount_from_pdf_url,
             )
             if eval_res.outcome == MatchOutcome.HIGH_MATCH:
                 summary.high_matches += 1

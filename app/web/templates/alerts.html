@@ -47,52 +47,9 @@
       <div class="field">
         <label class="checkbox-label"><input type="checkbox" name="include_expired" value="1" {{ 'checked' if include_expired else '' }} /> Include expired</label>
       </div>
-      <button type="submit" name="action" value="save" class="primary">Save Alert Filters</button>
-      <button type="submit" name="action" value="send_now" class="btn gold">Save &amp; Send Alert Email Now</button>
+      <button type="submit" class="primary">Save Alert Filters</button>
       <a href="/alerts" class="btn">Reload Saved</a>
     </div>
   </form>
-</div>
-
-<h2 class="section-heading">Matching Tenders Preview ({{ preview_rows|length }})</h2>
-<div class="card table-card">
-  <table>
-    <thead>
-      <tr>
-        <th style="padding-left:20px;">Portal</th>
-        <th>Authority &amp; Tender</th>
-        <th>Closing (IST)</th>
-        <th style="padding-right:20px;">Tender ID</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% if not preview_rows %}
-      <tr><td colspan="4" class="muted" style="padding:26px 20px;">No open tenders currently match these alert criteria.</td></tr>
-      {% endif %}
-      {% for r in preview_rows %}
-      <tr>
-        <td style="padding-left:20px;"><span class="badge b-ignored">{{ r.portal_label }}</span></td>
-        <td>
-          <div class="muted">{{ r.authority or "Unknown Authority" }}</div>
-          <div style="margin:5px 0;"><a href="{{ r.official_url }}" target="_blank" rel="noopener noreferrer" class="tender-link">{{ r.title }}</a></div>
-          <div class="muted">
-            {% if r.reference_no %}Ref: {{ r.reference_no }}{% endif %}
-            {% if r.publish_ist and r.publish_ist != '-' %}{% if r.reference_no %} &middot; {% endif %}Announced: {{ r.publish_ist }}{% endif %}
-            {% if r.amount_display %}{% if r.reference_no or (r.publish_ist and r.publish_ist != '-') %} &middot; {% endif %}Amount: {{ r.amount_display }}{% endif %}
-          </div>
-        </td>
-        <td style="white-space:nowrap;">
-          <div style="font-weight:600;">{{ r.closing_ist }}</div>
-          {% if r.days_left is not none %}
-          <div class="muted">{{ r.days_left }} day(s) left</div>
-          {% endif %}
-        </td>
-        <td style="padding-right:20px;white-space:nowrap;">
-          <span class="badge b-ignored">{{ r.original_tender_id }}</span>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
 </div>
 {% endblock %}

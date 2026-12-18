@@ -31,8 +31,6 @@ class Settings(BaseSettings):
     enable_scheduler: bool = True
     max_pages_per_org: int = 3
 
-    web_username: str = "tender_team"
-    web_password: str = "PNCtender@1234"
     session_secret: str = "pnc-tender-notifier-session-secret-change-me"
 
     portals_config_path: Path = BASE_DIR / "config" / "portals.json"

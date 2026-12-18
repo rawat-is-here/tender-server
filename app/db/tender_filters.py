@@ -1,9 +1,10 @@
 import json
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import and_, false, or_, select
+from sqlalchemy import and_, false, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -14,7 +15,7 @@ from app.db.websites_catalog import (
     get_website_by_slug,
     matches_website_entry,
 )
-from app.ingestion.normalize import ensure_utc
+from app.ingestion.normalize import ensure_utc, extract_amount_from_text
 from app.rules.engine import _find_matches
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -123,17 +124,12 @@ def format_inr(amount: float | None) -> str:
     return f"₹{amount:,.2f}"
 
 
-def query_filtered_tenders(
-    db: Session,
+def _build_filtered_stmt(
     selected_websites: list[WebsiteEntry] | None,
     criteria: TenderFilterCriteria,
-    *,
-    now: datetime | None = None,
-    limit: int = 200,
-) -> tuple[list[tuple[Tender, str]], str]:
-    """Query tenders matching `criteria` (and `selected_websites` if provided), returning (rows, expiry_error)."""
-    current_time = ensure_utc(now) or utc_now()
-
+    current_time: datetime,
+):
+    """Build the SQLAlchemy Select statement for filtered tenders and return (stmt, expiry_error)."""
     stmt = select(Tender, Source.code).join(Source, Tender.source_id == Source.id)
     if selected_websites is not None:
         selected_slug_set = {w.slug for w in selected_websites}
@@ -249,27 +245,64 @@ def query_filtered_tenders(
     if amt_max_val is not None:
         stmt = stmt.where(Tender.estimated_value.is_not(None), Tender.estimated_value <= amt_max_val)
 
+    return stmt.order_by(Tender.first_seen_at.desc(), Tender.id.desc()), expiry_error
+
+
+def paginate_filtered_tenders(
+    db: Session,
+    selected_websites: list[WebsiteEntry] | None,
+    criteria: TenderFilterCriteria,
+    *,
+    now: datetime | None = None,
+    page: int = 1,
+    per_page: int = 50,
+) -> tuple[list[tuple[Tender, str]], int, str]:
+    """Query one page of filtered tenders, returning (rows, total_count, expiry_error)."""
+    current_time = ensure_utc(now) or utc_now()
+    safe_page = max(1, page)
+    safe_per_page = max(1, per_page)
+    stmt, expiry_error = _build_filtered_stmt(selected_websites, criteria, current_time)
+
     include_terms = split_keywords(criteria.include_kw)
     exclude_terms = split_keywords(criteria.exclude_kw)
 
-    stmt = stmt.order_by(Tender.first_seen_at.desc(), Tender.id.desc())
-    if not include_terms and not exclude_terms:
-        stmt = stmt.limit(limit)
-    results = list(db.execute(stmt).all())
-
     if include_terms or exclude_terms:
-        filtered_results: list[tuple[Tender, str]] = []
-        for t, src_code in results:
+        all_rows = list(db.execute(stmt).all())
+        filtered: list[tuple[Tender, str]] = []
+        for t, src_code in all_rows:
             if exclude_terms and _find_matches(t.title, exclude_terms):
                 continue
             if include_terms and not _find_matches(t.title, include_terms):
                 continue
-            filtered_results.append((t, src_code))
-            if len(filtered_results) >= limit:
-                break
-        results = filtered_results
+            filtered.append((t, src_code))
+        total_count = len(filtered)
+        start = (safe_page - 1) * safe_per_page
+        return filtered[start : start + safe_per_page], total_count, expiry_error
 
-    return [(t, src_code) for t, src_code in results], expiry_error
+    total_count = int(db.scalar(select(func.count()).select_from(stmt.order_by(None).subquery())) or 0)
+    offset = (safe_page - 1) * safe_per_page
+    paged_rows = list(db.execute(stmt.offset(offset).limit(safe_per_page)).all())
+    return [(t, src_code) for t, src_code in paged_rows], total_count, expiry_error
+
+
+def query_filtered_tenders(
+    db: Session,
+    selected_websites: list[WebsiteEntry] | None,
+    criteria: TenderFilterCriteria,
+    *,
+    now: datetime | None = None,
+    limit: int = 200,
+) -> tuple[list[tuple[Tender, str]], str]:
+    """Query tenders matching `criteria` (and `selected_websites` if provided), returning (rows, expiry_error)."""
+    rows, _total, expiry_error = paginate_filtered_tenders(
+        db,
+        selected_websites,
+        criteria,
+        now=now,
+        page=1,
+        per_page=limit,
+    )
+    return rows, expiry_error
 
 
 def matches_alert_criteria(
@@ -279,6 +312,7 @@ def matches_alert_criteria(
     criteria: TenderFilterCriteria,
     *,
     now: datetime | None = None,
+    pdf_amount_resolver: Callable[[str], float | None] | None = None,
 ) -> bool:
     """In-memory predicate evaluating whether a tender matches the saved Set Alert criteria."""
     current_time = ensure_utc(now) or utc_now()
@@ -338,19 +372,30 @@ def matches_alert_criteria(
         if closing_utc is None or closing_utc < current_time or closing_utc > current_time + timedelta(days=closing_days_val):
             return False
 
-    amt_min_val = parse_optional_float(criteria.amt_min)
-    amt_max_val = parse_optional_float(criteria.amt_max)
-    if amt_min_val is not None and (tender.estimated_value is None or tender.estimated_value < amt_min_val):
-        return False
-    if amt_max_val is not None and (tender.estimated_value is None or tender.estimated_value > amt_max_val):
-        return False
-
     exclude_terms = split_keywords(criteria.exclude_kw)
     if exclude_terms and _find_matches(tender.title, exclude_terms):
         return False
     include_terms = split_keywords(criteria.include_kw)
     if include_terms and not _find_matches(tender.title, include_terms):
         return False
+
+    # Lowest priority: evaluate amount only after all other filters have passed.
+    amt_min_val = parse_optional_float(criteria.amt_min)
+    amt_max_val = parse_optional_float(criteria.amt_max)
+    if amt_min_val is not None or amt_max_val is not None:
+        resolved_amount = tender.estimated_value
+        if resolved_amount is None:
+            resolved_amount = extract_amount_from_text(tender.title)
+            if resolved_amount is not None:
+                tender.estimated_value = resolved_amount
+        if resolved_amount is None and pdf_amount_resolver is not None and tender.official_url:
+            resolved_amount = pdf_amount_resolver(tender.official_url)
+            if resolved_amount is not None:
+                tender.estimated_value = resolved_amount
+        if amt_min_val is not None and (resolved_amount is None or resolved_amount < amt_min_val):
+            return False
+        if amt_max_val is not None and (resolved_amount is None or resolved_amount > amt_max_val):
+            return False
 
     return True
 
