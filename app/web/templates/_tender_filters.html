@@ -15,9 +15,9 @@
       </summary>
       <div class="filter-sub-body">
         <div class="field">
-          <label for="source">Selected Website</label>
+          <label for="source">{{ 'Portal Scope' if all_websites_label == 'All 25 Portals' else 'Selected Website' }}</label>
           <select name="source" id="source">
-            <option value="">All Selected Websites</option>
+            <option value="">{{ all_websites_label | default('All Selected Websites') }}</option>
             {% for w in websites_filter %}
             <option value="{{ w.slug }}" {{ 'selected' if selected_source == w.slug else '' }}>{{ w.name }}</option>
             {% endfor %}
