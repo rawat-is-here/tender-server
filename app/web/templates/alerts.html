@@ -4,7 +4,7 @@
   <section class="hero-banner">
     <div>
       <h1 class="hero-title">Set Email Alert</h1>
-      <p class="hero-subtitle">Configure tender alert criteria for automated emails across all 25 portals or send a matching tender alert right now.</p>
+      <p class="hero-subtitle">Configure alert filters for upcoming tenders across all 25 portals. New matching tenders are emailed within 5 minutes of discovery.</p>
     </div>
     <div class="hero-actions">
       <a href="/" class="btn">Tenders Feed</a>
@@ -30,7 +30,7 @@
   <form method="post" action="/alerts" class="filter-groups">
     <div class="filter-sub-grid" style="padding:0;border-top:none;">
       <div class="field">
-        <label for="recipients">Recipient Email(s)</label>
+        <label for="recipients">Recipient Email(s) (comma-separated)</label>
         <input type="text" id="recipients" name="recipients" value="{{ recipients }}" placeholder="e.g. neersehra@gmail.com, bids@company.com" style="width:100%;" />
       </div>
       <div class="field" style="justify-content:end;">

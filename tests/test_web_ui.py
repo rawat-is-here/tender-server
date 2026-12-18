@@ -597,12 +597,25 @@ def test_set_alert_page_saves_filters_and_sends_email(db_session: Session) -> No
         assert conflict.status_code == 400
         assert "both cannot be filled together" in conflict.text
 
-        # Save + Send Alert Email Now with filters
+        # Invalid comma-separated recipient email is rejected
+        bad_email = client.post(
+            "/alerts",
+            data={
+                "recipients": "neersehra@gmail.com, not-an-email",
+                "alerts_enabled": "1",
+                "action": "send_now",
+            },
+            headers=headers,
+        )
+        assert bad_email.status_code == 400
+        assert "Invalid recipient email address: not-an-email" in bad_email.text
+
+        # Save & Send Alert Email Now activates 5-min upcoming alerts for multiple comma-separated
+        # recipients WITHOUT emailing existing/past tenders immediately.
         send_resp = client.post(
             "/alerts",
             data={
-                "recipients": "neersehra@gmail.com",
-                "alerts_enabled": "1",
+                "recipients": "neersehra@gmail.com, bids@pnc.com",
                 "include_kw": "road",
                 "exclude_kw": "manpower",
                 "amt_min": "5000000",
@@ -611,16 +624,14 @@ def test_set_alert_page_saves_filters_and_sends_email(db_session: Session) -> No
             headers=headers,
         )
         assert send_resp.status_code == 200
-        assert "Alert email sent to neersehra@gmail.com with 1 matching tender(s)." in send_resp.text
-        assert len(sender.sent_messages) == 1
-        msg = sender.sent_messages[0]
-        assert msg.to == "neersehra@gmail.com"
-        assert "Four laning road construction package" in msg.html_body
-        assert "Manpower supply" not in msg.html_body
+        assert "Instant alerts activated for neersehra@gmail.com, bids@pnc.com." in send_resp.text
+        assert "within 5 minutes" in send_resp.text
+        assert len(sender.sent_messages) == 0
 
         # Saved filters persist when reopening /alerts
         reloaded = client.get("/alerts", headers=headers)
         assert reloaded.status_code == 200
+        assert "neersehra@gmail.com, bids@pnc.com" in reloaded.text
         assert "Four laning road construction package" in reloaded.text
         assert "Manpower supply" not in reloaded.text
     finally:
@@ -694,15 +705,15 @@ def test_alerts_page_covers_all_25_portals_even_when_only_three_websites_selecte
         send_resp = client.post(
             "/alerts",
             data={
-                "recipients": "neersehra@gmail.com",
+                "recipients": "neersehra@gmail.com, alerts@pnc.com",
                 "alerts_enabled": "1",
                 "action": "send_now",
             },
             headers=headers,
         )
         assert send_resp.status_code == 200
-        assert len(sender.sent_messages) == 1
-        assert "Unselected 4th portal tunnel alert package" in sender.sent_messages[0].html_body
-        assert "Selected portal highway package" in sender.sent_messages[0].html_body
+        assert "Instant alerts activated for neersehra@gmail.com, alerts@pnc.com." in send_resp.text
+        # Existing/past tenders are NOT bulk-emailed on save; only newly discovered tenders fire.
+        assert len(sender.sent_messages) == 0
     finally:
         app.dependency_overrides.clear()
