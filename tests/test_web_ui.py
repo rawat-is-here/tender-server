@@ -10,7 +10,7 @@ from app.config import settings
 from app.db.models import FilterRule, Source, TenderFeedback
 from app.db.seed import seed_from_configs
 from app.db.session import get_db
-from app.db.websites_catalog import WEBSITES_CATALOG
+from app.db.websites_catalog import WEBSITES_CATALOG, apply_selected_websites
 from app.ingestion.dedup import IncomingTender, upsert_tender
 from app.main import app
 from app.notifications.mailer import InMemoryEmailSender
@@ -623,5 +623,86 @@ def test_set_alert_page_saves_filters_and_sends_email(db_session: Session) -> No
         assert reloaded.status_code == 200
         assert "Four laning road construction package" in reloaded.text
         assert "Manpower supply" not in reloaded.text
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_alerts_page_covers_all_25_portals_even_when_only_three_websites_selected(
+    db_session: Session,
+) -> None:
+    seed_from_configs(db_session)
+    apply_selected_websites(db_session, ["gem", "nhai", "morth"])
+
+    etenders_src = db_session.scalar(select(Source).where(Source.code == "etenders"))
+    nhidcl_src = db_session.scalar(select(Source).where(Source.code == "nhidcl"))
+    assert etenders_src is not None and nhidcl_src is not None
+    now = datetime(2026, 12, 18, 9, 0, tzinfo=UTC)
+    ruleset = load_ruleset(db_session)
+
+    nhai_tender = upsert_tender(
+        db_session,
+        etenders_src,
+        IncomingTender(
+            original_tender_id="NHAI_SEL_1",
+            title="Selected portal highway package",
+            official_url="https://etenders.gov.in/nhai-1",
+            authority="National Highways Authority of India",
+            raw_closing_date="28-Dec-2026 04:00 PM",
+        ),
+        now=now,
+    ).tender
+    evaluate_and_save_tender(nhai_tender, ruleset, now=now)
+
+    nhidcl_tender = upsert_tender(
+        db_session,
+        nhidcl_src,
+        IncomingTender(
+            original_tender_id="NHIDCL_UNSEL_4",
+            title="Unselected 4th portal tunnel alert package",
+            official_url="https://nhidcl.com/tunnel-4",
+            authority="NHIDCL HQ",
+            raw_closing_date="30-Dec-2026 04:00 PM",
+        ),
+        now=now,
+    ).tender
+    evaluate_and_save_tender(nhidcl_tender, ruleset, now=now)
+    db_session.commit()
+
+    sender = InMemoryEmailSender()
+
+    def _override_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_db
+    app.dependency_overrides[get_alert_email_sender] = lambda: sender
+    try:
+        client = TestClient(app)
+        headers = _auth_header()
+
+        # Dashboard only showcases the 3 selected websites
+        dash = client.get("/", headers=headers)
+        assert dash.status_code == 200
+        assert "Selected portal highway package" in dash.text
+        assert "Unselected 4th portal tunnel alert package" not in dash.text
+
+        # Set Alert previews & emails all 25 portals (including the 4th unselected portal)
+        alerts_get = client.get("/alerts", headers=headers)
+        assert alerts_get.status_code == 200
+        assert "All 25 Portals" in alerts_get.text
+        assert "Unselected 4th portal tunnel alert package" in alerts_get.text
+
+        send_resp = client.post(
+            "/alerts",
+            data={
+                "recipients": "neersehra@gmail.com",
+                "alerts_enabled": "1",
+                "action": "send_now",
+            },
+            headers=headers,
+        )
+        assert send_resp.status_code == 200
+        assert len(sender.sent_messages) == 1
+        assert "Unselected 4th portal tunnel alert package" in sender.sent_messages[0].html_body
+        assert "Selected portal highway package" in sender.sent_messages[0].html_body
     finally:
         app.dependency_overrides.clear()

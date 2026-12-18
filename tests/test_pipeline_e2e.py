@@ -6,9 +6,12 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.connectors.base import BaseConnector
 from app.connectors.gepnic import GePNICConnector
 from app.db.models import Source, SourceRun
 from app.db.seed import seed_from_configs
+from app.db.websites_catalog import apply_selected_websites
+from app.ingestion.dedup import IncomingTender
 from app.ingestion.pipeline import run_source_poll
 from app.notifications.mailer import InMemoryEmailSender
 
@@ -93,3 +96,54 @@ def test_portal1_vertical_slice_end_to_end_with_fixture(db_session: Session) -> 
 
     runs = db_session.scalars(select(SourceRun)).all()
     assert len(runs) == 3
+
+
+class _StubPortalConnector(BaseConnector):
+    def __init__(self, items: list[IncomingTender]) -> None:
+        self._items = items
+
+    def health_check(self) -> bool:
+        return True
+
+    def fetch_listings(self) -> object:
+        return self._items
+
+    def parse_listings(self, raw_payload: object) -> list[IncomingTender]:
+        return list(raw_payload)  # type: ignore[arg-type]
+
+
+def test_instant_alerts_fire_for_unselected_portals(db_session: Session) -> None:
+    seed_from_configs(db_session)
+    # User selects only 3 websites for dashboard display; 4th website (nhidcl) is NOT selected.
+    apply_selected_websites(db_session, ["gem", "nhai", "morth"])
+
+    nhidcl_source = db_session.scalar(select(Source).where(Source.code == "nhidcl"))
+    assert nhidcl_source is not None
+
+    now = datetime(2026, 12, 18, 9, 0, tzinfo=UTC)
+    connector = _StubPortalConnector(
+        [
+            IncomingTender(
+                original_tender_id="NHIDCL_UNSELECTED_001",
+                title="Construction of two lane highway corridor in Assam",
+                official_url="https://nhidcl.com/tender/001",
+                authority="NHIDCL Guwahati",
+                raw_publish_date="18-Dec-2026 01:30 PM",
+                raw_closing_date="20-Jan-2027 04:30 PM",
+            )
+        ]
+    )
+    sender = InMemoryEmailSender()
+    summary = run_source_poll(
+        db_session,
+        source=nhidcl_source,
+        connector=connector,
+        email_sender=sender,
+        recipients=["bids@example.com"],
+        now=now,
+    )
+    assert summary.status == "SUCCESS"
+    assert summary.new_count == 1
+    assert summary.emails_sent == 1
+    assert len(sender.sent_messages) == 1
+    assert "Construction of two lane highway corridor in Assam" in sender.sent_messages[0].html_body
