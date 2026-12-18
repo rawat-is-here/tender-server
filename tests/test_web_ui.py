@@ -717,3 +717,67 @@ def test_alerts_page_covers_all_25_portals_even_when_only_three_websites_selecte
         assert len(sender.sent_messages) == 0
     finally:
         app.dependency_overrides.clear()
+
+
+def test_include_expired_updates_ignored_and_matched_counts(db_session: Session) -> None:
+    seed_from_configs(db_session)
+    apply_selected_websites(db_session, ["nhai"])
+    etenders_src = db_session.scalar(select(Source).where(Source.code == "etenders"))
+    assert etenders_src is not None
+    now = datetime(2026, 12, 18, 9, 0, tzinfo=UTC)
+    ruleset = load_ruleset(db_session)
+
+    open_tender = upsert_tender(
+        db_session,
+        etenders_src,
+        IncomingTender(
+            original_tender_id="NHAI_OPEN_1",
+            title="Open NHAI highway tender",
+            official_url="https://etenders.gov.in/open-1",
+            authority="National Highways Authority of India",
+            raw_closing_date="28-Dec-2026 04:00 PM",
+        ),
+        now=now,
+    ).tender
+    evaluate_and_save_tender(open_tender, ruleset, now=now)
+
+    expired_tender = upsert_tender(
+        db_session,
+        etenders_src,
+        IncomingTender(
+            original_tender_id="NHAI_EXP_1",
+            title="Expired NHAI highway tender",
+            official_url="https://etenders.gov.in/exp-1",
+            authority="National Highways Authority of India",
+            raw_closing_date="10-Dec-2025 04:00 PM",
+        ),
+        now=now,
+    ).tender
+    evaluate_and_save_tender(expired_tender, ruleset, now=now)
+    db_session.commit()
+
+    def _override_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_db
+    try:
+        client = TestClient(app)
+        headers = _auth_header()
+
+        # Without include_expired: 1 matched, 1 ignored (the expired one)
+        default_resp = client.get("/", headers=headers)
+        assert default_resp.status_code == 200
+        assert "Open NHAI highway tender" in default_resp.text
+        assert "Expired NHAI highway tender" not in default_resp.text
+        assert '<div class="overview-bar-num">1</div>\n          <div class="overview-bar-label">Matched Tenders</div>' in default_resp.text
+        assert '<div class="overview-bar-num">1</div>\n          <div class="overview-bar-label">Ignored Tenders</div>' in default_resp.text
+
+        # With include_expired=1: expired tender is included -> 2 matched, 0 ignored
+        exp_resp = client.get("/?include_expired=1", headers=headers)
+        assert exp_resp.status_code == 200
+        assert "Open NHAI highway tender" in exp_resp.text
+        assert "Expired NHAI highway tender" in exp_resp.text
+        assert '<div class="overview-bar-num">2</div>\n          <div class="overview-bar-label">Matched Tenders</div>' in exp_resp.text
+        assert '<div class="overview-bar-num">0</div>\n          <div class="overview-bar-label">Ignored Tenders</div>' in exp_resp.text
+    finally:
+        app.dependency_overrides.clear()
