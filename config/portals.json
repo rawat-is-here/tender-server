@@ -7,7 +7,7 @@
     "org_list": "/nggepnic_home_service/activesearch/get-org-list-active",
     "org_tenders": "/nggepnic_home_service/home/front-end-latest-active-tenders-orgwise",
     "home_latest": "/nggepnic_home_service/home/get-home-page-active-tenders",
-    "tender_deep_link": "/FrontEndTenderDetailsExternal?tnid={workItemId}"
+    "tender_deep_link": "/#/FrontEndTenderDetailsExternal?tnid={workItemId}"
   },
   "portals": [
     {

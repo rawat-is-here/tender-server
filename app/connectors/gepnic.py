@@ -15,7 +15,7 @@ class GePNICConnector(BaseConnector):
 
     TOKEN_PATH = "/nggepnic_home_service/home/getToken"
     ORG_TENDERS_PATH = "/nggepnic_home_service/home/front-end-latest-active-tenders-orgwise"
-    DEEP_LINK_TEMPLATE = "{base_url}/FrontEndTenderDetailsExternal?tnid={work_item_id}"
+    DEEP_LINK_TEMPLATE = "{base_url}/#/FrontEndTenderDetailsExternal?tnid={work_item_id}"
 
     def __init__(
         self,

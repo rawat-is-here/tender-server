@@ -855,6 +855,7 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
         assert notif.status_code == 200
         assert "Notification Center" in notif.text
         assert "Newly Identified Tenders" in notif.text
+        assert "<th>Amount</th>" in notif.text
         assert "2026_CEPWD_608494_11" in notif.text
         assert "2026_CEAGR_1220765_1" in notif.text
         assert "Special Repair Work at Jeda Jhal Nagla Bhajna Road" in notif.text

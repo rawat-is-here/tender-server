@@ -245,7 +245,7 @@ class HtmlListingConnector(BaseConnector):
         out: list[IncomingTender] = []
         for a in soup.find_all("a", href=True):
             href_raw = a["href"].strip()
-            if "assets/data/tenders/" not in href_raw.lower():
+            if "assets/data/tenders/" not in href_raw.lower() or href_raw.rstrip("/").endswith("#"):
                 continue
             href = urljoin(page_url, href_raw)
             tr = a.find_parent("tr")
