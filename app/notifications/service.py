@@ -1,3 +1,4 @@
+import re
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -19,13 +20,32 @@ from app.rules.engine import MatchOutcome
 IST = ZoneInfo("Asia/Kolkata")
 
 
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
 def parse_recipients(raw: str | list[str]) -> list[str]:
-    """Split a comma-separated recipient string or list into clean email addresses."""
+    """Split a comma-separated recipient string or list into unique, clean email addresses."""
     if isinstance(raw, list):
         items = raw
     else:
         items = raw.split(",")
-    return [addr.strip() for addr in items if addr and addr.strip()]
+    seen: set[str] = set()
+    result: list[str] = []
+    for addr in items:
+        cleaned = addr.strip()
+        if cleaned and cleaned.lower() not in seen:
+            seen.add(cleaned.lower())
+            result.append(cleaned)
+    return result
+
+
+def validate_recipients(raw: str) -> tuple[list[str], str]:
+    """Parse and validate comma-separated email addresses, returning (emails, error_message)."""
+    parsed = parse_recipients(raw)
+    invalid = [addr for addr in parsed if not _EMAIL_RE.match(addr)]
+    if invalid:
+        return [], f"Invalid recipient email address: {', '.join(invalid)}. Separate multiple emails with commas."
+    return parsed, ""
 
 
 def _already_sent(db: Session, idempotency_key: str) -> bool:

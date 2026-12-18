@@ -28,7 +28,7 @@ from app.db.websites_catalog import (
 )
 from app.ingestion.normalize import ensure_utc
 from app.notifications.mailer import EmailSender, SmtpEmailSender
-from app.notifications.service import parse_recipients, send_filtered_alert_email
+from app.notifications.service import parse_recipients, validate_recipients
 from app.web.auth import (
     DISPLAY_NAME_COOKIE_NAME,
     SESSION_COOKIE_NAME,
@@ -512,11 +512,28 @@ def alerts_submit(
             status_code=400,
         )
 
-    cfg = AlertConfig(enabled=alerts_enabled, recipients=recipients, filters=criteria)
-    save_alert_config(db, cfg)
+    parsed_recipients, recipient_error = validate_recipients(recipients)
+    if recipient_error:
+        return templates.TemplateResponse(
+            request=request,
+            name="alerts.html",
+            context={
+                "page_title": "Set Email Alert — PNC Tender Portal",
+                "active_nav": "alerts",
+                "display_name": read_name_cookie(request),
+                "recipients": recipients,
+                "alerts_enabled": alerts_enabled,
+                **_filter_context(criteria, all_websites, "", all_websites_label="All 25 Portals"),
+                "preview_rows": preview_rows,
+                "status_msg": "",
+                "alert_error": recipient_error,
+            },
+            status_code=400,
+        )
+
+    normalized_recipients = ", ".join(parsed_recipients)
 
     if action == "send_now":
-        parsed_recipients = parse_recipients(cfg.recipients)
         if not parsed_recipients:
             return templates.TemplateResponse(
                 request=request,
@@ -530,57 +547,12 @@ def alerts_submit(
                     **_filter_context(criteria, all_websites, "", all_websites_label="All 25 Portals"),
                     "preview_rows": preview_rows,
                     "status_msg": "",
-                    "alert_error": "Please enter at least one recipient email address before sending.",
+                    "alert_error": "Please enter at least one recipient email address (comma-separated for multiple).",
                 },
                 status_code=400,
             )
-        if not results:
-            return templates.TemplateResponse(
-                request=request,
-                name="alerts.html",
-                context={
-                    "page_title": "Set Email Alert — PNC Tender Portal",
-                    "active_nav": "alerts",
-                    "display_name": read_name_cookie(request),
-                    "recipients": recipients,
-                    "alerts_enabled": alerts_enabled,
-                    **_filter_context(criteria, all_websites, "", all_websites_label="All 25 Portals"),
-                    "preview_rows": preview_rows,
-                    "status_msg": "Alert filters saved. No open tenders matched to send.",
-                    "alert_error": "",
-                },
-            )
-        email_pairs = []
-        for t, src_code in results:
-            site = resolve_display_website(all_websites, src_code, t.authority)
-            label = site.badge_label if site and site.badge_label else src_code
-            email_pairs.append((t, label))
-
-        sent = send_filtered_alert_email(
-            db,
-            tenders=email_pairs,
-            recipients=parsed_recipients,
-            sender=email_sender,
-            now=now,
-        )
-        db.commit()
-        if sent == 0:
-            return templates.TemplateResponse(
-                request=request,
-                name="alerts.html",
-                context={
-                    "page_title": "Set Email Alert — PNC Tender Portal",
-                    "active_nav": "alerts",
-                    "display_name": read_name_cookie(request),
-                    "recipients": recipients,
-                    "alerts_enabled": alerts_enabled,
-                    **_filter_context(criteria, all_websites, "", all_websites_label="All 25 Portals"),
-                    "preview_rows": preview_rows,
-                    "status_msg": "",
-                    "alert_error": "Saved alert filters, but SMTP email delivery failed. Check SMTP settings.",
-                },
-                status_code=500,
-            )
+        cfg = AlertConfig(enabled=True, recipients=normalized_recipients, filters=criteria)
+        save_alert_config(db, cfg)
         return templates.TemplateResponse(
             request=request,
             name="alerts.html",
@@ -588,15 +560,20 @@ def alerts_submit(
                 "page_title": "Set Email Alert — PNC Tender Portal",
                 "active_nav": "alerts",
                 "display_name": read_name_cookie(request),
-                "recipients": recipients,
-                "alerts_enabled": alerts_enabled,
+                "recipients": normalized_recipients,
+                "alerts_enabled": True,
                 **_filter_context(criteria, all_websites, "", all_websites_label="All 25 Portals"),
                 "preview_rows": preview_rows,
-                "status_msg": f"Alert email sent to {', '.join(parsed_recipients)} with {len(email_pairs)} matching tender(s).",
+                "status_msg": (
+                    f"Instant alerts activated for {normalized_recipients}. "
+                    "Upcoming matching tenders across all 25 portals will be emailed within 5 minutes of discovery."
+                ),
                 "alert_error": "",
             },
         )
 
+    cfg = AlertConfig(enabled=alerts_enabled, recipients=normalized_recipients, filters=criteria)
+    save_alert_config(db, cfg)
     return RedirectResponse(url="/alerts?saved=1", status_code=303)
 
 
