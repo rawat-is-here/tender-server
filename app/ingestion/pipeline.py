@@ -6,7 +6,6 @@ from sqlalchemy.orm import Session
 from app.connectors.base import BaseConnector
 from app.db.models import Source, SourceRun, utc_now
 from app.db.tender_filters import get_alert_config, matches_alert_criteria
-from app.db.websites_catalog import get_selected_websites
 from app.ingestion.dedup import UpsertAction, upsert_tender
 from app.ingestion.normalize import ensure_utc
 from app.notifications.mailer import EmailSender
@@ -53,7 +52,6 @@ def run_source_poll(
         raw_payload = connector.fetch_listings()
         items = connector.parse_listings(raw_payload)
         active_rules = ruleset or load_ruleset(db)
-        selected_websites = get_selected_websites(db)
         alert_config = get_alert_config(db)
         alert_recipients = parse_recipients(alert_config.recipients) or recipients
         summary.records_found = len(items)
@@ -73,10 +71,11 @@ def run_source_poll(
                 active_rules,
                 now=current_time,
             )
+            # Instant email alerts cover all portals; website selection only scopes the dashboard showcase.
             should_alert = alert_config.enabled and matches_alert_criteria(
                 upsert_res.tender,
                 source.code,
-                selected_websites,
+                None,
                 alert_config.filters,
                 now=current_time,
             )

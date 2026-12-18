@@ -125,32 +125,35 @@ def format_inr(amount: float | None) -> str:
 
 def query_filtered_tenders(
     db: Session,
-    selected_websites: list[WebsiteEntry],
+    selected_websites: list[WebsiteEntry] | None,
     criteria: TenderFilterCriteria,
     *,
     now: datetime | None = None,
     limit: int = 200,
 ) -> tuple[list[tuple[Tender, str]], str]:
-    """Query tenders matching `selected_websites` and `criteria`, returning (rows, expiry_error)."""
+    """Query tenders matching `criteria` (and `selected_websites` if provided), returning (rows, expiry_error)."""
     current_time = ensure_utc(now) or utc_now()
-    selected_slug_set = {w.slug for w in selected_websites}
-    selected_source_codes = {code for w in selected_websites for code in w.source_codes}
-    base_scope = build_website_sql_filter(selected_websites)
 
-    stmt = (
-        select(Tender, Source.code)
-        .join(Source, Tender.source_id == Source.id)
-        .where(base_scope)
-    )
-    if criteria.source:
-        if criteria.source in selected_slug_set:
-            entry = get_website_by_slug(criteria.source)
-            assert entry is not None
+    stmt = select(Tender, Source.code).join(Source, Tender.source_id == Source.id)
+    if selected_websites is not None:
+        selected_slug_set = {w.slug for w in selected_websites}
+        selected_source_codes = {code for w in selected_websites for code in w.source_codes}
+        stmt = stmt.where(build_website_sql_filter(selected_websites))
+        if criteria.source:
+            if criteria.source in selected_slug_set:
+                entry = get_website_by_slug(criteria.source)
+                assert entry is not None
+                stmt = stmt.where(build_website_sql_filter([entry]))
+            elif criteria.source in selected_source_codes:
+                stmt = stmt.where(Source.code == criteria.source)
+            else:
+                stmt = stmt.where(false())
+    elif criteria.source:
+        entry = get_website_by_slug(criteria.source)
+        if entry is not None:
             stmt = stmt.where(build_website_sql_filter([entry]))
-        elif criteria.source in selected_source_codes:
-            stmt = stmt.where(Source.code == criteria.source)
         else:
-            stmt = stmt.where(false())
+            stmt = stmt.where(Source.code == criteria.source)
 
     if criteria.outcome == "MATCHED":
         stmt = stmt.where(Tender.match_outcome.in_(["HIGH_MATCH", "POSSIBLE_MATCH"]))
@@ -252,20 +255,24 @@ def query_filtered_tenders(
 def matches_alert_criteria(
     tender: Tender,
     source_code: str,
-    selected_websites: list[WebsiteEntry],
+    selected_websites: list[WebsiteEntry] | None,
     criteria: TenderFilterCriteria,
     *,
     now: datetime | None = None,
 ) -> bool:
     """In-memory predicate evaluating whether a tender matches the saved Set Alert criteria."""
     current_time = ensure_utc(now) or utc_now()
-    if not any(matches_website_entry(w, source_code, tender.authority) for w in selected_websites):
+    if selected_websites is not None and not any(
+        matches_website_entry(w, source_code, tender.authority) for w in selected_websites
+    ):
         return False
 
     if criteria.source:
         entry = get_website_by_slug(criteria.source)
         if entry is not None:
-            if entry not in selected_websites or not matches_website_entry(entry, source_code, tender.authority):
+            if selected_websites is not None and entry not in selected_websites:
+                return False
+            if not matches_website_entry(entry, source_code, tender.authority):
                 return False
         elif source_code != criteria.source:
             return False
