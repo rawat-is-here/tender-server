@@ -356,6 +356,20 @@ def tenders_page(
         key=lambda item: item["label"].lower(),
     )
 
+    if include_expired:
+        expired_count = db.scalar(
+            select(func.count(Tender.id))
+            .join(Source, Tender.source_id == Source.id)
+            .where(
+                base_scope,
+                Tender.match_outcome == "IGNORED",
+                Tender.closing_date.is_not(None),
+                Tender.closing_date < now,
+            )
+        ) or 0
+    else:
+        expired_count = 0
+
     count_rows = db.execute(
         select(Tender.match_outcome, func.count(Tender.id))
         .join(Source, Tender.source_id == Source.id)
@@ -368,6 +382,10 @@ def tenders_page(
             counts["MATCHED"] += v
         elif k == "IGNORED":
             counts["IGNORED"] += v
+
+    if include_expired and expired_count:
+        counts["MATCHED"] += expired_count
+        counts["IGNORED"] = max(0, counts["IGNORED"] - expired_count)
 
     criteria = TenderFilterCriteria(
         source=source,

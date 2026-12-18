@@ -3,7 +3,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import false, or_, select
+from sqlalchemy import and_, false, or_, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -156,7 +156,27 @@ def query_filtered_tenders(
             stmt = stmt.where(Source.code == criteria.source)
 
     if criteria.outcome == "MATCHED":
-        stmt = stmt.where(Tender.match_outcome.in_(["HIGH_MATCH", "POSSIBLE_MATCH"]))
+        if criteria.include_expired:
+            stmt = stmt.where(
+                or_(
+                    Tender.match_outcome.in_(["HIGH_MATCH", "POSSIBLE_MATCH"]),
+                    and_(
+                        Tender.match_outcome == "IGNORED",
+                        Tender.closing_date.is_not(None),
+                        Tender.closing_date < current_time,
+                    ),
+                )
+            )
+        else:
+            stmt = stmt.where(Tender.match_outcome.in_(["HIGH_MATCH", "POSSIBLE_MATCH"]))
+    elif criteria.outcome == "IGNORED":
+        if criteria.include_expired:
+            stmt = stmt.where(
+                Tender.match_outcome == "IGNORED",
+                or_(Tender.closing_date.is_(None), Tender.closing_date >= current_time),
+            )
+        else:
+            stmt = stmt.where(Tender.match_outcome == "IGNORED")
     elif criteria.outcome and criteria.outcome != "ALL":
         stmt = stmt.where(Tender.match_outcome == criteria.outcome)
 
