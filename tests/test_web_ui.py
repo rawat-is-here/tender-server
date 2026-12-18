@@ -803,3 +803,60 @@ def test_discovered_tenders_batch_size_dropdown_and_pagination(db_session: Sessi
         assert "Page <strong>1</strong> of <strong>1</strong>" in p100.text
     finally:
         app.dependency_overrides.clear()
+
+
+def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_session: Session) -> None:
+    seed_from_configs(db_session)
+    raj_src = db_session.scalar(select(Source).where(Source.code == "raj"))
+    up_src = db_session.scalar(select(Source).where(Source.code == "up"))
+    assert raj_src is not None and up_src is not None
+    now = datetime(2026, 12, 18, 18, 0, tzinfo=UTC)
+
+    upsert_tender(
+        db_session,
+        raj_src,
+        IncomingTender(
+            original_tender_id="2026_CEPWD_608494_11",
+            title="Repair and strengthening work of Anganwadi building Ramgarh-1",
+            official_url="https://eproc.rajasthan.gov.in/FrontEndTenderDetailsExternal?tnid=1",
+            authority="PWD - CE AND AS||ACE - KOTA",
+            raw_closing_date="21-Dec-2026 06:00 PM",
+        ),
+        now=now,
+    )
+    upsert_tender(
+        db_session,
+        up_src,
+        IncomingTender(
+            original_tender_id="2026_CEAGR_1220765_1",
+            title="Special Repair Work at Jeda Jhal Nagla Bhajna Road",
+            official_url="https://etender.up.nic.in/FrontEndTenderDetailsExternal?tnid=2",
+            authority="Chief Engineer Agra Zone PWD Agra UP",
+            raw_closing_date="22-Dec-2026 12:00 PM",
+        ),
+        now=now + timedelta(minutes=1),
+    )
+    db_session.commit()
+
+    def _override_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_db
+    try:
+        client = TestClient(app, cookies=_session_cookies("Neeraj Sehra"))
+        dash = client.get("/")
+        assert dash.status_code == 200
+        # Bell icon is to the left of user's name in .nav-right
+        pos_bell = dash.text.index('href="/notifications"')
+        pos_user = dash.text.index('class="user-pill"')
+        assert pos_bell < pos_user
+
+        notif = client.get("/notifications")
+        assert notif.status_code == 200
+        assert "Notification Center" in notif.text
+        assert "Newly Identified Tenders" in notif.text
+        assert "2026_CEPWD_608494_11" in notif.text
+        assert "2026_CEAGR_1220765_1" in notif.text
+        assert "Special Repair Work at Jeda Jhal Nagla Bhajna Road" in notif.text
+    finally:
+        app.dependency_overrides.clear()

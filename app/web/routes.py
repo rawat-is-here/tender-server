@@ -632,6 +632,37 @@ def submit_feedback(
     return RedirectResponse(url=_safe_redirect_target(next_url, "/"), status_code=303)
 
 
+@router.get("/notifications", response_class=HTMLResponse, dependencies=[Depends(require_web_auth)])
+def notifications_center_page(
+    request: Request,
+    db: Session = Depends(get_db),
+) -> HTMLResponse:
+    now = utc_now()
+    all_websites = list(WEBSITES_CATALOG)
+    recent = list(
+        db.execute(
+            select(Tender, Source.code)
+            .join(Source, Tender.source_id == Source.id)
+            .order_by(Tender.first_seen_at.desc(), Tender.id.desc())
+            .limit(100)
+        ).all()
+    )
+    rows = _build_tender_rows(recent, all_websites, now)
+    for row_dict, (t, _src) in zip(rows, recent):
+        row_dict["discovered_ist"] = _fmt_ist(t.first_seen_at)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="notifications.html",
+        context={
+            "page_title": "Notification Center — PNC Tender Portal",
+            "active_nav": "notifications",
+            "display_name": read_name_cookie(request),
+            "rows": rows,
+        },
+    )
+
+
 @router.get("/sources", response_class=HTMLResponse, dependencies=[Depends(require_web_auth)])
 def sources_page(request: Request, db: Session = Depends(get_db)) -> HTMLResponse:
     sources_raw = db.scalars(select(Source).order_by(Source.id.asc())).all()

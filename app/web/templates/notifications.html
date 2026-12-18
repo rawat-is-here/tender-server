@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block hero %}
+<div class="hero-canvas">
+  <section class="hero-banner">
+    <div>
+      <h1 class="hero-title">Notification Center</h1>
+      <p class="hero-subtitle">Recently identified tenders across all monitored procurement portals.</p>
+    </div>
+    <div class="hero-actions">
+      <a href="/" class="btn">Tenders Feed</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block content %}
+<h2 class="section-heading">Newly Identified Tenders ({{ rows|length }})</h2>
+<div class="card table-card">
+  <table>
+    <thead>
+      <tr>
+        <th style="padding-left:20px;">Portal</th>
+        <th>Authority &amp; Tender</th>
+        <th>Discovered (IST)</th>
+        <th>Closing (IST)</th>
+        <th style="padding-right:20px;">Tender ID</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if not rows %}
+      <tr><td colspan="5" class="muted" style="padding:26px 20px;">No newly identified tenders recorded yet.</td></tr>
+      {% endif %}
+      {% for r in rows %}
+      <tr>
+        <td style="padding-left:20px;"><span class="badge b-ignored">{{ r.portal_label }}</span></td>
+        <td>
+          <div class="muted">{{ r.authority or "Unknown Authority" }}</div>
+          <div style="margin:5px 0;"><a href="{{ r.official_url }}" target="_blank" rel="noopener noreferrer" class="tender-link">{{ r.title }}</a></div>
+          <div class="muted">
+            {% if r.reference_no %}Ref: {{ r.reference_no }}{% endif %}
+            {% if r.publish_ist and r.publish_ist != '-' %}{% if r.reference_no %} &middot; {% endif %}Announced: {{ r.publish_ist }}{% endif %}
+          </div>
+        </td>
+        <td style="white-space:nowrap;">
+          <div style="font-weight:600;">{{ r.discovered_ist }}</div>
+        </td>
+        <td style="white-space:nowrap;">
+          <div style="font-weight:600;">{{ r.closing_ist }}</div>
+          {% if r.days_left is not none %}
+          <div class="muted">{{ r.days_left }} day(s) left</div>
+          {% endif %}
+        </td>
+        <td style="padding-right:20px;white-space:nowrap;">
+          <span class="badge b-ignored">{{ r.original_tender_id }}</span>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

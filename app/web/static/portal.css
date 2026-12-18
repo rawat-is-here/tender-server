@@ -127,6 +127,38 @@ body {
   flex-shrink: 0;
 }
 
+.nav-bell-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--navy);
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.nav-bell-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.nav-bell-btn:hover {
+  background: var(--tint-blue);
+  border-color: var(--royal);
+  color: var(--royal);
+}
+
+.nav-bell-btn.active {
+  background: var(--action);
+  border-color: var(--action);
+  color: var(--surface);
+  box-shadow: 0 4px 12px rgba(28, 115, 232, 0.28);
+}
+
 .user-pill {
   display: inline-flex;
   align-items: center;
