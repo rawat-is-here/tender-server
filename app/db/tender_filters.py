@@ -37,8 +37,6 @@ class TenderFilterCriteria:
     pub_to: str = ""
     exp_lt: str = ""
     closing_days: str = ""
-    amt_min: str = ""
-    amt_max: str = ""
     include_expired: bool = False
     table_dept: str = ""
     table_q: str = ""
@@ -61,8 +59,6 @@ class TenderFilterCriteria:
             pub_to=str(data.get("pub_to") or ""),
             exp_lt=str(data.get("exp_lt") or ""),
             closing_days=str(data.get("closing_days") or ""),
-            amt_min=str(data.get("amt_min") or ""),
-            amt_max=str(data.get("amt_max") or ""),
             include_expired=bool(data.get("include_expired", False)),
             table_dept=str(data.get("table_dept") or ""),
             table_q=str(data.get("table_q") or ""),
@@ -248,13 +244,6 @@ def _build_filtered_stmt(
             Tender.closing_date <= current_time + timedelta(days=closing_days_val),
         )
 
-    amt_min_val = parse_optional_float(criteria.amt_min)
-    amt_max_val = parse_optional_float(criteria.amt_max)
-    if amt_min_val is not None:
-        stmt = stmt.where(Tender.estimated_value.is_not(None), Tender.estimated_value >= amt_min_val)
-    if amt_max_val is not None:
-        stmt = stmt.where(Tender.estimated_value.is_not(None), Tender.estimated_value <= amt_max_val)
-
     return stmt.order_by(Tender.first_seen_at.desc(), Tender.id.desc()), expiry_error
 
 
@@ -322,7 +311,6 @@ def matches_alert_criteria(
     criteria: TenderFilterCriteria,
     *,
     now: datetime | None = None,
-    pdf_amount_resolver: Callable[[str], float | None] | None = None,
 ) -> bool:
     """In-memory predicate evaluating whether a tender matches the saved Set Alert criteria."""
     current_time = ensure_utc(now) or utc_now()
@@ -388,24 +376,6 @@ def matches_alert_criteria(
     include_terms = split_keywords(criteria.include_kw)
     if include_terms and not _find_matches(tender.title, include_terms):
         return False
-
-    # Lowest priority: evaluate amount only after all other filters have passed.
-    amt_min_val = parse_optional_float(criteria.amt_min)
-    amt_max_val = parse_optional_float(criteria.amt_max)
-    if amt_min_val is not None or amt_max_val is not None:
-        resolved_amount = tender.estimated_value
-        if resolved_amount is None:
-            resolved_amount = extract_amount_from_text(tender.title)
-            if resolved_amount is not None:
-                tender.estimated_value = resolved_amount
-        if resolved_amount is None and pdf_amount_resolver is not None and tender.official_url:
-            resolved_amount = pdf_amount_resolver(tender.official_url)
-            if resolved_amount is not None:
-                tender.estimated_value = resolved_amount
-        if amt_min_val is not None and (resolved_amount is None or resolved_amount < amt_min_val):
-            return False
-        if amt_max_val is not None and (resolved_amount is None or resolved_amount > amt_max_val):
-            return False
 
     return True
 

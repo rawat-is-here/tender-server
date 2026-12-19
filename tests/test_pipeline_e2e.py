@@ -150,69 +150,6 @@ def test_instant_alerts_fire_for_unselected_portals(db_session: Session) -> None
     assert "Construction of two lane highway corridor in Assam" in sender.sent_messages[0].html_body
 
 
-def test_amount_check_runs_last_checks_title_first_then_pdf_fallback(db_session: Session) -> None:
-    seed_from_configs(db_session)
-    nhidcl_source = db_session.scalar(select(Source).where(Source.code == "nhidcl"))
-    assert nhidcl_source is not None
-    now = datetime(2026, 12, 18, 9, 0, tzinfo=UTC)
-
-    from app.ingestion.dedup import upsert_tender
-
-    # 1. Keyword fails -> pdf_amount_resolver must NOT be called (amount check has lowest priority)
-    t_kw_fail = upsert_tender(
-        db_session,
-        nhidcl_source,
-        IncomingTender(
-            original_tender_id="AMT_1",
-            title="Office stationery supply",
-            official_url="https://nhidcl.com/amt1.pdf",
-            raw_closing_date="20-Jan-2027 04:30 PM",
-        ),
-        now=now,
-    ).tender
-    pdf_calls: list[str] = []
-
-    def _pdf_resolver(url: str) -> float | None:
-        pdf_calls.append(url)
-        return 100_000_000.0
-
-    criteria = TenderFilterCriteria(include_kw="highway", amt_min="50000000")
-    assert not matches_alert_criteria(t_kw_fail, "nhidcl", None, criteria, now=now, pdf_amount_resolver=_pdf_resolver)
-    assert pdf_calls == []
-
-    # 2. Keyword passes and title has amount -> pdf_amount_resolver is NOT called
-    t_title_amt = upsert_tender(
-        db_session,
-        nhidcl_source,
-        IncomingTender(
-            original_tender_id="AMT_2",
-            title="Highway package Rs. 12 Cr",
-            official_url="https://nhidcl.com/amt2.pdf",
-            raw_closing_date="20-Jan-2027 04:30 PM",
-        ),
-        now=now,
-    ).tender
-    assert matches_alert_criteria(t_title_amt, "nhidcl", None, criteria, now=now, pdf_amount_resolver=_pdf_resolver)
-    assert t_title_amt.estimated_value == 120_000_000.0
-    assert pdf_calls == []
-
-    # 3. Keyword passes and title has no amount -> falls back to pdf_amount_resolver
-    t_pdf_amt = upsert_tender(
-        db_session,
-        nhidcl_source,
-        IncomingTender(
-            original_tender_id="AMT_3",
-            title="Highway construction package",
-            official_url="https://nhidcl.com/amt3.pdf",
-            raw_closing_date="20-Jan-2027 04:30 PM",
-        ),
-        now=now,
-    ).tender
-    assert matches_alert_criteria(t_pdf_amt, "nhidcl", None, criteria, now=now, pdf_amount_resolver=_pdf_resolver)
-    assert t_pdf_amt.estimated_value == 100_000_000.0
-    assert pdf_calls == ["https://nhidcl.com/amt3.pdf"]
-
-
 def test_stale_sliding_tender_not_counted_as_new_or_emailed_on_subsequent_poll(
     db_session: Session,
 ) -> None:

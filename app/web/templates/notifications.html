@@ -31,7 +31,6 @@
       <tr>
         <th style="padding-left:20px;">Portal</th>
         <th>Authority &amp; Tender</th>
-        <th>Amount</th>
         <th>Discovered (IST)</th>
         <th>Closing (IST)</th>
         <th style="padding-right:20px;">Tender ID</th>
@@ -39,7 +38,7 @@
     </thead>
     <tbody>
       {% if not rows %}
-      <tr><td colspan="6" class="muted" style="padding:26px 20px;">No new tenders discovered in the last {{ selected_hours }} hour{{ '' if selected_hours == 1 else 's' }}.</td></tr>
+      <tr><td colspan="5" class="muted" style="padding:26px 20px;">No new tenders discovered in the last {{ selected_hours }} hour{{ '' if selected_hours == 1 else 's' }}.</td></tr>
       {% endif %}
       {% for r in rows %}
       <tr>
@@ -51,13 +50,6 @@
             {% if r.reference_no %}Ref: {{ r.reference_no }}{% endif %}
             {% if r.publish_ist and r.publish_ist != '-' %}{% if r.reference_no %} &middot; {% endif %}{{ r.publish_label }}: {{ r.publish_ist }}{% endif %}
           </div>
-        </td>
-        <td style="white-space:nowrap;font-weight:600;">
-          {% if r.amount_display %}
-          {{ r.amount_display }}
-          {% else %}
-          <span class="muted">-</span>
-          {% endif %}
         </td>
         <td style="white-space:nowrap;">
           <div style="font-weight:600;">{{ r.discovered_ist }}</div>

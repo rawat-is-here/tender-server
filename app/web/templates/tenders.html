@@ -63,8 +63,6 @@
   {% if pub_to %}<input type="hidden" name="pub_to" value="{{ pub_to }}" />{% endif %}
   {% if exp_lt %}<input type="hidden" name="exp_lt" value="{{ exp_lt }}" />{% endif %}
   {% if closing_days %}<input type="hidden" name="closing_days" value="{{ closing_days }}" />{% endif %}
-  {% if amt_min %}<input type="hidden" name="amt_min" value="{{ amt_min }}" />{% endif %}
-  {% if amt_max %}<input type="hidden" name="amt_max" value="{{ amt_max }}" />{% endif %}
   {% if include_expired %}<input type="hidden" name="include_expired" value="1" />{% endif %}
 
   <select name="table_dept" id="table_dept" aria-label="Filter by Department">
@@ -93,7 +91,6 @@
       <tr>
         <th style="padding-left:20px;">Portal</th>
         <th>Authority &amp; Tender</th>
-        <th>Amount</th>
         <th>Closing (IST)</th>
         <th>Status</th>
         <th style="padding-right:20px;">Tender ID</th>
@@ -101,7 +98,7 @@
     </thead>
     <tbody>
       {% if not rows %}
-      <tr><td colspan="6" class="muted" style="padding:26px 20px;">No tenders match the current filter.</td></tr>
+      <tr><td colspan="5" class="muted" style="padding:26px 20px;">No tenders match the current filter.</td></tr>
       {% endif %}
       {% for r in rows %}
       <tr>
@@ -113,13 +110,6 @@
             {% if r.reference_no %}Ref: {{ r.reference_no }}{% endif %}
             {% if r.publish_ist and r.publish_ist != '-' %}{% if r.reference_no %} &middot; {% endif %}{{ r.publish_label }}: {{ r.publish_ist }}{% endif %}
           </div>
-        </td>
-        <td style="white-space:nowrap;font-weight:600;">
-          {% if r.amount_display %}
-          {{ r.amount_display }}
-          {% else %}
-          <span class="muted">-</span>
-          {% endif %}
         </td>
         <td style="white-space:nowrap;">
           <div style="font-weight:600;">{{ r.closing_ist }}</div>

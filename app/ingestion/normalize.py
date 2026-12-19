@@ -144,6 +144,15 @@ def extract_amount_from_pdf_bytes(pdf_bytes: bytes, *, max_pages: int = 3) -> fl
     """Deterministically extract estimated tender value from a digital text PDF (no AI needed)."""
     if not pdf_bytes or not pdf_bytes.lstrip().startswith(b"%PDF-"):
         return None
+    from app.ingestion.budget_extractor import TenderDocument, extract_tender_budget
+
+    res = extract_tender_budget(
+        "PDF",
+        documents=[TenderDocument(filename="document.pdf", doc_type="NIT", content_bytes=pdf_bytes)],
+    )
+    if res.budget_amount_inr is not None:
+        return float(res.budget_amount_inr)
+
     try:
         from pypdf import PdfReader
 

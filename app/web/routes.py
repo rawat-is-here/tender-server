@@ -16,7 +16,6 @@ from app.db.session import get_db
 from app.db.tender_filters import (
     AlertConfig,
     TenderFilterCriteria,
-    format_inr,
     get_alert_config,
     non_reverse_bid_filter,
     paginate_filtered_tenders,
@@ -101,7 +100,6 @@ def _build_tender_rows(
                 "publish_label": "Starts" if (publish_utc is not None and publish_utc > now) else "Announced",
                 "closing_ist": _fmt_ist(t.closing_date),
                 "days_left": days_left,
-                "amount_display": format_inr(t.estimated_value),
                 "match_outcome": t.match_outcome,
                 "reason_summary": reasons.get("summary", ""),
                 "feedback": fb_map.get(t.id),
@@ -131,8 +129,6 @@ def _filter_context(
         "exp_lt": criteria.exp_lt,
         "closing_days": criteria.closing_days,
         "expiry_error": expiry_error,
-        "amt_min": criteria.amt_min,
-        "amt_max": criteria.amt_max,
         "include_expired": criteria.include_expired,
     }
 
@@ -346,8 +342,6 @@ def tenders_page(
     pub_to: str = Query(default=""),
     exp_lt: str = Query(default=""),
     closing_days: str = Query(default=""),
-    amt_min: str = Query(default=""),
-    amt_max: str = Query(default=""),
     table_dept: str = Query(default=""),
     table_q: str = Query(default=""),
     include_expired: bool = Query(default=False),
@@ -423,8 +417,6 @@ def tenders_page(
         pub_to=pub_to,
         exp_lt=exp_lt,
         closing_days=closing_days,
-        amt_min=amt_min,
-        amt_max=amt_max,
         include_expired=include_expired,
         table_dept=table_dept,
         table_q=table_q,
@@ -555,8 +547,6 @@ def alerts_submit(
     pub_to: str = Form(default=""),
     exp_lt: str = Form(default=""),
     closing_days: str = Form(default=""),
-    amt_min: str = Form(default=""),
-    amt_max: str = Form(default=""),
     include_expired: bool = Form(default=False),
     db: Session = Depends(get_db),
 ) -> Response:
@@ -572,8 +562,6 @@ def alerts_submit(
         pub_to=pub_to,
         exp_lt=exp_lt,
         closing_days=closing_days,
-        amt_min=amt_min,
-        amt_max=amt_max,
         include_expired=include_expired,
     )
     expiry_error = _validate_expiry_inputs(exp_lt, closing_days)

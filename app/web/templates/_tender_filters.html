@@ -1,6 +1,5 @@
 {% set pdk_open = selected_source or (selected_outcome and selected_outcome != 'ALL') or q or dept or include_kw or exclude_kw %}
 {% set date_open = pub_from or pub_to or exp_lt or closing_days or expiry_error %}
-{% set amt_open = amt_min or amt_max %}
 
 <details class="filter-group-acc" {{ 'open' if pdk_open else '' }}>
   <summary class="filter-group-summary">
@@ -141,34 +140,6 @@
         </div>
         <p class="filter-hint">Use either Expiry Before calendar date or Closing Within (X Days) &mdash; filling one locks the other.</p>
         <div id="expiryConflictMsg" class="filter-error-marker" style="display:{{ 'block' if expiry_error else 'none' }};">{{ expiry_error }}</div>
-      </div>
-    </details>
-  </div>
-</details>
-
-<details class="filter-group-acc" {{ 'open' if amt_open else '' }}>
-  <summary class="filter-group-summary">
-    <span class="filter-acc-left"><span class="filter-chev">&#9654;</span> Amount Checks (&#8377;)</span>
-    {% if amt_open %}<span class="filter-active-pill">Active</span>{% endif %}
-  </summary>
-  <div class="filter-sub-grid">
-    <details class="filter-sub-acc" {{ 'open' if amt_open else '' }}>
-      <summary class="filter-sub-summary">
-        <span class="filter-acc-left"><span class="filter-chev">&#9654;</span> Estimated Value Range</span>
-        {% if amt_open %}<span class="filter-active-pill">Set</span>{% endif %}
-      </summary>
-      <div class="filter-sub-body">
-        <div class="filter-pair">
-          <div class="field">
-            <label for="amt_min">Minimum Amount (&ge;)</label>
-            <input type="number" id="amt_min" name="amt_min" step="any" min="0" value="{{ amt_min }}" placeholder="e.g. 5000000" />
-          </div>
-          <div class="field">
-            <label for="amt_max">Maximum Amount (&le;)</label>
-            <input type="number" id="amt_max" name="amt_max" step="any" min="0" value="{{ amt_max }}" placeholder="e.g. 50000000" />
-          </div>
-        </div>
-        <p class="filter-hint">Enter Minimum only for &ge; amount, Maximum only for &le; amount, or both for a range.</p>
       </div>
     </details>
   </div>

@@ -370,21 +370,8 @@ def test_dashboard_checks_date_expiry_department_amount_and_keywords(db_session:
         assert q_id_hit.status_code == 200
         assert "Road widening" in q_id_hit.text
 
-        # Amount checks: range, min-only (>=), max-only (<=)
-        amt_range = client.get("/?amt_min=5000000&amt_max=10000000")
-        assert amt_range.status_code == 200
-        assert "Road widening" in amt_range.text
-        assert "Annual consultancy" not in amt_range.text
-
-        amt_min_only = client.get("/?amt_min=5000000")
-        assert amt_min_only.status_code == 200
-        assert "Road widening" in amt_min_only.text
-        assert "Annual consultancy" not in amt_min_only.text
-
-        amt_max_only = client.get("/?amt_max=2000000")
-        assert amt_max_only.status_code == 200
-        assert "Annual consultancy" in amt_max_only.text
-        assert "Road widening" not in amt_max_only.text
+        assert "<th>Amount</th>" not in q_id_hit.text
+        assert "Minimum Amount" not in q_id_hit.text
 
         # Combined include + exclude keyword checks
         kw_combo = client.get("/?include_kw=road,consultancy&exclude_kw=manpower")
@@ -590,7 +577,6 @@ def test_set_alert_page_saves_filters_and_sends_email(db_session: Session) -> No
                 "alerts_enabled": "1",
                 "include_kw": "road",
                 "exclude_kw": "manpower",
-                "amt_min": "5000000",
             },
         )
         assert save_resp.status_code == 200
@@ -605,7 +591,7 @@ def test_set_alert_page_saves_filters_and_sends_email(db_session: Session) -> No
         assert "neersehra@gmail.com, bids@pnc.com" in reloaded.text
         assert 'value="road"' in reloaded.text
         assert 'value="manpower"' in reloaded.text
-        assert 'value="5000000"' in reloaded.text
+        assert "Minimum Amount" not in reloaded.text
     finally:
         app.dependency_overrides.clear()
 
@@ -924,7 +910,7 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
         assert "Last 1 hour" in notif.text
         assert "Last 5 hours" in notif.text
         assert "Last 24 hours" in notif.text
-        assert "<th>Amount</th>" in notif.text
+        assert "<th>Amount</th>" not in notif.text
         assert "2026_CEPWD_608494_11" in notif.text
         assert "2026_CEAGR_1220765_1" in notif.text
         assert "GEM/2026/B/8419999" in notif.text
