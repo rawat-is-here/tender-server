@@ -41,7 +41,6 @@ class Settings(BaseSettings):
     session_secret: str = "pnc-tender-notifier-session-secret-change-me"
 
     portals_config_path: Path = BASE_DIR / "config" / "portals.json"
-    rules_config_path: Path = BASE_DIR / "config" / "smart_checks_rules.json"
 
 
 settings = Settings()

@@ -22,12 +22,15 @@ def seed_from_configs(
     portals_path: Path | None = None,
     rules_path: Path | None = None,
 ) -> SeedSummary:
-    """Idempotently load pilot portals and Smart Checks rules from JSON configs."""
+    """Idempotently load pilot portals and optional Smart Checks rules from JSON configs."""
     p_path = portals_path or settings.portals_config_path
-    r_path = rules_path or settings.rules_config_path
 
     portals_data = json.loads(p_path.read_text(encoding="utf-8"))
-    rules_data = json.loads(r_path.read_text(encoding="utf-8"))
+    rules_data = (
+        json.loads(rules_path.read_text(encoding="utf-8"))
+        if rules_path is not None and rules_path.exists()
+        else {}
+    )
     summary = SeedSummary()
 
     active_codes = {entry["code"] for entry in portals_data.get("portals", [])}
