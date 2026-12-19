@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{{ page_title or "PNC Tender Portal" }}</title>
+  <title>PNC Tender Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -45,7 +45,7 @@
       </nav>
 
       <div class="nav-right">
-        <a href="/notifications" class="nav-bell-btn {{ 'active' if active_nav == 'notifications' else '' }}" aria-label="Notification Center" title="Notification Center — Newly Identified Tenders">
+        <a href="/notifications" class="nav-bell-btn {{ 'active' if active_nav == 'notifications' else '' }}" aria-label="Notification Center" title="Notification Center - Newly Identified Tenders">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         </a>
         {% if display_name %}
@@ -68,7 +68,7 @@
     <div class="civic-footer-inner">
       <div class="civic-footer-brand">
         <img src="/static/pnc-logo.png" alt="PNC Logo" />
-        <span>PNC Tender Portal &mdash; PNC Infratech Limited</span>
+        <span>PNC Tender Portal - PNC Infratech Limited</span>
       </div>
       <div class="civic-footer-links">
         <a href="/">Tenders Feed</a>

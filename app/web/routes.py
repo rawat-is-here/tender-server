@@ -227,7 +227,7 @@ def splash_page(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(
         request=request,
         name="onboarding/splash.html",
-        context={"page_title": "Welcome — PNC Tender Portal"},
+        context={"page_title": "Welcome - PNC Tender Portal"},
     )
 
 
@@ -237,7 +237,7 @@ def onboarding_name_page(request: Request) -> HTMLResponse:
         request=request,
         name="onboarding/name.html",
         context={
-            "page_title": "Your Name — PNC Tender Portal",
+            "page_title": "Your Name - PNC Tender Portal",
             "onboarding_step": 1,
             "display_name": read_name_cookie(request),
             "error": "",
@@ -256,7 +256,7 @@ def onboarding_name_submit(
             request=request,
             name="onboarding/name.html",
             context={
-                "page_title": "Your Name — PNC Tender Portal",
+                "page_title": "Your Name - PNC Tender Portal",
                 "onboarding_step": 1,
                 "display_name": "",
                 "error": "Please enter your name to continue.",
@@ -304,7 +304,7 @@ def onboarding_sites_page(request: Request, db: Session = Depends(get_db)) -> HT
         request=request,
         name="onboarding/sites.html",
         context={
-            "page_title": "Select Websites — PNC Tender Portal",
+            "page_title": "Select Websites - PNC Tender Portal",
             "onboarding_step": 2,
             "websites": WEBSITES_CATALOG,
             "selected_slugs": selected_slugs,
@@ -335,7 +335,7 @@ def websites_page(
         request=request,
         name="websites.html",
         context={
-            "page_title": "Websites — PNC Tender Portal",
+            "page_title": "Websites - PNC Tender Portal",
             "active_nav": "sites",
             "display_name": read_name_cookie(request),
             "websites": WEBSITES_CATALOG,
@@ -426,7 +426,7 @@ def tenders_page(
         dept_entries[parts[0]] = parts[0]
         if len(parts) > 1:
             two_level = f"{parts[0]}||{parts[1]}"
-            dept_entries[two_level] = f"{parts[0]} — {parts[1]}"
+            dept_entries[two_level] = f"{parts[0]} - {parts[1]}"
     department_options = sorted(
         [{"value": val, "label": lbl} for val, lbl in dept_entries.items()],
         key=lambda item: item["label"].lower(),
@@ -516,7 +516,7 @@ def tenders_page(
         request=request,
         name="tenders.html",
         context={
-            "page_title": "Tenders Feed — PNC Tender Portal",
+            "page_title": "Tenders Feed - PNC Tender Portal",
             "active_nav": "tenders",
             "display_name": read_name_cookie(request),
             **_filter_context(criteria, selected_websites, expiry_error),
@@ -540,7 +540,7 @@ def _validate_expiry_inputs(exp_lt: str, closing_days: str) -> str:
     closing_days_val = parse_optional_int(closing_days)
     has_closing_days = closing_days_val is not None and closing_days_val >= 0
     if has_exp_lt and has_closing_days:
-        return "Choose either Expiry Before (<) date or Closing Within (X Days) — both cannot be filled together."
+        return "Choose either Expiry Before (<) date or Closing Within (X Days) - both cannot be filled together."
     return ""
 
 
@@ -575,7 +575,7 @@ def alerts_page(
         request=request,
         name="alerts.html",
         context={
-            "page_title": "Set Email Alert — PNC Tender Portal",
+            "page_title": "Set Email Alert - PNC Tender Portal",
             "active_nav": "alerts",
             "display_name": read_name_cookie(request),
             "recipients": active_recipients,
@@ -626,7 +626,7 @@ def alerts_submit(
             request=request,
             name="alerts.html",
             context={
-                "page_title": "Set Email Alert — PNC Tender Portal",
+                "page_title": "Set Email Alert - PNC Tender Portal",
                 "active_nav": "alerts",
                 "display_name": read_name_cookie(request),
                 "recipients": recipients,
@@ -649,7 +649,7 @@ def alerts_submit(
             request=request,
             name="alerts.html",
             context={
-                "page_title": "Set Email Alert — PNC Tender Portal",
+                "page_title": "Set Email Alert - PNC Tender Portal",
                 "active_nav": "alerts",
                 "display_name": read_name_cookie(request),
                 "recipients": recipients,
@@ -719,7 +719,7 @@ def notifications_center_page(
         request=request,
         name="notifications.html",
         context={
-            "page_title": "Notification Center — PNC Tender Portal",
+            "page_title": "Notification Center - PNC Tender Portal",
             "active_nav": "notifications",
             "display_name": read_name_cookie(request),
             "selected_hours": safe_hours,
@@ -801,7 +801,7 @@ def sources_page(request: Request, db: Session = Depends(get_db)) -> HTMLRespons
         request=request,
         name="sources.html",
         context={
-            "page_title": "Sources Health — PNC Tender Portal",
+            "page_title": "Sources Health - PNC Tender Portal",
             "active_nav": "sources",
             "display_name": read_name_cookie(request),
             "sources": sources_ctx,
@@ -943,7 +943,7 @@ def emails_sent_page(
         request=request,
         name="emails.html",
         context={
-            "page_title": "Emails Sent — PNC Tender Portal",
+            "page_title": "Emails Sent - PNC Tender Portal",
             "active_nav": "emails",
             "display_name": read_name_cookie(request),
             "summary_counts": summary_counts,

@@ -138,7 +138,7 @@
             <input type="number" id="closing_days" name="closing_days" min="0" value="{{ closing_days }}" placeholder="e.g. 7" oninput="syncExpiryMutualExclusion('closing_days')" onchange="syncExpiryMutualExclusion('closing_days')" />
           </div>
         </div>
-        <p class="filter-hint">Use either Expiry Before calendar date or Closing Within (X Days) &mdash; filling one locks the other.</p>
+        <p class="filter-hint">Use either Expiry Before calendar date or Closing Within (X Days) - filling one locks the other.</p>
         <div id="expiryConflictMsg" class="filter-error-marker" style="display:{{ 'block' if expiry_error else 'none' }};">{{ expiry_error }}</div>
       </div>
     </details>

@@ -55,15 +55,15 @@ def render_instant_alert(
             tag = "[UPDATED DEADLINE]"
             if prev_utc and closing_utc:
                 if closing_utc > prev_utc:
-                    deadline_note = " — Deadline Extended"
+                    deadline_note = " - Deadline Extended"
                 elif closing_utc < prev_utc:
-                    deadline_note = " — Deadline Reduced"
+                    deadline_note = " - Deadline Reduced"
         else:
             tag = "[UPDATED TENDER]"
     else:
         tag = "[NEW TENDER]"
 
-    subject = f"{tag}{deadline_note} {short_auth} — {short_title} (Closes: {closing_str})"
+    subject = f"{tag}{deadline_note} {short_auth} - {short_title} (Closes: {closing_str})"
     days_note = f" ({days_left} days left)" if days_left is not None else ""
 
     deadline_line = f"{closing_str}{days_note}"
@@ -145,7 +145,7 @@ def render_deadline_reminder(
     safe_url = sanitize_http_url(tender.official_url, fallback="#")
     subject = (
         f"[DEADLINE REMINDER - {days_left} {day_word.upper()}] "
-        f"{short_auth} — {short_title} (Closes: {closing_str})"
+        f"{short_auth} - {short_title} (Closes: {closing_str})"
     )
 
     text_body = "\n".join(
@@ -167,7 +167,7 @@ def render_deadline_reminder(
 <body style="font-family:Segoe UI,Arial,sans-serif;color:#1f2937;max-width:680px;margin:0 auto;padding:16px;">
   <div style="border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;">
     <div style="background:{banner_bg};color:#ffffff;padding:12px 18px;font-weight:600;font-size:15px;">
-      [DEADLINE REMINDER] {days_left} {escape(day_word)} left &mdash; {escape(short_auth)}
+      [DEADLINE REMINDER] {days_left} {escape(day_word)} left - {escape(short_auth)}
     </div>
     <div style="padding:18px;">
       <h2 style="margin:0 0 12px 0;font-size:17px;color:#111827;">{escape(tender.title)}</h2>
@@ -196,7 +196,7 @@ def render_daily_digest(
 ) -> RenderedEmail:
     """Render daily summary email for POSSIBLE_MATCH tenders and upcoming HIGH_MATCH deadlines."""
     subject = (
-        f"[DAILY TENDER DIGEST] {digest_date_label} — "
+        f"[DAILY TENDER DIGEST] {digest_date_label} - "
         f"{len(possible_matches)} Possible, {len(upcoming_deadlines)} Upcoming Deadlines"
     )
 
@@ -246,7 +246,7 @@ def render_daily_digest(
     html_body = f"""<!doctype html>
 <html>
 <body style="font-family:Segoe UI,Arial,sans-serif;color:#1f2937;max-width:820px;margin:0 auto;padding:16px;">
-  <h2 style="margin-bottom:4px;">Daily Tender Digest &mdash; {escape(digest_date_label)}</h2>
+  <h2 style="margin-bottom:4px;">Daily Tender Digest - {escape(digest_date_label)}</h2>
   <h3 style="margin-top:18px;">Possible Matches ({len(possible_matches)})</h3>
   {_rows_html(possible_matches, "No new possible matches in the last 24 hours.")}
   <h3 style="margin-top:22px;">Upcoming High-Match Deadlines (&le; 7 days) ({len(upcoming_deadlines)})</h3>
@@ -261,7 +261,7 @@ def render_source_error(source: Source, error_message: str) -> RenderedEmail:
     """Render an operational admin alert when a portal connector fails repeatedly."""
     last_ok = _fmt_ist(source.last_success_at, "Never")
     subject = (
-        f"[SOURCE ERROR] {source.name} ({source.code}) — "
+        f"[SOURCE ERROR] {source.name} ({source.code}) - "
         f"{source.consecutive_failures} consecutive failures"
     )
     text_body = "\n".join(
@@ -300,9 +300,9 @@ def render_filtered_alert_email(
     tenders: list[tuple[Tender, str]],
 ) -> RenderedEmail:
     """Render an email summarizing tenders matching the configured Set Alert filters."""
-    subject = f"[PNC TENDER ALERT] {date_label} — {len(tenders)} matching tender(s)"
+    subject = f"[PNC TENDER ALERT] {date_label} - {len(tenders)} matching tender(s)"
 
-    text_lines = [f"PNC Tender Portal — Custom Alert Summary ({date_label})", ""]
+    text_lines = [f"PNC Tender Portal - Custom Alert Summary ({date_label})", ""]
     if not tenders:
         text_lines.append("No open tenders matched the configured alert filters.")
     for t, portal_name in tenders:
@@ -345,7 +345,7 @@ def render_filtered_alert_email(
 <html>
 <body style="font-family:Segoe UI,Arial,sans-serif;color:#1f2937;max-width:860px;margin:0 auto;padding:16px;">
   <div style="background:#15549A;color:#ffffff;padding:14px 18px;border-radius:8px 8px 0 0;font-weight:600;font-size:16px;">
-    PNC Tender Portal &mdash; Alert Matches ({len(tenders)}) &mdash; {escape(date_label)}
+    PNC Tender Portal - Alert Matches ({len(tenders)}) - {escape(date_label)}
   </div>
   <div style="border:1px solid #e5e7eb;border-top:none;border-radius:0 0 8px 8px;padding:16px;">
     {table_html}

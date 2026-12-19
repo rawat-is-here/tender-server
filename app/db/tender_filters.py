@@ -233,7 +233,7 @@ def _build_filtered_stmt(
     expiry_error = ""
     if has_exp_lt and has_closing_days:
         expiry_error = (
-            "Choose either Expiry Before (<) date or Closing Within (X Days) — both cannot be filled together."
+            "Choose either Expiry Before (<) date or Closing Within (X Days) - both cannot be filled together."
         )
         stmt = stmt.where(false())
     elif has_exp_lt:

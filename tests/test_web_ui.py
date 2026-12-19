@@ -477,7 +477,7 @@ def test_dashboard_shows_only_selected_websites_not_unselected_cppp_orgs(db_sess
         assert "CPPP / Central eProcurement" not in dash.text
         assert ">NHAI<" in dash.text
         assert ">GeM<" in dash.text
-        assert "National Highways Authority of India — Head Office - NHAI" in dash.text
+        assert "National Highways Authority of India - Head Office - NHAI" in dash.text
 
         nhai_only = client.get("/?source=nhai")
         assert nhai_only.status_code == 200

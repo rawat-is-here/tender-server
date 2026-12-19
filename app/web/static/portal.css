@@ -2,23 +2,23 @@
   --royal: #15549A;
   --royal-deep: #0E3F78;
   --navy: #0E3F78;
-  --action: #1C73E8;
-  --action-hover: #155EC2;
+  --action: #15549A;
+  --action-hover: #0E3F78;
   --gold: #E5A919;
   --gold-hover: #CC940F;
   --bg: #F5F7FB;
   --surface: #FFFFFF;
   --surface-soft: #F8FAFE;
-  --hero-grad: linear-gradient(125deg, #EFF4FB 0%, #E3EDF8 56%, #D7E5F6 100%);
-  --royal-grad: linear-gradient(135deg, #124885 0%, #15549A 55%, #1D68BC 100%);
+  --hero-grad: linear-gradient(125deg, #EFF4FA 0%, #E3ECF6 56%, #D7E4F3 100%);
+  --royal-grad: linear-gradient(135deg, #0E3F78 0%, #15549A 55%, #1A62B2 100%);
   --ink: #14233C;
   --muted: #5F6E82;
   --ink-muted: #5F6E82;
   --border: #E5ECF5;
   --border-strong: #CED9E8;
 
-  --tint-blue: #EAF2FD;
-  --tint-blue-fg: #1C73E8;
+  --tint-blue: #EBF1F8;
+  --tint-blue-fg: #15549A;
   --tint-mint: #E7F6F2;
   --tint-mint-fg: #158467;
   --tint-green: #E7F6F2;
@@ -152,7 +152,7 @@ body {
   background: var(--action);
   border-color: var(--action);
   color: var(--surface);
-  box-shadow: 0 4px 12px rgba(28, 115, 232, 0.28);
+  box-shadow: 0 4px 12px rgba(21, 84, 154, 0.24);
 }
 
 .user-pill {
@@ -206,7 +206,7 @@ body {
 .nav-center-links a.active {
   background: var(--action);
   color: var(--surface);
-  box-shadow: 0 4px 12px rgba(28, 115, 232, 0.28);
+  box-shadow: 0 4px 12px rgba(21, 84, 154, 0.24);
 }
 
 /* Onboarding Stepper Dock */
@@ -245,7 +245,7 @@ body {
 .pill-dock .pill-step.active {
   background: var(--action);
   color: var(--surface);
-  box-shadow: 0 4px 12px rgba(28, 115, 232, 0.28);
+  box-shadow: 0 4px 12px rgba(21, 84, 154, 0.24);
 }
 
 /* Onboarding Layout & Splash */
@@ -412,7 +412,7 @@ body.onboard-body {
   width: 240px;
   height: 240px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(28, 115, 232, 0.11) 0%, rgba(28, 115, 232, 0) 70%);
+  background: radial-gradient(circle, rgba(21, 84, 154, 0.11) 0%, rgba(21, 84, 154, 0) 70%);
   pointer-events: none;
 }
 
@@ -952,7 +952,7 @@ input[type="date"]:focus,
 input[type="number"]:focus,
 select:focus {
   border-color: var(--action);
-  box-shadow: 0 0 0 3px rgba(28, 115, 232, 0.14);
+  box-shadow: 0 0 0 3px rgba(21, 84, 154, 0.15);
 }
 
 /* Pill & Action Buttons */
