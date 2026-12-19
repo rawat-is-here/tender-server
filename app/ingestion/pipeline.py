@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
 
@@ -47,6 +47,8 @@ def run_source_poll(
     db.flush()
 
     summary = PipelineSummary(source_code=source.code, status="RUNNING")
+    is_subsequent_poll = source.last_success_at is not None
+    fresh_publish_cutoff = current_time - timedelta(hours=24)
 
     try:
         raw_payload = connector.fetch_listings()
@@ -58,8 +60,16 @@ def run_source_poll(
 
         for item in items:
             upsert_res = upsert_tender(db, source, item, now=current_time)
+            is_stale_slide = False
             if upsert_res.action == UpsertAction.NEW:
-                summary.new_count += 1
+                pub_utc = ensure_utc(upsert_res.tender.publish_date)
+                is_stale_slide = (
+                    is_subsequent_poll
+                    and pub_utc is not None
+                    and pub_utc < fresh_publish_cutoff
+                )
+                if not is_stale_slide:
+                    summary.new_count += 1
             elif upsert_res.action == UpsertAction.UPDATED:
                 summary.updated_count += 1
             else:
@@ -71,14 +81,19 @@ def run_source_poll(
                 active_rules,
                 now=current_time,
             )
-            # Instant email alerts cover all portals; website selection only scopes the dashboard showcase.
-            should_alert = alert_config.enabled and matches_alert_criteria(
-                upsert_res.tender,
-                source.code,
-                None,
-                alert_config.filters,
-                now=current_time,
-                pdf_amount_resolver=fetch_amount_from_pdf_url,
+            # Instant email alerts cover all portals; older tenders sliding past the 150-row
+            # cap on subsequent polls are saved to DB without inflating New counts or alerting.
+            should_alert = (
+                not is_stale_slide
+                and alert_config.enabled
+                and matches_alert_criteria(
+                    upsert_res.tender,
+                    source.code,
+                    None,
+                    alert_config.filters,
+                    now=current_time,
+                    pdf_amount_resolver=fetch_amount_from_pdf_url,
+                )
             )
             if eval_res.outcome == MatchOutcome.HIGH_MATCH:
                 summary.high_matches += 1

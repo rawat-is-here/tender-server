@@ -1,5 +1,6 @@
 import logging
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 
@@ -15,7 +16,7 @@ class GePNICConnector(BaseConnector):
 
     TOKEN_PATH = "/nggepnic_home_service/home/getToken"
     ORG_TENDERS_PATH = "/nggepnic_home_service/home/front-end-latest-active-tenders-orgwise"
-    DEEP_LINK_TEMPLATE = "{base_url}/#/FrontEndTenderDetailsExternal?tnid={work_item_id}"
+    DEEP_LINK_TEMPLATE = "{base_url}/#/FrontEndLatestActiveTendersOrgwise?org={encoded_org}"
 
     def __init__(
         self,
@@ -136,15 +137,17 @@ class GePNICConnector(BaseConnector):
             seen_ids.add(tender_id)
 
             work_item_id = clean_text(str(row.get("workItemId") or row.get("id") or "")) or None
-            if work_item_id:
+            authority = clean_text(str(row.get("orgDept") or row.get("_target_org") or "")) or None
+            raw_org = clean_text(str(row.get("_target_org") or ""))
+            if not raw_org and authority:
+                raw_org = authority.split("||")[0].strip()
+            if raw_org:
                 official_url = self.DEEP_LINK_TEMPLATE.format(
                     base_url=self.base_url,
-                    work_item_id=work_item_id,
+                    encoded_org=quote(raw_org, safe=""),
                 )
             else:
-                official_url = self.base_url
-
-            authority = clean_text(str(row.get("orgDept") or row.get("_target_org") or "")) or None
+                official_url = f"{self.base_url}/#/FrontEndLatestActiveTendersOrgwise"
             parsed.append(
                 IncomingTender(
                     original_tender_id=tender_id,

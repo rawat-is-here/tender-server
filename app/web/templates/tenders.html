@@ -111,7 +111,7 @@
           <div style="margin:5px 0;"><a href="{{ r.official_url }}" target="_blank" rel="noopener noreferrer" class="tender-link">{{ r.title }}</a></div>
           <div class="muted">
             {% if r.reference_no %}Ref: {{ r.reference_no }}{% endif %}
-            {% if r.publish_ist and r.publish_ist != '-' %}{% if r.reference_no %} &middot; {% endif %}Announced: {{ r.publish_ist }}{% endif %}
+            {% if r.publish_ist and r.publish_ist != '-' %}{% if r.reference_no %} &middot; {% endif %}{{ r.publish_label }}: {{ r.publish_ist }}{% endif %}
           </div>
         </td>
         <td style="white-space:nowrap;font-weight:600;">

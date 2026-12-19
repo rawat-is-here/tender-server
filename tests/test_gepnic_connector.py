@@ -38,7 +38,7 @@ def test_gepnic_connector_parses_real_etenders_fixture() -> None:
     first = tenders[0]
     assert first.original_tender_id == "2026_NHAI_301671_1"
     assert "National Highways Authority of India" in (first.authority or "")
-    assert first.official_url.startswith("https://etenders.gov.in/#/FrontEndTenderDetailsExternal?tnid=")
+    assert first.official_url.startswith("https://etenders.gov.in/#/FrontEndLatestActiveTendersOrgwise?org=")
     assert first.raw_closing_date == "04-Jan-2027 03:00 PM"
     assert any(p.endswith("/getToken") for p in calls)
 

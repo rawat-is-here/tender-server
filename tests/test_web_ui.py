@@ -809,20 +809,53 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
     seed_from_configs(db_session)
     raj_src = db_session.scalar(select(Source).where(Source.code == "raj"))
     up_src = db_session.scalar(select(Source).where(Source.code == "up"))
-    assert raj_src is not None and up_src is not None
-    now = datetime(2026, 12, 18, 18, 0, tzinfo=UTC)
+    gem_src = db_session.scalar(select(Source).where(Source.code == "gem"))
+    assert raj_src is not None and up_src is not None and gem_src is not None
+    now = datetime.now(UTC)
+    from app.ingestion.normalize import IST
 
+    def _ist_str(dt_utc: datetime) -> str:
+        return dt_utc.astimezone(IST).strftime("%d-%b-%Y %I:%M %p")
+
+    upsert_tender(
+        db_session,
+        raj_src,
+        IncomingTender(
+            original_tender_id="2026_CEPWD_OLD_18H",
+            title="Tender discovered 18 hours ago",
+            official_url="https://eproc.rajasthan.gov.in/#/FrontEndLatestActiveTendersOrgwise?org=PWD%20-%20CE%20AND%20AS",
+            authority="PWD - CE AND AS||ACE - KOTA",
+            raw_publish_date=_ist_str(now - timedelta(hours=18)),
+            raw_closing_date="28-Dec-2026 06:00 PM",
+        ),
+        now=now - timedelta(hours=18),
+    )
+    # Older Dec tender sliding into page 3 just now must NOT appear in Notification Center
+    upsert_tender(
+        db_session,
+        raj_src,
+        IncomingTender(
+            original_tender_id="2026_CEPWD_SLIDE_OLD",
+            title="Old published tender discovered late",
+            official_url="https://eproc.rajasthan.gov.in/#/FrontEndLatestActiveTendersOrgwise?org=PWD%20-%20CE%20AND%20AS",
+            authority="PWD - CE AND AS||ACE - KOTA",
+            raw_publish_date=_ist_str(now - timedelta(days=3)),
+            raw_closing_date="28-Dec-2026 06:00 PM",
+        ),
+        now=now - timedelta(minutes=15),
+    )
     upsert_tender(
         db_session,
         raj_src,
         IncomingTender(
             original_tender_id="2026_CEPWD_608494_11",
             title="Repair and strengthening work of Anganwadi building Ramgarh-1",
-            official_url="https://eproc.rajasthan.gov.in/FrontEndTenderDetailsExternal?tnid=1",
+            official_url="https://eproc.rajasthan.gov.in/#/FrontEndLatestActiveTendersOrgwise?org=PWD%20-%20CE%20AND%20AS",
             authority="PWD - CE AND AS||ACE - KOTA",
+            raw_publish_date=_ist_str(now - timedelta(hours=4)),
             raw_closing_date="21-Dec-2026 06:00 PM",
         ),
-        now=now,
+        now=now - timedelta(hours=4),
     )
     upsert_tender(
         db_session,
@@ -830,11 +863,26 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
         IncomingTender(
             original_tender_id="2026_CEAGR_1220765_1",
             title="Special Repair Work at Jeda Jhal Nagla Bhajna Road",
-            official_url="https://etender.up.nic.in/FrontEndTenderDetailsExternal?tnid=2",
+            official_url="https://etender.up.nic.in/#/FrontEndLatestActiveTendersOrgwise?org=Chief%20Engineer%20Agra%20Zone%20PWD%20Agra%20UP",
             authority="Chief Engineer Agra Zone PWD Agra UP",
+            raw_publish_date=_ist_str(now - timedelta(minutes=30)),
             raw_closing_date="22-Dec-2026 12:00 PM",
         ),
-        now=now + timedelta(minutes=1),
+        now=now - timedelta(minutes=30),
+    )
+    # GeM Reverse Auction with future start date displays "Starts:" instead of "Announced:"
+    upsert_tender(
+        db_session,
+        gem_src,
+        IncomingTender(
+            original_tender_id="GEM/2026/R/791958",
+            title="Reverse Auction Highway Lighting Package",
+            official_url="https://bidplus.gem.gov.in/showbidDocument/791958",
+            authority="GeM Buyer",
+            raw_publish_date=(now + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            raw_closing_date="25-Dec-2026 05:00 PM",
+        ),
+        now=now - timedelta(minutes=10),
     )
     db_session.commit()
 
@@ -851,13 +899,35 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
         pos_user = dash.text.index('class="user-pill"')
         assert pos_bell < pos_user
 
+        # Default window is Last 12 hours
         notif = client.get("/notifications")
         assert notif.status_code == 200
         assert "Notification Center" in notif.text
-        assert "Newly Identified Tenders" in notif.text
+        assert "Last 12 Hours" in notif.text
+        assert '<option value="12" selected>' in notif.text
+        assert "Last 1 hour" in notif.text
+        assert "Last 5 hours" in notif.text
+        assert "Last 24 hours" in notif.text
         assert "<th>Amount</th>" in notif.text
         assert "2026_CEPWD_608494_11" in notif.text
         assert "2026_CEAGR_1220765_1" in notif.text
-        assert "Special Repair Work at Jeda Jhal Nagla Bhajna Road" in notif.text
+        assert "GEM/2026/R/791958" in notif.text
+        assert "Starts:" in notif.text
+        assert "2026_CEPWD_OLD_18H" not in notif.text
+        assert "2026_CEPWD_SLIDE_OLD" not in notif.text
+
+        # Last 1 hour shows only the 30-min-old UP tender & 10-min-old GeM tender
+        notif_1h = client.get("/notifications?hours=1")
+        assert notif_1h.status_code == 200
+        assert "2026_CEAGR_1220765_1" in notif_1h.text
+        assert "GEM/2026/R/791958" in notif_1h.text
+        assert "2026_CEPWD_608494_11" not in notif_1h.text
+        assert "2026_CEPWD_SLIDE_OLD" not in notif_1h.text
+
+        # Last 24 hours includes the 18-hour-old tender too, still excluding the 3-day-old back-rank tender
+        notif_24h = client.get("/notifications?hours=24")
+        assert notif_24h.status_code == 200
+        assert "2026_CEPWD_OLD_18H" in notif_24h.text
+        assert "2026_CEPWD_SLIDE_OLD" not in notif_24h.text
     finally:
         app.dependency_overrides.clear()

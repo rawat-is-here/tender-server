@@ -4,7 +4,7 @@
   <section class="hero-banner">
     <div>
       <h1 class="hero-title">Notification Center</h1>
-      <p class="hero-subtitle">Recently identified tenders across all monitored procurement portals.</p>
+      <p class="hero-subtitle">New tenders discovered in the last {{ selected_hours }} hour{{ '' if selected_hours == 1 else 's' }} across all monitored procurement portals.</p>
     </div>
     <div class="hero-actions">
       <a href="/" class="btn">Tenders Feed</a>
@@ -14,7 +14,17 @@
 {% endblock %}
 
 {% block content %}
-<h2 class="section-heading">Newly Identified Tenders ({{ rows|length }})</h2>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+  <h2 class="section-heading" style="margin:0;">Newly Discovered Tenders &mdash; Last {{ selected_hours }} Hour{{ '' if selected_hours == 1 else 's' }} ({{ rows|length }})</h2>
+  <form method="get" action="/notifications" class="table-search-bar" style="margin:0;padding:8px 12px;">
+    <label for="hours" style="font-size:13px;font-weight:600;color:var(--navy);margin:0;">Window:</label>
+    <select name="hours" id="hours" class="table-per-page" aria-label="Time window" onchange="this.form.submit()">
+      {% for h in hours_options %}
+      <option value="{{ h }}" {{ 'selected' if selected_hours == h else '' }}>Last {{ h }} hour{{ '' if h == 1 else 's' }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
 <div class="card table-card">
   <table>
     <thead>
@@ -29,7 +39,7 @@
     </thead>
     <tbody>
       {% if not rows %}
-      <tr><td colspan="6" class="muted" style="padding:26px 20px;">No newly identified tenders recorded yet.</td></tr>
+      <tr><td colspan="6" class="muted" style="padding:26px 20px;">No new tenders discovered in the last {{ selected_hours }} hour{{ '' if selected_hours == 1 else 's' }}.</td></tr>
       {% endif %}
       {% for r in rows %}
       <tr>
@@ -39,7 +49,7 @@
           <div style="margin:5px 0;"><a href="{{ r.official_url }}" target="_blank" rel="noopener noreferrer" class="tender-link">{{ r.title }}</a></div>
           <div class="muted">
             {% if r.reference_no %}Ref: {{ r.reference_no }}{% endif %}
-            {% if r.publish_ist and r.publish_ist != '-' %}{% if r.reference_no %} &middot; {% endif %}Announced: {{ r.publish_ist }}{% endif %}
+            {% if r.publish_ist and r.publish_ist != '-' %}{% if r.reference_no %} &middot; {% endif %}{{ r.publish_label }}: {{ r.publish_ist }}{% endif %}
           </div>
         </td>
         <td style="white-space:nowrap;font-weight:600;">

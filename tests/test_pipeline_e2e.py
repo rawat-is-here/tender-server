@@ -1,5 +1,5 @@
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -211,3 +211,53 @@ def test_amount_check_runs_last_checks_title_first_then_pdf_fallback(db_session:
     assert matches_alert_criteria(t_pdf_amt, "nhidcl", None, criteria, now=now, pdf_amount_resolver=_pdf_resolver)
     assert t_pdf_amt.estimated_value == 100_000_000.0
     assert pdf_calls == ["https://nhidcl.com/amt3.pdf"]
+
+
+def test_stale_sliding_tender_not_counted_as_new_or_emailed_on_subsequent_poll(
+    db_session: Session,
+) -> None:
+    seed_from_configs(db_session)
+    up_src = db_session.scalar(select(Source).where(Source.code == "up"))
+    assert up_src is not None
+    # Simulate a source that has already completed an earlier poll
+    now = datetime(2026, 12, 19, 0, 30, tzinfo=UTC)
+    up_src.last_success_at = now - timedelta(minutes=5)
+    db_session.commit()
+
+    connector = _StubPortalConnector(
+        [
+            # 3-day-old tender sliding up past the 150-row cap
+            IncomingTender(
+                original_tender_id="UP_OLD_SLIDE_1",
+                title="Old Dec 16 road repair sliding up",
+                official_url="https://etender.up.nic.in/#/FrontEndLatestActiveTendersOrgwise?org=PWD",
+                authority="Chief Engineer Agra Zone PWD Agra UP",
+                raw_publish_date="16-Dec-2026 09:00 AM",
+                raw_closing_date="22-Dec-2026 12:30 PM",
+            ),
+            # Brand-new tender announced within the last 24h
+            IncomingTender(
+                original_tender_id="UP_FRESH_NEW_2",
+                title="Brand new highway bypass announced today",
+                official_url="https://etender.up.nic.in/#/FrontEndLatestActiveTendersOrgwise?org=PWD",
+                authority="Chief Engineer Agra Zone PWD Agra UP",
+                raw_publish_date="19-Dec-2026 05:30 AM",
+                raw_closing_date="29-Dec-2026 05:00 PM",
+            ),
+        ]
+    )
+    sender = InMemoryEmailSender()
+    summary = run_source_poll(
+        db_session,
+        source=up_src,
+        connector=connector,
+        email_sender=sender,
+        recipients=["bids@example.com"],
+        now=now,
+    )
+    assert summary.records_found == 2
+    assert summary.new_count == 1
+    assert summary.emails_sent == 1
+    assert len(sender.sent_messages) == 1
+    assert "UP_FRESH_NEW_2" in sender.sent_messages[0].text_body
+    assert "UP_OLD_SLIDE_1" not in sender.sent_messages[0].text_body

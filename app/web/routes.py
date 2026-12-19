@@ -1,3 +1,4 @@
+from datetime import timedelta
 from math import ceil
 from pathlib import Path
 from urllib.parse import urlencode
@@ -6,7 +7,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -80,6 +81,7 @@ def _build_tender_rows(
     rows: list[dict] = []
     for t, src_code in results:
         reasons = t.match_reasons if isinstance(t.match_reasons, dict) else {}
+        publish_utc = ensure_utc(t.publish_date)
         closing_utc = ensure_utc(t.closing_date)
         days_left = (closing_utc - now).days if closing_utc is not None else None
         display_site = resolve_display_website(selected_websites, src_code, t.authority)
@@ -95,6 +97,7 @@ def _build_tender_rows(
                 "title": t.title,
                 "official_url": t.official_url,
                 "publish_ist": _fmt_ist(t.publish_date),
+                "publish_label": "Starts" if (publish_utc is not None and publish_utc > now) else "Announced",
                 "closing_ist": _fmt_ist(t.closing_date),
                 "days_left": days_left,
                 "amount_display": format_inr(t.estimated_value),
@@ -632,19 +635,29 @@ def submit_feedback(
     return RedirectResponse(url=_safe_redirect_target(next_url, "/"), status_code=303)
 
 
+ALLOWED_NOTIFICATION_HOURS = (1, 5, 12, 24)
+
+
 @router.get("/notifications", response_class=HTMLResponse, dependencies=[Depends(require_web_auth)])
 def notifications_center_page(
     request: Request,
+    hours: int = Query(default=12),
     db: Session = Depends(get_db),
 ) -> HTMLResponse:
     now = utc_now()
+    safe_hours = hours if hours in ALLOWED_NOTIFICATION_HOURS else 12
+    cutoff = now - timedelta(hours=safe_hours)
     all_websites = list(WEBSITES_CATALOG)
     recent = list(
         db.execute(
             select(Tender, Source.code)
             .join(Source, Tender.source_id == Source.id)
+            .where(
+                Tender.first_seen_at >= cutoff,
+                or_(Tender.publish_date.is_(None), Tender.publish_date >= cutoff),
+            )
             .order_by(Tender.first_seen_at.desc(), Tender.id.desc())
-            .limit(100)
+            .limit(500)
         ).all()
     )
     rows = _build_tender_rows(recent, all_websites, now)
@@ -658,6 +671,8 @@ def notifications_center_page(
             "page_title": "Notification Center — PNC Tender Portal",
             "active_nav": "notifications",
             "display_name": read_name_cookie(request),
+            "selected_hours": safe_hours,
+            "hours_options": ALLOWED_NOTIFICATION_HOURS,
             "rows": rows,
         },
     )
