@@ -17,7 +17,7 @@
 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
   <h2 class="section-heading" style="margin:0;">Newly Discovered Tenders &mdash; Last {{ selected_hours }} Hour{{ '' if selected_hours == 1 else 's' }} ({{ rows|length }})</h2>
   <form method="get" action="/notifications" class="table-search-bar" style="margin:0;padding:8px 12px;">
-    <label for="hours" style="font-size:13px;font-weight:600;color:var(--navy);margin:0;">Window:</label>
+    <label for="hours" style="font-size:13px;font-weight:600;color:var(--royal-deep);margin:0;">Window:</label>
     <select name="hours" id="hours" class="table-per-page" aria-label="Time window" onchange="this.form.submit()">
       {% for h in hours_options %}
       <option value="{{ h }}" {{ 'selected' if selected_hours == h else '' }}>Last {{ h }} hour{{ '' if h == 1 else 's' }}</option>

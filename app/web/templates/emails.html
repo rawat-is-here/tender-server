@@ -15,7 +15,7 @@
 
 {% block content %}
 {% if recipient_error %}
-<div class="card" style="background:var(--tint-rose);border-color:#F4C4CA;color:var(--tint-rose-fg);font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+<div class="card alert-banner alert-banner--error" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
   <span>{{ recipient_error }}</span>
   <a href="/alerts" class="btn primary">Configure Recipients</a>
 </div>
@@ -130,34 +130,7 @@
   </table>
 </div>
 
-{% if pagination.total_count > 0 %}
-<nav class="table-pagination" aria-label="Emails sent pagination">
-  <div class="pagination-meta">
-    Showing <strong>{{ pagination.showing_start }}&ndash;{{ pagination.showing_end }}</strong> of <strong>{{ pagination.total_count }}</strong> emails &middot; Page <strong>{{ pagination.page }}</strong> of <strong>{{ pagination.total_pages }}</strong>
-  </div>
-  <div class="pagination-controls">
-    {% if pagination.prev_url %}
-    <a href="{{ pagination.prev_url }}" class="btn">Prev</a>
-    {% else %}
-    <span class="btn page-disabled" aria-disabled="true">Prev</span>
-    {% endif %}
-
-    {% for item in pagination.page_items %}
-      {% if item.type == 'ellipsis' %}
-      <span class="page-ellipsis">&hellip;</span>
-      {% elif item.active %}
-      <span class="page-num active" aria-current="page">{{ item.num }}</span>
-      {% else %}
-      <a href="{{ item.url }}" class="page-num">{{ item.num }}</a>
-      {% endif %}
-    {% endfor %}
-
-    {% if pagination.next_url %}
-    <a href="{{ pagination.next_url }}" class="btn">Next</a>
-    {% else %}
-    <span class="btn page-disabled" aria-disabled="true">Next</span>
-    {% endif %}
-  </div>
-</nav>
-{% endif %}
+{% set pagination_label = "Emails sent pagination" %}
+{% set pagination_noun = "emails" %}
+{% include "_pagination.html" %}
 {% endblock %}

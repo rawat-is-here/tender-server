@@ -31,25 +31,3 @@
     <button type="submit" class="primary">{{ submit_label|safe }}</button>
   </div>
 </form>
-
-<script>
-  function toggleSiteDropdown() {
-    document.getElementById('ddPanel').classList.toggle('collapsed');
-  }
-  function updateCount() {
-    var boxes = document.querySelectorAll('input[name="selected_sites"]:checked');
-    document.getElementById('selCount').textContent = boxes.length;
-  }
-  function setAllSites(checked) {
-    var boxes = document.querySelectorAll('input[name="selected_sites"]');
-    boxes.forEach(function (b) { b.checked = checked; });
-    updateCount();
-  }
-  function filterSites() {
-    var q = (document.getElementById('siteFilter').value || '').toLowerCase();
-    document.querySelectorAll('.site-option').forEach(function (el) {
-      var hay = el.getAttribute('data-search') || '';
-      el.style.display = hay.indexOf(q) !== -1 ? 'flex' : 'none';
-    });
-  }
-</script>

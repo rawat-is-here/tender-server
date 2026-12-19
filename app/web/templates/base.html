@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/portal.css" />
+  <script src="/static/portal.js" defer></script>
 </head>
 <body>
   <div class="floating-nav-wrap">
@@ -47,9 +48,11 @@
         <a href="/notifications" class="nav-bell-btn {{ 'active' if active_nav == 'notifications' else '' }}" aria-label="Notification Center" title="Notification Center — Newly Identified Tenders">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         </a>
+        {% if display_name %}
         <span class="user-pill">
-          <span>{{ display_name or "IST Monitor" }}</span>
+          <span>{{ display_name }}</span>
         </span>
+        {% endif %}
         <a href="/logout" class="btn primary">Sign Out</a>
       </div>
     </header>

@@ -16,7 +16,7 @@
 {% block content %}
 <div class="card">
   {% if saved %}
-  <div style="margin-bottom: 16px; padding: 10px 14px; border-radius: var(--r-md); background: var(--tint-green); color: var(--tint-green-fg); font-size: 13px; font-weight: 600;">
+  <div class="card alert-banner alert-banner--success" style="margin-bottom:16px;padding:10px 14px;">
     Saved &mdash; monitoring {{ selected_slugs|length }} of {{ websites|length }} websites.
   </div>
   {% endif %}

@@ -1049,6 +1049,8 @@ def test_emails_sent_page_lists_history_filters_and_requires_auth(db_session: Se
         assert q_hit.status_code == 200
         assert "Six laning of expressway corridor in UP" in q_hit.text
         assert "bids@pncinfratech.com" not in q_hit.text
+        assert 'class="page-btn is-active"' in page.text
+        assert "page-num" not in page.text
     finally:
         app.dependency_overrides.clear()
 

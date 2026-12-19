@@ -709,5 +709,15 @@ def test_dashboard_displays_updated_badge_and_partial_source_status(db_session: 
         sources_resp = client.get("/sources")
         assert sources_resp.status_code == 200
         assert "PARTIAL" in sources_resp.text
+
+        assert client.get("/static/portal.js").status_code == 200
+        css_resp = client.get("/static/portal.css")
+        assert css_resp.status_code == 200
+        assert "--navy:" in css_resp.text
+        assert "--tint-green:" in css_resp.text
+
+        websites_saved = client.get("/websites?saved=1")
+        assert websites_saved.status_code == 200
+        assert "alert-banner--success" in websites_saved.text
     finally:
         app.dependency_overrides.clear()

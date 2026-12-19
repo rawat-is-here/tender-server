@@ -1,6 +1,7 @@
 :root {
   --royal: #15549A;
   --royal-deep: #0E3F78;
+  --navy: #0E3F78;
   --action: #1C73E8;
   --action-hover: #155EC2;
   --gold: #E5A919;
@@ -12,6 +13,7 @@
   --royal-grad: linear-gradient(135deg, #124885 0%, #15549A 55%, #1D68BC 100%);
   --ink: #14233C;
   --muted: #5F6E82;
+  --ink-muted: #5F6E82;
   --border: #E5ECF5;
   --border-strong: #CED9E8;
 
@@ -19,6 +21,8 @@
   --tint-blue-fg: #1C73E8;
   --tint-mint: #E7F6F2;
   --tint-mint-fg: #158467;
+  --tint-green: #E7F6F2;
+  --tint-green-fg: #158467;
   --tint-gold: #FEF5DF;
   --tint-gold-fg: #A8760B;
   --tint-rose: #FCECEE;
@@ -33,7 +37,6 @@
   --shadow-nav: 0 8px 28px rgba(20, 35, 60, 0.08);
   --shadow-pill: 0 6px 22px rgba(20, 35, 60, 0.08);
   --shadow-card: 0 4px 18px rgba(20, 35, 60, 0.05);
-  --shadow-card-hover: 0 10px 26px rgba(21, 84, 154, 0.11);
 }
 
 * {
@@ -53,14 +56,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.page-shell {
-  width: 100%;
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 0 20px;
-}
-
-/* Floating Civic Top Navbar (Reference: white floating bar + royal-blue left brand block) */
+/* Top Navbar */
 .floating-nav-wrap {
   padding: 16px 20px 0 20px;
   max-width: 1240px;
@@ -136,7 +132,7 @@ body {
   border-radius: var(--r-pill);
   border: 1px solid var(--border);
   background: var(--surface-soft);
-  color: var(--navy);
+  color: var(--royal-deep);
   text-decoration: none;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -170,14 +166,6 @@ body {
   font-size: 12px;
   font-weight: 600;
   color: var(--ink);
-}
-
-/* Pill Tab Switcher (Reference: floating white capsule dock with solid blue active pill) */
-.pill-dock-wrap {
-  display: flex;
-  justify-content: center;
-  margin: 18px auto 6px auto;
-  padding: 0 20px;
 }
 
 .nav-center-links {
@@ -221,6 +209,14 @@ body {
   box-shadow: 0 4px 12px rgba(28, 115, 232, 0.28);
 }
 
+/* Onboarding Stepper Dock */
+.pill-dock-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 18px auto 6px auto;
+  padding: 0 20px;
+}
+
 .pill-dock {
   background: var(--surface);
   border-radius: var(--r-pill);
@@ -234,42 +230,159 @@ body {
   justify-content: center;
 }
 
-.pill-dock a,
 .pill-dock .pill-step {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   padding: 8px 16px;
   border-radius: var(--r-pill);
-  text-decoration: none;
   font-size: 13px;
   font-weight: 600;
   color: var(--muted);
-  transition: all 0.15s ease;
-}
-
-.pill-dock .pill-step {
   cursor: default;
 }
 
-.pill-dock a svg {
-  width: 15px;
-  height: 15px;
-}
-
-.pill-dock a:hover {
-  color: var(--ink);
-  background: var(--surface-soft);
-}
-
-.pill-dock a.active,
 .pill-dock .pill-step.active {
   background: var(--action);
   color: var(--surface);
   box-shadow: 0 4px 12px rgba(28, 115, 232, 0.28);
 }
 
-/* Soft Ice-Blue Civic Hero Banner */
+/* Onboarding Layout & Splash */
+body.onboard-body {
+  background: var(--hero-grad);
+}
+
+.onboard-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 16px 42px 16px;
+}
+
+.onboard-card {
+  width: 100%;
+  max-width: 520px;
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-nav);
+  padding: 32px 34px;
+}
+
+.onboard-card.wide {
+  max-width: 760px;
+}
+
+.onboard-card h1 {
+  margin: 0 0 6px 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.subtitle {
+  margin: 0 0 22px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.onboard-card .field {
+  margin-bottom: 16px;
+}
+
+.onboard-card input[type="text"],
+.onboard-card input[type="password"] {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: var(--r-md);
+  font-size: 14px;
+}
+
+.error-box {
+  background: var(--tint-rose);
+  border: 1px solid #F4C4CA;
+  color: var(--tint-rose-fg);
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.splash-card {
+  text-align: center;
+  padding: 44px 34px 38px 34px;
+}
+
+.orbit-wrap {
+  position: relative;
+  width: 158px;
+  height: 158px;
+  margin: 0 auto 22px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.orbit-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+}
+
+.orbit-spinner {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: orbitSpin 0.9s linear infinite;
+}
+
+.orbit-dot {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 12px rgba(229, 169, 25, 0.9);
+}
+
+.circular-logo {
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 3px solid var(--royal);
+  box-shadow: 0 8px 24px rgba(21, 84, 154, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.circular-logo img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+@keyframes orbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Hero Banner & Overview Band */
 .hero-canvas {
   max-width: 1240px;
   width: 100%;
@@ -303,13 +416,6 @@ body {
   pointer-events: none;
 }
 
-.hero-eyebrow {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--royal);
-  margin-bottom: 4px;
-}
-
 .hero-title {
   margin: 0 0 6px 0;
   font-size: 26px;
@@ -334,34 +440,6 @@ body {
   z-index: 1;
 }
 
-/* Pill Search Bar inside Hero */
-.hero-search-pill {
-  margin-top: 16px;
-  background: var(--surface);
-  border-radius: var(--r-pill);
-  padding: 5px 5px 5px 16px;
-  box-shadow: 0 6px 20px rgba(21, 84, 154, 0.09);
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: 540px;
-}
-
-.hero-search-pill input[type="text"] {
-  border: none;
-  box-shadow: none;
-  padding: 7px 4px;
-  flex: 1;
-  min-width: 140px;
-  background: transparent;
-}
-
-.hero-search-pill input[type="text"]:focus {
-  box-shadow: none;
-}
-
-/* Deep Royal Blue Highlight Band (Reference: Highlight Berita Terkini + Transparansi band) */
 .royal-band {
   background: var(--royal-grad);
   border-radius: var(--r-xl);
@@ -379,40 +457,11 @@ body {
 }
 
 .royal-band-title {
-  margin: 0 0 6px 0;
+  margin: 0;
   font-size: 20px;
   font-weight: 700;
   color: var(--surface);
   letter-spacing: -0.015em;
-}
-
-.royal-band-sub {
-  margin: 0 0 16px 0;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.84);
-}
-
-/* 4-Column Stat / Feature Cards */
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 14px;
-}
-
-.stat-card {
-  background: var(--surface);
-  color: var(--ink);
-  border-radius: var(--r-lg);
-  padding: 18px 16px;
-  box-shadow: var(--shadow-card);
-  border: 1px solid var(--border);
-  text-align: center;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-card-hover);
 }
 
 .pastel-icon {
@@ -422,7 +471,6 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 10px;
 }
 
 .pastel-icon svg {
@@ -432,26 +480,8 @@ body {
 
 .pastel-blue { background: var(--tint-blue); color: var(--tint-blue-fg); }
 .pastel-mint { background: var(--tint-mint); color: var(--tint-mint-fg); }
-.pastel-gold { background: var(--tint-gold); color: var(--tint-gold-fg); }
-.pastel-rose { background: var(--tint-rose); color: var(--tint-rose-fg); }
 
-.stat-num {
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--ink);
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.15;
-}
-
-.stat-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  margin-top: 4px;
-}
-
-/* Segmented Tender Overview Classification Bars */
+/* Segmented Overview Bars */
 .overview-bars {
   display: flex;
   align-items: stretch;
@@ -564,14 +594,24 @@ main {
   color: var(--ink);
 }
 
-/* Filters & Form Inputs */
-.filters {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  align-items: end;
+.alert-banner {
+  font-weight: 600;
+  font-size: 13px;
 }
 
+.alert-banner--success {
+  background: var(--tint-mint);
+  border-color: #B7E4D4;
+  color: var(--tint-mint-fg);
+}
+
+.alert-banner--error {
+  background: var(--tint-rose);
+  border-color: #F4C4CA;
+  color: var(--tint-rose-fg);
+}
+
+/* Filters & Form Inputs */
 .field {
   display: flex;
   flex-direction: column;
@@ -776,7 +816,7 @@ details[open] > summary .filter-chev {
   width: 100%;
 }
 
-/* Table Top Search Bar (Department dropdown + Authority & Tender words) */
+/* Table Top Search Bar */
 .table-search-bar {
   display: flex;
   align-items: center;
@@ -801,7 +841,7 @@ details[open] > summary .filter-chev {
   min-width: 120px;
   max-width: 150px;
   font-weight: 600;
-  color: var(--navy);
+  color: var(--royal-deep);
 }
 
 .table-search-bar input[type="text"] {
@@ -816,6 +856,7 @@ details[open] > summary .filter-chev {
   flex-shrink: 0;
 }
 
+/* Shared Pagination Bar */
 .table-pagination {
   display: flex;
   align-items: center;
@@ -832,11 +873,11 @@ details[open] > summary .filter-chev {
 
 .pagination-meta {
   font-size: 13px;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .pagination-meta strong {
-  color: var(--navy);
+  color: var(--royal-deep);
   font-weight: 700;
 }
 
@@ -857,7 +898,7 @@ details[open] > summary .filter-chev {
   border-radius: var(--r-sm);
   border: 1px solid var(--border-strong);
   background: var(--surface);
-  color: var(--navy);
+  color: var(--royal-deep);
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
@@ -885,7 +926,7 @@ details[open] > summary .filter-chev {
 
 .page-ellipsis {
   padding: 0 4px;
-  color: var(--ink-muted);
+  color: var(--muted);
   font-weight: 600;
 }
 
@@ -955,47 +996,6 @@ button.primary:hover,
   color: var(--surface);
 }
 
-.btn.gold {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: #14233C;
-  font-weight: 700;
-}
-
-.btn.gold:hover {
-  background: var(--gold-hover);
-  border-color: var(--gold-hover);
-  color: #14233C;
-}
-
-button.ok {
-  background: var(--tint-mint);
-  border-color: #B4E2D5;
-  color: var(--tint-mint-fg);
-  font-size: 12px;
-  padding: 5px 11px;
-}
-
-button.ok:hover {
-  background: #D2EFE7;
-  border-color: var(--tint-mint-fg);
-  color: var(--tint-mint-fg);
-}
-
-button.bad {
-  background: var(--tint-rose);
-  border-color: #F4C4CA;
-  color: var(--tint-rose-fg);
-  font-size: 12px;
-  padding: 5px 11px;
-}
-
-button.bad:hover {
-  background: #FADCE0;
-  border-color: var(--tint-rose-fg);
-  color: var(--tint-rose-fg);
-}
-
 /* Badges */
 .badge {
   display: inline-block;
@@ -1063,10 +1063,6 @@ tbody tr:hover {
   background: #F9FBFF;
 }
 
-tbody tr.highlight-row {
-  background: var(--tint-gold);
-}
-
 .tender-link {
   font-weight: 600;
   color: var(--ink);
@@ -1093,11 +1089,7 @@ code {
   font-size: 12px;
 }
 
-.inline {
-  display: inline;
-}
-
-/* Civic Royal Blue Footer */
+/* Footer */
 .civic-footer {
   background: var(--royal);
   color: rgba(255, 255, 255, 0.86);
@@ -1181,11 +1173,8 @@ code {
   .hero-title {
     font-size: 21px;
   }
-  .hero-search-pill {
-    flex-direction: column;
-    border-radius: var(--r-lg);
-    padding: 10px;
-    align-items: stretch;
+  .onboard-card {
+    padding: 24px 20px;
   }
   .overview-bar {
     flex-basis: 100%;

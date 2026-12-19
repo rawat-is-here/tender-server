@@ -15,12 +15,12 @@
 
 {% block content %}
 {% if status_msg %}
-<div class="card" style="background:var(--tint-green);border-color:#B7E4D4;color:var(--tint-green-fg);font-weight:600;">
+<div class="card alert-banner alert-banner--success">
   {{ status_msg }}
 </div>
 {% endif %}
 {% if alert_error %}
-<div class="card" style="background:var(--tint-rose);border-color:#F4C4CA;color:var(--tint-rose-fg);font-weight:600;">
+<div class="card alert-banner alert-banner--error">
   {{ alert_error }}
 </div>
 {% endif %}

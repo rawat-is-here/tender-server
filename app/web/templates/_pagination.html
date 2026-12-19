@@ -1,0 +1,30 @@
+{% if pagination.total_count > 0 %}
+<nav class="table-pagination" aria-label="{{ pagination_label | default('Pagination') }}">
+  <div class="pagination-meta">
+    Showing <strong>{{ pagination.showing_start }}&ndash;{{ pagination.showing_end }}</strong> of <strong>{{ pagination.total_count }}</strong> {{ pagination_noun | default('items') }} &middot; Page <strong>{{ pagination.page }}</strong> of <strong>{{ pagination.total_pages }}</strong>
+  </div>
+  <div class="pagination-controls">
+    {% if pagination.prev_url %}
+    <a href="{{ pagination.prev_url }}" class="page-btn">&lsaquo; Prev</a>
+    {% else %}
+    <span class="page-btn is-disabled" aria-disabled="true">&lsaquo; Prev</span>
+    {% endif %}
+
+    {% for item in pagination.page_items %}
+      {% if item.type == 'ellipsis' %}
+      <span class="page-ellipsis">&hellip;</span>
+      {% elif item.active %}
+      <span class="page-btn is-active" aria-current="page">{{ item.num }}</span>
+      {% else %}
+      <a href="{{ item.url }}" class="page-btn">{{ item.num }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if pagination.next_url %}
+    <a href="{{ pagination.next_url }}" class="page-btn">Next &rsaquo;</a>
+    {% else %}
+    <span class="page-btn is-disabled" aria-disabled="true">Next &rsaquo;</span>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}
