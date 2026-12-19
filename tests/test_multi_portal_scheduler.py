@@ -93,7 +93,9 @@ def test_one_failing_portal_does_not_block_other_four_and_triggers_admin_alert(
                 return httpx.Response(200, json={"response": {"response": {"docs": []}}})
             if source.code == "nmdc":
                 return httpx.Response(200, json={"data": [], "totalPages": 1})
-            return httpx.Response(200, text="<html></html>")
+            if source.code == "bse_notices":
+                return httpx.Response(200, text="<rss><channel></channel></rss>")
+            return httpx.Response(200, text="<html><body><table></table><a href='#'></a></body></html>")
 
         return build_connector_for_source(
             source,

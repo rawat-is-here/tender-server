@@ -41,16 +41,26 @@ engine = build_engine()
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
 
 
+def _ensure_column(eng: Engine, inspector, table: str, column: str, ddl: str) -> None:
+    if table in inspector.get_table_names():
+        cols = {col["name"] for col in inspector.get_columns(table)}
+        if column not in cols:
+            with eng.begin() as conn:
+                conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {ddl}"))
+
+
 def init_db(target_engine: Engine | None = None) -> None:
     """Create all tables and add lightweight column migrations when needed."""
     eng = target_engine or engine
     Base.metadata.create_all(bind=eng)
     inspector = inspect(eng)
-    if "tenders" in inspector.get_table_names():
-        cols = {col["name"] for col in inspector.get_columns("tenders")}
-        if "estimated_value" not in cols:
-            with eng.begin() as conn:
-                conn.execute(text("ALTER TABLE tenders ADD COLUMN estimated_value FLOAT"))
+    _ensure_column(eng, inspector, "tenders", "estimated_value", "estimated_value FLOAT")
+    _ensure_column(eng, inspector, "tenders", "status", "status VARCHAR(32) NOT NULL DEFAULT 'ACTIVE'")
+    _ensure_column(eng, inspector, "source_runs", "skipped_count", "skipped_count INTEGER NOT NULL DEFAULT 0")
+    _ensure_column(eng, inspector, "source_runs", "error_category", "error_category VARCHAR(32)")
+    _ensure_column(eng, inspector, "notification_logs", "channel", "channel VARCHAR(32) NOT NULL DEFAULT 'EMAIL'")
+    _ensure_column(eng, inspector, "notification_logs", "provider_message_id", "provider_message_id VARCHAR(255)")
+    _ensure_column(eng, inspector, "notification_logs", "retry_count", "retry_count INTEGER NOT NULL DEFAULT 0")
 
 
 def get_db() -> Generator[Session, None, None]:

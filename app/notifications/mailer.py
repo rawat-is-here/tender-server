@@ -1,4 +1,5 @@
 import smtplib
+import ssl
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from email.message import EmailMessage
@@ -43,8 +44,11 @@ class SmtpEmailSender(EmailSender):
         self.timeout_seconds = timeout_seconds
 
     def _send_once(self, msg: EmailMessage) -> None:
+        tls_ctx = ssl.create_default_context()
         if self.port == 465:
-            with smtplib.SMTP_SSL(self.host, self.port, timeout=self.timeout_seconds) as smtp:
+            with smtplib.SMTP_SSL(
+                self.host, self.port, timeout=self.timeout_seconds, context=tls_ctx
+            ) as smtp:
                 if self.username:
                     smtp.login(self.username, self.password)
                 smtp.send_message(msg)
@@ -52,7 +56,7 @@ class SmtpEmailSender(EmailSender):
 
         with smtplib.SMTP(self.host, self.port, timeout=self.timeout_seconds) as smtp:
             if self.use_tls:
-                smtp.starttls()
+                smtp.starttls(context=tls_ctx)
             if self.username:
                 smtp.login(self.username, self.password)
             smtp.send_message(msg)
@@ -67,8 +71,8 @@ class SmtpEmailSender(EmailSender):
 
         try:
             self._send_once(msg)
-        except smtplib.SMTPServerDisconnected:
-            # Retry once on transient connection drops
+        except (smtplib.SMTPServerDisconnected, smtplib.SMTPConnectError, TimeoutError, OSError):
+            # Retry once on transient connection drops or timeouts
             self._send_once(msg)
 
 

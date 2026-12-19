@@ -83,7 +83,15 @@
       <tr>
         <td style="white-space:nowrap;padding-left:22px;">{{ r.started_ist }}</td>
         <td><span class="badge b-ignored">{{ r.source_code }}</span></td>
-        <td><span class="badge {{ 'b-ok' if r.status == 'SUCCESS' else 'b-fail' }}">{{ r.status }}</span></td>
+        <td>
+          {% if r.status == 'SUCCESS' %}
+          <span class="badge b-ok">{{ r.status }}</span>
+          {% elif r.status in ('PARTIAL', 'RUNNING') %}
+          <span class="badge b-possible">{{ r.status }}</span>
+          {% else %}
+          <span class="badge b-fail">{{ r.status }}</span>
+          {% endif %}
+        </td>
         <td>{{ r.records_found }}</td>
         <td>{{ r.new_count }}</td>
         <td>{{ r.updated_count }}</td>

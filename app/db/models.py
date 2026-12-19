@@ -67,6 +67,8 @@ class SourceRun(Base):
     records_found: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     new_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     updated_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    skipped_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    error_category: Mapped[str | None] = mapped_column(String(32), nullable=True)
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     source: Mapped["Source"] = relationship(back_populates="runs")
@@ -106,6 +108,7 @@ class Tender(Base):
     work_item_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
     estimated_value: Mapped[float | None] = mapped_column(Float, nullable=True, index=True)
     content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="ACTIVE", index=True)
 
     match_outcome: Mapped[str] = mapped_column(
         String(32), nullable=False, default="PENDING", index=True
@@ -113,13 +116,13 @@ class Tender(Base):
     match_reasons: Mapped[dict | list | None] = mapped_column(JSON, nullable=True)
 
     first_seen_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utc_now
+        DateTime(timezone=True), nullable=False, default=utc_now, index=True
     )
     last_seen_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utc_now
     )
     last_updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=utc_now
+        DateTime(timezone=True), nullable=False, default=utc_now, index=True
     )
 
     source: Mapped["Source"] = relationship(back_populates="tenders")
@@ -127,6 +130,9 @@ class Tender(Base):
         back_populates="tender", cascade="all, delete-orphan"
     )
     feedback_entries: Mapped[list["TenderFeedback"]] = relationship(
+        back_populates="tender", cascade="all, delete-orphan"
+    )
+    history_entries: Mapped[list["TenderHistory"]] = relationship(
         back_populates="tender", cascade="all, delete-orphan"
     )
 
@@ -149,7 +155,7 @@ class FilterRule(Base):
 
 
 class NotificationLog(Base):
-    """Idempotent audit log of outgoing email alerts."""
+    """Idempotent audit log of outgoing alerts across Email and WhatsApp channels."""
 
     __tablename__ = "notification_logs"
 
@@ -157,10 +163,13 @@ class NotificationLog(Base):
     tender_id: Mapped[int | None] = mapped_column(
         ForeignKey("tenders.id", ondelete="CASCADE"), nullable=True, index=True
     )
+    channel: Mapped[str] = mapped_column(String(32), nullable=False, default="EMAIL", index=True)
     alert_type: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     recipient: Mapped[str] = mapped_column(String(255), nullable=False)
     idempotency_key: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
-    status: Mapped[str] = mapped_column(String(32), nullable=False, default="PENDING")
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="PENDING", index=True)
+    provider_message_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    retry_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
@@ -168,6 +177,26 @@ class NotificationLog(Base):
     )
 
     tender: Mapped["Tender | None"] = relationship(back_populates="notifications")
+
+
+class TenderHistory(Base):
+    """Immutable version history of meaningful changes to a discovered tender."""
+
+    __tablename__ = "tender_history"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    tender_id: Mapped[int] = mapped_column(
+        ForeignKey("tenders.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    changed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now, index=True
+    )
+    change_type: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    field_name: Mapped[str] = mapped_column(String(64), nullable=False)
+    old_value: Mapped[str | None] = mapped_column(Text, nullable=True)
+    new_value: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    tender: Mapped["Tender"] = relationship(back_populates="history_entries")
 
 
 class TenderFeedback(Base):

@@ -4,7 +4,14 @@ from typing import Any
 
 import httpx
 
-from app.connectors.base import BaseConnector, RawPortalPayload
+from app.connectors.base import (
+    BaseConnector,
+    ConnectorBlockedError,
+    ConnectorParseError,
+    RawPortalPayload,
+    detect_block_or_error_page,
+    request_with_retry,
+)
 from app.ingestion.dedup import IncomingTender
 from app.ingestion.normalize import clean_text
 
@@ -37,11 +44,15 @@ class GeMBidsConnector(BaseConnector):
         *,
         max_pages_per_term: int = 5,
         timeout_seconds: int = 25,
+        max_retries: int = 2,
+        retry_backoff_seconds: float = 0.0,
         client: httpx.Client | None = None,
     ) -> None:
         super().__init__(source_code=source_code, base_url=base_url, timeout_seconds=timeout_seconds)
         self.search_terms = search_terms if search_terms else list(self.DEFAULT_SEARCH_TERMS)
         self.max_pages_per_term = max_pages_per_term
+        self.max_retries = max_retries
+        self.retry_backoff_seconds = retry_backoff_seconds
         self._injected_client = client
 
     def _build_client(self) -> httpx.Client:
@@ -61,8 +72,15 @@ class GeMBidsConnector(BaseConnector):
         )
 
     def _init_csrf(self, client: httpx.Client) -> str:
-        resp = client.get(f"{self.base_url}{self.ALL_BIDS_PATH}")
-        resp.raise_for_status()
+        resp = request_with_retry(
+            lambda: client.get(f"{self.base_url}{self.ALL_BIDS_PATH}"),
+            source_code=self.source_code,
+            max_retries=self.max_retries,
+            backoff_seconds=self.retry_backoff_seconds,
+        )
+        block_reason = detect_block_or_error_page(resp.text)
+        if block_reason:
+            raise ConnectorBlockedError(f"{self.source_code} landing page blocked: {block_reason}")
         return client.cookies.get("csrf_gem_cookie", "")
 
     def fetch_listings(self) -> RawPortalPayload:
@@ -70,7 +88,7 @@ class GeMBidsConnector(BaseConnector):
         client = self._build_client()
         close_after = self._injected_client is None
         try:
-            csrf = self._init_csrf(client)
+            csrf_holder = [self._init_csrf(client)]
             ajax_headers = {
                 "X-Requested-With": "XMLHttpRequest",
                 "Referer": f"{self.base_url}{self.ALL_BIDS_PATH}",
@@ -78,6 +96,7 @@ class GeMBidsConnector(BaseConnector):
                 "Accept": "application/json, text/javascript, */*; q=0.01",
             }
             for term in self.search_terms:
+                seen_page_ids: set[str] = set()
                 for page in range(1, self.max_pages_per_term + 1):
                     postdata = {
                         "page": page,
@@ -90,19 +109,50 @@ class GeMBidsConnector(BaseConnector):
                             "sort": "Bid-Start-Date-Latest",
                         },
                     }
-                    resp = client.post(
-                        f"{self.base_url}{self.ALL_BIDS_DATA_PATH}",
-                        data={"payload": json.dumps(postdata), "csrf_bd_gem_nk": csrf},
-                        headers=ajax_headers,
+                    resp = request_with_retry(
+                        lambda pd=postdata: client.post(
+                            f"{self.base_url}{self.ALL_BIDS_DATA_PATH}",
+                            data={"payload": json.dumps(pd), "csrf_bd_gem_nk": csrf_holder[0]},
+                            headers=ajax_headers,
+                        ),
+                        source_code=self.source_code,
+                        max_retries=self.max_retries,
+                        backoff_seconds=self.retry_backoff_seconds,
+                        on_unauthorized=lambda: csrf_holder.__setitem__(0, self._init_csrf(client)),
                     )
-                    resp.raise_for_status()
-                    data = resp.json()
-                    page_docs = (
-                        data.get("response", {}).get("response", {}).get("docs", [])
-                    )
+                    if not resp.text.strip():
+                        raise ConnectorParseError(f"{self.source_code} returned empty JSON body on page {page}")
+                    try:
+                        data = resp.json()
+                    except ValueError as exc:
+                        block_reason = detect_block_or_error_page(resp.text)
+                        if block_reason:
+                            raise ConnectorBlockedError(f"{self.source_code} blocked: {block_reason}") from exc
+                        raise ConnectorParseError(f"{self.source_code} returned invalid JSON: {exc}") from exc
+
+                    if not isinstance(data, dict) or not isinstance(data.get("response"), dict):
+                        raise ConnectorParseError(f"{self.source_code} returned unexpected JSON envelope")
+                    inner = data["response"].get("response")
+                    if not isinstance(inner, dict) or "docs" not in inner:
+                        raise ConnectorParseError(f"{self.source_code} response missing 'docs' list")
+                    page_docs = inner.get("docs") or []
+                    if not isinstance(page_docs, list):
+                        raise ConnectorParseError(f"{self.source_code} 'docs' field is not a list")
                     if not page_docs:
                         break
-                    docs.extend(page_docs)
+                    new_count = 0
+                    for d in page_docs:
+                        if not isinstance(d, dict):
+                            continue
+                        bid_key = _first_str(d.get("b_bid_number")) or _first_str(d.get("id"))
+                        if bid_key and bid_key in seen_page_ids:
+                            continue
+                        if bid_key:
+                            seen_page_ids.add(bid_key)
+                        new_count += 1
+                        docs.append(d)
+                    if new_count == 0:
+                        break
         finally:
             if close_after:
                 client.close()

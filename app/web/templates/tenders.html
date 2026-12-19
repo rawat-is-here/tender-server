@@ -115,18 +115,28 @@
         </td>
         <td style="white-space:nowrap;">
           <div style="font-weight:600;">{{ r.closing_ist }}</div>
-          {% if r.days_left is not none %}
+          {% if r.previous_closing_ist %}
+          <div class="muted">Prev: {{ r.previous_closing_ist }}</div>
+          {% endif %}
+          {% if r.is_expired %}
+          <div class="muted">Expired</div>
+          {% elif r.days_left is not none %}
           <div class="muted">{{ r.days_left }} day(s) left</div>
           {% endif %}
         </td>
         <td>
-          {% if r.match_outcome in ['HIGH_MATCH', 'POSSIBLE_MATCH'] %}
+          {% if r.status == 'CANCELLED' %}
+          <span class="badge b-fail">CANCELLED</span>
+          {% elif r.match_outcome in ['HIGH_MATCH', 'POSSIBLE_MATCH'] %}
           <span class="badge b-high">MATCHED</span>
           {% else %}
           <span class="badge b-ignored">{{ r.match_outcome }}</span>
           {% if r.reason_summary %}
           <div class="muted" style="margin-top:5px;max-width:260px;">{{ r.reason_summary }}</div>
           {% endif %}
+          {% endif %}
+          {% if r.is_updated %}
+          <div style="margin-top:4px;"><span class="badge b-possible">UPDATED</span></div>
           {% endif %}
         </td>
         <td style="padding-right:20px;white-space:nowrap;">

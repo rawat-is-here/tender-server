@@ -12,11 +12,16 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.connectors.base import BaseConnector
 from app.connectors.registry import build_connector_for_source
-from app.db.models import Source
+from app.db.models import Source, SourceRun, utc_now
 from app.db.session import SessionLocal
 from app.ingestion.pipeline import PipelineSummary, run_source_poll
 from app.notifications.mailer import EmailSender, SmtpEmailSender
-from app.notifications.service import parse_recipients
+from app.notifications.service import parse_recipients, retry_failed_notifications
+from app.notifications.whatsapp import (
+    MetaCloudWhatsAppSender,
+    WhatsAppSender,
+    parse_whatsapp_recipients,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -33,12 +38,42 @@ def build_smtp_sender() -> SmtpEmailSender:
     )
 
 
+def build_whatsapp_sender() -> WhatsAppSender | None:
+    """Construct the WhatsApp Cloud API sender if enabled and configured."""
+    if not settings.whatsapp_enabled:
+        return None
+    if not settings.whatsapp_phone_number_id or not settings.whatsapp_access_token:
+        return None
+    return MetaCloudWhatsAppSender(
+        api_url=settings.whatsapp_api_url,
+        phone_number_id=settings.whatsapp_phone_number_id,
+        access_token=settings.whatsapp_access_token,
+        template_name=settings.whatsapp_template_name,
+    )
+
+
+def recover_stale_runs(db: Session, *, now: datetime | None = None) -> int:
+    """Mark leftover RUNNING SourceRun rows from an interrupted crash/restart as INTERRUPTED."""
+    finished_at = now or utc_now()
+    stale = db.scalars(select(SourceRun).where(SourceRun.status == "RUNNING")).all()
+    for run in stale:
+        run.status = "INTERRUPTED"
+        run.finished_at = finished_at
+        run.error_category = "INTERRUPTED"
+        run.error_message = "Process restarted while polling run was in progress."
+    if stale:
+        db.commit()
+    return len(stale)
+
+
 def run_all_sources_once(
     db: Session,
     *,
     email_sender: EmailSender,
     recipients: list[str],
     admin_recipients: list[str] | None = None,
+    whatsapp_sender: WhatsAppSender | None = None,
+    whatsapp_recipients: list[str] | None = None,
     max_pages_per_org: int = 3,
     connector_factory: Callable[[Source], BaseConnector] | None = None,
     now: datetime | None = None,
@@ -63,6 +98,8 @@ def run_all_sources_once(
                 email_sender=email_sender,
                 recipients=recipients,
                 admin_recipients=admin_recipients,
+                whatsapp_sender=whatsapp_sender,
+                whatsapp_recipients=whatsapp_recipients,
                 now=now,
             )
             summaries.append(summary)
@@ -72,6 +109,7 @@ def run_all_sources_once(
                 PipelineSummary(
                     source_code=source.code,
                     status="FAILED",
+                    error_category="UNKNOWN",
                     error_message=str(exc)[:1000],
                 )
             )
@@ -83,23 +121,38 @@ def poll_single_source_job(source_code: str) -> PipelineSummary | None:
     recipients = parse_recipients(settings.email_recipients)
     admin_recipients = parse_recipients(settings.admin_alert_emails)
     sender = build_smtp_sender()
+    wa_sender = build_whatsapp_sender()
+    wa_recipients = parse_whatsapp_recipients(settings.whatsapp_recipients) if wa_sender else []
 
-    with SessionLocal() as db:
-        source = db.scalar(select(Source).where(Source.code == source_code))
-        if source is None or not source.enabled:
-            return None
-        connector = build_connector_for_source(
-            source,
-            max_pages_per_org=settings.max_pages_per_org,
-        )
-        return run_source_poll(
-            db,
-            source=source,
-            connector=connector,
-            email_sender=sender,
-            recipients=recipients,
-            admin_recipients=admin_recipients,
-        )
+    try:
+        with SessionLocal() as db:
+            source = db.scalar(select(Source).where(Source.code == source_code))
+            if source is None or not source.enabled:
+                return None
+            connector = build_connector_for_source(
+                source,
+                max_pages_per_org=settings.max_pages_per_org,
+            )
+            summary = run_source_poll(
+                db,
+                source=source,
+                connector=connector,
+                email_sender=sender,
+                recipients=recipients,
+                admin_recipients=admin_recipients,
+                whatsapp_sender=wa_sender,
+                whatsapp_recipients=wa_recipients,
+            )
+            retry_failed_notifications(
+                db,
+                email_sender=sender,
+                whatsapp_sender=wa_sender,
+                limit=10,
+            )
+            return summary
+    except Exception:
+        logger.exception("Scheduled poll job crashed for source %s", source_code)
+        return None
 
 
 def daily_digest_job() -> int:
@@ -126,6 +179,7 @@ def build_scheduler(db: Session) -> BackgroundScheduler:
             replace_existing=True,
             max_instances=1,
             coalesce=True,
+            misfire_grace_time=300,
         )
 
     scheduler.add_job(
@@ -139,5 +193,6 @@ def build_scheduler(db: Session) -> BackgroundScheduler:
         replace_existing=True,
         max_instances=1,
         coalesce=True,
+        misfire_grace_time=300,
     )
     return scheduler

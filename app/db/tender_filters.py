@@ -314,6 +314,8 @@ def matches_alert_criteria(
     now: datetime | None = None,
 ) -> bool:
     """In-memory predicate evaluating whether a tender matches the saved Set Alert criteria."""
+    if (tender.original_tender_id or "").upper().startswith("GEM/") and "/R/" in (tender.original_tender_id or "").upper():
+        return False
     current_time = ensure_utc(now) or utc_now()
     if selected_websites is not None and not any(
         matches_website_entry(w, source_code, tender.authority) for w in selected_websites
@@ -390,6 +392,35 @@ def count_filtered_outcomes(
 ) -> dict[str, int]:
     """Return dynamic Matched and Ignored tender counts respecting all active filters."""
     current_time = ensure_utc(now) or utc_now()
+    include_terms = split_keywords(criteria.include_kw)
+    exclude_terms = split_keywords(criteria.exclude_kw)
+
+    if include_terms or exclude_terms:
+        # Single-pass query when keyword regex filters are active instead of scanning 2-3x
+        base_stmt, _ = _build_filtered_stmt(
+            selected_websites, replace(criteria, outcome="ALL"), current_time
+        )
+        rows = db.execute(
+            base_stmt.with_only_columns(Tender.title, Tender.match_outcome, Tender.closing_date)
+        ).all()
+        matched_count = 0
+        ignored_count = 0
+        for title, outcome, closing_dt in rows:
+            if exclude_terms and _find_matches(title, exclude_terms):
+                continue
+            if include_terms and not _find_matches(title, include_terms):
+                continue
+            closing_utc = ensure_utc(closing_dt)
+            is_expired = closing_utc is not None and closing_utc < current_time
+            if outcome in ("HIGH_MATCH", "POSSIBLE_MATCH"):
+                matched_count += 1
+            elif outcome == "IGNORED":
+                if criteria.include_expired and is_expired:
+                    matched_count += 1
+                elif not criteria.include_expired or not is_expired:
+                    ignored_count += 1
+        return {"MATCHED": matched_count, "IGNORED": ignored_count}
+
     _, matched_count, _ = paginate_filtered_tenders(
         db,
         selected_websites,

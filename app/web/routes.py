@@ -35,7 +35,7 @@ from app.db.websites_catalog import (
     get_selected_websites,
     resolve_display_website,
 )
-from app.ingestion.normalize import ensure_utc
+from app.ingestion.normalize import ensure_utc, sanitize_http_url
 from app.notifications.mailer import EmailSender, SmtpEmailSender
 from app.notifications.service import parse_recipients, validate_recipients
 from app.web.auth import (
@@ -99,11 +99,22 @@ def _build_tender_rows(
                 "original_tender_id": t.original_tender_id,
                 "reference_no": t.reference_no,
                 "title": t.title,
-                "official_url": t.official_url,
+                "official_url": sanitize_http_url(t.official_url, fallback="#"),
                 "publish_ist": _fmt_ist(t.publish_date),
                 "publish_label": "Starts" if (publish_utc is not None and publish_utc > now) else "Announced",
                 "closing_ist": _fmt_ist(t.closing_date),
+                "previous_closing_ist": _fmt_ist(t.previous_closing_date) if t.previous_closing_date else "",
                 "days_left": days_left,
+                "is_expired": closing_utc is not None and closing_utc < now,
+                "status": t.status or "ACTIVE",
+                "is_updated": bool(
+                    t.previous_closing_date is not None
+                    or (
+                        t.last_updated_at is not None
+                        and t.first_seen_at is not None
+                        and ensure_utc(t.last_updated_at) > ensure_utc(t.first_seen_at)  # type: ignore[operator]
+                    )
+                ),
                 "match_outcome": t.match_outcome,
                 "reason_summary": reasons.get("summary", ""),
                 "feedback": fb_map.get(t.id),
@@ -252,18 +263,24 @@ def onboarding_name_submit(
             },
             status_code=400,
         )
+    is_https = (
+        request.url.scheme == "https"
+        or (request.headers.get("x-forwarded-proto") or "").lower() == "https"
+    )
     resp = RedirectResponse(url="/onboarding/sites", status_code=303)
     resp.set_cookie(
         key=DISPLAY_NAME_COOKIE_NAME,
         value=create_name_cookie(cleaned),
         httponly=True,
         samesite="lax",
+        secure=is_https,
     )
     resp.set_cookie(
         key=SESSION_COOKIE_NAME,
         value=create_session_cookie(cleaned),
         httponly=True,
         samesite="lax",
+        secure=is_https,
         max_age=60 * 60 * 24,
     )
     return resp
@@ -889,13 +906,14 @@ def emails_sent_page(
                 "id": log.id,
                 "time_ist": _fmt_ist(log.sent_at or log.created_at),
                 "status": log.status,
+                "channel": log.channel or "EMAIL",
                 "alert_type": log.alert_type,
                 "alert_type_label": type_label,
                 "recipient": log.recipient,
                 "portal_label": portal_label,
                 "authority": tender.authority if tender is not None else None,
                 "tender_title": tender.title if tender is not None else None,
-                "official_url": tender.official_url if tender is not None else "",
+                "official_url": sanitize_http_url(tender.official_url, fallback="#") if tender is not None else "",
                 "original_tender_id": tender.original_tender_id if tender is not None else None,
                 "fallback_summary": (
                     f"{type_label} ({log.idempotency_key})" if tender is None else ""

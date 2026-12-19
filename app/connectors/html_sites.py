@@ -6,9 +6,18 @@ from urllib.parse import urljoin
 import httpx
 from bs4 import BeautifulSoup
 
-from app.connectors.base import BaseConnector, RawPortalPayload
+from app.connectors.base import (
+    BaseConnector,
+    ConnectorBlockedError,
+    ConnectorParseError,
+    RawPortalPayload,
+    detect_block_or_error_page,
+    request_with_retry,
+)
 from app.ingestion.dedup import IncomingTender
-from app.ingestion.normalize import clean_text
+from app.ingestion.normalize import clean_text, sanitize_http_url
+
+_MAX_XML_BYTES = 10 * 1024 * 1024
 
 
 def _build_os_trust_ssl_context() -> ssl.SSLContext:
@@ -41,10 +50,14 @@ class HtmlListingConnector(BaseConnector):
         authority_label: str,
         *,
         timeout_seconds: int = 25,
+        max_retries: int = 2,
+        retry_backoff_seconds: float = 0.0,
         client: httpx.Client | None = None,
     ) -> None:
         super().__init__(source_code=source_code, base_url=base_url, timeout_seconds=timeout_seconds)
         self.authority_label = authority_label
+        self.max_retries = max_retries
+        self.retry_backoff_seconds = retry_backoff_seconds
         self._injected_client = client
 
     def _build_client(self) -> httpx.Client:
@@ -64,8 +77,14 @@ class HtmlListingConnector(BaseConnector):
         client = self._build_client()
         close_after = self._injected_client is None
         try:
-            resp = client.get(self.base_url)
-            resp.raise_for_status()
+            resp = request_with_retry(
+                lambda: client.get(self.base_url),
+                source_code=self.source_code,
+                max_retries=self.max_retries,
+                backoff_seconds=self.retry_backoff_seconds,
+            )
+            if not resp.text.strip():
+                raise ConnectorParseError(f"{self.source_code} returned empty response body")
             return RawPortalPayload(
                 source_code=self.source_code,
                 items=[{"body": resp.text, "url": str(resp.url)}],
@@ -79,7 +98,7 @@ class HtmlListingConnector(BaseConnector):
         close_after = self._injected_client is None
         try:
             resp = client.get(self.base_url)
-            return resp.status_code == 200
+            return resp.status_code == 200 and detect_block_or_error_page(resp.text) is None
         except httpx.HTTPError:
             return False
         finally:
@@ -88,11 +107,15 @@ class HtmlListingConnector(BaseConnector):
 
     def parse_listings(self, payload: RawPortalPayload) -> list[IncomingTender]:
         if not payload.items or not isinstance(payload.items[0], dict):
-            return []
+            raise ConnectorParseError(f"{self.source_code} payload is empty")
         body = payload.items[0].get("body") or ""
-        page_url = payload.items[0].get("url") or self.base_url
+        page_url = sanitize_http_url(payload.items[0].get("url"), fallback=self.base_url)
         if not body.strip():
-            return []
+            raise ConnectorParseError(f"{self.source_code} returned empty HTML/XML body")
+
+        block_reason = detect_block_or_error_page(body)
+        if block_reason:
+            raise ConnectorBlockedError(f"{self.source_code} returned block/maintenance page: {block_reason}")
 
         if self.source_code == "bse_notices":
             return self._parse_bse_rss(body)
@@ -112,6 +135,12 @@ class HtmlListingConnector(BaseConnector):
             raise ValueError(f"No HTML parser implemented for {self.source_code}")
         return fn(soup, page_url)
 
+    def _safe_href(self, raw_href: str | None, page_url: str) -> str:
+        if not raw_href:
+            return page_url
+        joined = urljoin(page_url, raw_href.strip())
+        return sanitize_http_url(joined, fallback=page_url)
+
     def _dedup_items(self, items: list[IncomingTender]) -> list[IncomingTender]:
         seen: set[str] = set()
         unique: list[IncomingTender] = []
@@ -122,11 +151,15 @@ class HtmlListingConnector(BaseConnector):
             unique.append(item)
         return unique
 
-    def _parse_seci(self, soup: BeautifulSoup, page_url: str) -> list[IncomingTender]:
-        out: list[IncomingTender] = []
+    def _require_table(self, soup: BeautifulSoup):
         table = soup.find("table")
         if table is None:
-            return out
+            raise ConnectorParseError(f"{self.source_code}: expected tender <table> not found in HTML")
+        return table
+
+    def _parse_seci(self, soup: BeautifulSoup, page_url: str) -> list[IncomingTender]:
+        out: list[IncomingTender] = []
+        table = self._require_table(soup)
         for tr in table.find_all("tr")[1:]:
             tds = tr.find_all("td")
             if len(tds) < 7:
@@ -139,7 +172,7 @@ class HtmlListingConnector(BaseConnector):
             pub_date = clean_text(tds[5].get_text(" ", strip=True))
             close_date = clean_text(tds[6].get_text(" ", strip=True))
             link_el = tr.find("a", href=True)
-            href = urljoin(page_url, link_el["href"]) if link_el else page_url
+            href = self._safe_href(link_el["href"] if link_el else None, page_url)
             if not tender_id or not title:
                 continue
             out.append(
@@ -157,9 +190,7 @@ class HtmlListingConnector(BaseConnector):
 
     def _parse_dfccil(self, soup: BeautifulSoup, page_url: str) -> list[IncomingTender]:
         out: list[IncomingTender] = []
-        table = soup.find("table")
-        if table is None:
-            return out
+        table = self._require_table(soup)
         for tr in table.find_all("tr")[1:]:
             tds = tr.find_all("td")
             if len(tds) < 4:
@@ -168,11 +199,11 @@ class HtmlListingConnector(BaseConnector):
             desc = clean_text(tds[2].get_text(" ", strip=True))
             due_date = clean_text(tds[3].get_text(" ", strip=True))
             link_el = tr.find("a", href=True)
-            href = urljoin(page_url, link_el["href"]) if link_el else page_url
+            href = self._safe_href(link_el["href"] if link_el else None, page_url)
             title = desc or tender_name
             if not title:
                 continue
-            tid = tender_name or _stable_id("DFCCIL", title, due_date)
+            tid = tender_name or _stable_id("DFCCIL", title, href if href != page_url else "")
             out.append(
                 IncomingTender(
                     original_tender_id=tid,
@@ -187,9 +218,7 @@ class HtmlListingConnector(BaseConnector):
 
     def _parse_nmcg(self, soup: BeautifulSoup, page_url: str) -> list[IncomingTender]:
         out: list[IncomingTender] = []
-        table = soup.find("table")
-        if table is None:
-            return out
+        table = self._require_table(soup)
         for tr in table.find_all("tr")[1:]:
             tds = tr.find_all("td")
             if len(tds) < 4:
@@ -198,7 +227,7 @@ class HtmlListingConnector(BaseConnector):
             pub_date = clean_text(tds[2].get_text(" ", strip=True))
             expiry_date = clean_text(tds[3].get_text(" ", strip=True))
             link_el = tr.find("a", href=True)
-            href = urljoin(page_url, link_el["href"]) if link_el else page_url
+            href = self._safe_href(link_el["href"] if link_el else None, page_url)
             if not subject:
                 continue
             tid = _stable_id("NMCG", subject, href)
@@ -216,9 +245,7 @@ class HtmlListingConnector(BaseConnector):
 
     def _parse_upeida_web(self, soup: BeautifulSoup, page_url: str) -> list[IncomingTender]:
         out: list[IncomingTender] = []
-        table = soup.find("table")
-        if table is None:
-            return out
+        table = self._require_table(soup)
         for tr in table.find_all("tr")[1:]:
             tds = tr.find_all("td")
             if len(tds) < 3:
@@ -226,7 +253,7 @@ class HtmlListingConnector(BaseConnector):
             subject = clean_text(tds[1].get_text(" ", strip=True))
             uploaded_date = clean_text(tds[2].get_text(" ", strip=True))
             link_el = tr.find("a", href=True)
-            href = urljoin(page_url, link_el["href"]) if link_el else page_url
+            href = self._safe_href(link_el["href"] if link_el else None, page_url)
             if not subject:
                 continue
             tid = _stable_id("UPEIDA_WEB", subject, uploaded_date)
@@ -242,12 +269,15 @@ class HtmlListingConnector(BaseConnector):
         return self._dedup_items(out)
 
     def _parse_recpdcl(self, soup: BeautifulSoup, page_url: str) -> list[IncomingTender]:
+        anchors = soup.find_all("a", href=True)
+        if not anchors:
+            raise ConnectorParseError(f"{self.source_code}: no links found in HTML page")
         out: list[IncomingTender] = []
-        for a in soup.find_all("a", href=True):
+        for a in anchors:
             href_raw = a["href"].strip()
             if "assets/data/tenders/" not in href_raw.lower() or href_raw.rstrip("/").endswith("#"):
                 continue
-            href = urljoin(page_url, href_raw)
+            href = self._safe_href(href_raw, page_url)
             tr = a.find_parent("tr")
             link_txt = clean_text(a.get_text(" ", strip=True))
             if tr is not None:
@@ -269,46 +299,18 @@ class HtmlListingConnector(BaseConnector):
             )
         return self._dedup_items(out)
 
-    def _parse_nhidcl(self, soup: BeautifulSoup, page_url: str) -> list[IncomingTender]:
-        out: list[IncomingTender] = []
-        table = soup.find("table")
-        if table is None:
-            return out
-        for tr in table.find_all("tr")[1:]:
-            tds = tr.find_all("td")
-            if len(tds) < 5:
-                continue
-            title = clean_text(tds[1].get_text(" ", strip=True))
-            state = clean_text(tds[2].get_text(" ", strip=True))
-            due_date = clean_text(tds[3].get_text(" ", strip=True))
-            tender_id = clean_text(tds[4].get_text(" ", strip=True))
-            link_el = tr.find("a", href=True)
-            href = urljoin(page_url, link_el["href"]) if link_el else page_url
-            if not title:
-                continue
-            tid = tender_id or _stable_id("NHIDCL", title, due_date)
-            authority = f"NHIDCL ({state})" if state else self.authority_label
-            out.append(
-                IncomingTender(
-                    original_tender_id=tid,
-                    title=title,
-                    official_url=href,
-                    reference_no=tender_id or None,
-                    authority=authority,
-                    raw_closing_date=due_date or None,
-                )
-            )
-        return self._dedup_items(out)
-
     def _parse_pfccl(self, soup: BeautifulSoup, page_url: str) -> list[IncomingTender]:
+        anchors = soup.find_all("a", href=True)
+        if not anchors:
+            raise ConnectorParseError(f"{self.source_code}: no links found in HTML page")
         out: list[IncomingTender] = []
-        for a in soup.find_all("a", href=True):
+        for a in anchors:
             href_raw = a["href"].strip()
             if not any(seg in href_raw.lower() for seg in ("download/", "downloads/")):
                 continue
             if "annual-report" in href_raw.lower() or "annual-return" in href_raw.lower():
                 continue
-            href = urljoin(page_url, href_raw)
+            href = self._safe_href(href_raw, page_url)
             link_txt = clean_text(a.get_text(" ", strip=True))
             tr = a.find_parent("tr")
             row_txt = clean_text(tr.get_text(" ", strip=True)) if tr is not None else link_txt
@@ -328,9 +330,7 @@ class HtmlListingConnector(BaseConnector):
 
     def _parse_nhidcl(self, soup: BeautifulSoup, page_url: str) -> list[IncomingTender]:
         out: list[IncomingTender] = []
-        table = soup.find("table")
-        if table is None:
-            return out
+        table = self._require_table(soup)
         for tr in table.find_all("tr")[1:]:
             tds = tr.find_all("td")
             if len(tds) < 5:
@@ -340,10 +340,10 @@ class HtmlListingConnector(BaseConnector):
             due_date = clean_text(tds[3].get_text(" ", strip=True))
             tender_id = clean_text(tds[4].get_text(" ", strip=True))
             link_el = tr.find("a", href=True)
-            href = urljoin(page_url, link_el["href"]) if link_el else page_url
+            href = self._safe_href(link_el["href"] if link_el else None, page_url)
             if not title:
                 continue
-            tid = tender_id or _stable_id("NHIDCL", title, due_date)
+            tid = tender_id or _stable_id("NHIDCL", title, href if href != page_url else "")
             authority = f"NHIDCL ({state})" if state else self.authority_label
             out.append(
                 IncomingTender(
@@ -358,14 +358,18 @@ class HtmlListingConnector(BaseConnector):
         return self._dedup_items(out)
 
     def _parse_bse_rss(self, xml_body: str) -> list[IncomingTender]:
+        if len(xml_body.encode("utf-8", errors="ignore")) > _MAX_XML_BYTES:
+            raise ConnectorParseError(f"{self.source_code}: RSS XML exceeded size limit")
         out: list[IncomingTender] = []
         try:
             root = ET.fromstring(xml_body)
-        except ET.ParseError:
-            return out
+        except ET.ParseError as exc:
+            raise ConnectorParseError(f"{self.source_code}: invalid RSS XML: {exc}") from exc
+        if root.tag.lower() not in ("rss", "feed") and root.find(".//channel") is None:
+            raise ConnectorParseError(f"{self.source_code}: unexpected XML root <{root.tag}>")
         for item in root.findall(".//item"):
             title = clean_text(item.findtext("title"))
-            link = clean_text(item.findtext("link")) or self.base_url
+            link = sanitize_http_url(item.findtext("link"), fallback=self.base_url)
             pub_date = clean_text(item.findtext("pubDate"))
             guid = clean_text(item.findtext("guid")) or _stable_id("BSE", title, link)
             if not title:

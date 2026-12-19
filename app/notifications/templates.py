@@ -4,7 +4,7 @@ from html import escape
 from zoneinfo import ZoneInfo
 
 from app.db.models import Source, Tender
-from app.ingestion.normalize import ensure_utc
+from app.ingestion.normalize import ensure_utc, sanitize_http_url
 
 IST = ZoneInfo("Asia/Kolkata")
 
@@ -30,10 +30,9 @@ def render_instant_alert(
     is_updated: bool = False,
     changed_fields: list[str] | None = None,
 ) -> RenderedEmail:
-    """Render subject, plain-text, and HTML bodies for a HIGH_MATCH or UPDATED tender."""
+    """Render subject, plain-text, and HTML bodies for a HIGH_MATCH, POSSIBLE_MATCH, or UPDATED tender."""
     reasons = tender.match_reasons if isinstance(tender.match_reasons, dict) else {}
     days_left = reasons.get("days_left")
-    urgent = bool(reasons.get("urgent"))
     why = reasons.get("summary") or "Matched configured Smart Checks"
 
     authority = tender.authority or "Unknown Authority"
@@ -41,15 +40,30 @@ def render_instant_alert(
     short_title = tender.title if len(tender.title) <= 85 else tender.title[:82] + "..."
     closing_str = _fmt_ist(tender.closing_date, tender.raw_closing_date)
     publish_str = _fmt_ist(tender.publish_date, tender.raw_publish_date)
+    safe_url = sanitize_http_url(tender.official_url, fallback="#")
+    fields = changed_fields or []
 
+    closing_utc = ensure_utc(tender.closing_date)
+    prev_utc = ensure_utc(tender.previous_closing_date)
+    deadline_note = ""
     if is_updated:
-        tag = "[UPDATED DEADLINE]" if "closing_date" in (changed_fields or []) else "[UPDATED TENDER]"
-    elif urgent:
-        tag = "[URGENT TENDER]"
+        if "status" in fields and (tender.status or "").upper() == "CANCELLED":
+            tag = "[CANCELLED TENDER]"
+        elif "status" in fields and (tender.status or "").upper() == "REOPENED":
+            tag = "[REOPENED TENDER]"
+        elif "closing_date" in fields:
+            tag = "[UPDATED DEADLINE]"
+            if prev_utc and closing_utc:
+                if closing_utc > prev_utc:
+                    deadline_note = " — Deadline Extended"
+                elif closing_utc < prev_utc:
+                    deadline_note = " — Deadline Reduced"
+        else:
+            tag = "[UPDATED TENDER]"
     else:
         tag = "[NEW TENDER]"
 
-    subject = f"{tag} {short_auth} — {short_title} (Closes: {closing_str})"
+    subject = f"{tag}{deadline_note} {short_auth} — {short_title} (Closes: {closing_str})"
     days_note = f" ({days_left} days left)" if days_left is not None else ""
 
     deadline_line = f"{closing_str}{days_note}"
@@ -57,28 +71,41 @@ def render_instant_alert(
         prev_str = _fmt_ist(tender.previous_closing_date)
         deadline_line = f"{closing_str}{days_note} (previously: {prev_str})"
 
+    changes_line = ", ".join(fields) if fields else "N/A"
     text_lines = [
-        f"{tag} {short_auth}",
+        f"{tag}{deadline_note} {short_auth}",
         "",
         f"Title:        {tender.title}",
         f"Authority:    {authority}",
         f"Portal:       {source_name}",
         f"Tender ID:    {tender.original_tender_id}",
         f"Ref No:       {tender.reference_no or 'N/A'}",
+        f"Status:       {tender.status or 'ACTIVE'}",
         f"Published:    {publish_str}",
         f"Closing Date: {deadline_line}",
         f"Why matched:  {why}",
-        f"Official URL: {tender.official_url}",
+        f"Official URL: {safe_url}",
     ]
+    if is_updated and fields:
+        text_lines.insert(-1, f"Changed:      {changes_line}")
     text_body = "\n".join(text_lines)
 
-    badge_color = "#b45309" if is_updated else ("#b91c1c" if urgent else "#1d4ed8")
+    badge_color = (
+        "#991b1b"
+        if tag == "[CANCELLED TENDER]"
+        else ("#b45309" if is_updated else "#1d4ed8")
+    )
+    changed_row = (
+        f"<tr><td style='padding:6px 0;color:#6b7280;'>Changed Fields</td><td style='padding:6px 0;'>{escape(changes_line)}</td></tr>"
+        if is_updated and fields
+        else ""
+    )
     html_body = f"""<!doctype html>
 <html>
 <body style="font-family:Segoe UI,Arial,sans-serif;color:#1f2937;line-height:1.5;max-width:680px;margin:0 auto;padding:16px;">
   <div style="border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;">
     <div style="background:{badge_color};color:#ffffff;padding:12px 18px;font-weight:600;font-size:15px;">
-      {escape(tag)} {escape(short_auth)}
+      {escape(tag)}{escape(deadline_note)} {escape(short_auth)}
     </div>
     <div style="padding:18px;">
       <h2 style="margin:0 0 12px 0;font-size:17px;color:#111827;">{escape(tender.title)}</h2>
@@ -89,10 +116,11 @@ def render_instant_alert(
         <tr><td style="padding:6px 0;color:#6b7280;">Reference No</td><td style="padding:6px 0;">{escape(tender.reference_no or 'N/A')}</td></tr>
         <tr><td style="padding:6px 0;color:#6b7280;">Published</td><td style="padding:6px 0;">{escape(publish_str)}</td></tr>
         <tr><td style="padding:6px 0;color:#6b7280;">Closing Date</td><td style="padding:6px 0;font-weight:600;color:#111827;">{escape(deadline_line)}</td></tr>
+        {changed_row}
         <tr><td style="padding:6px 0;color:#6b7280;">Why It Matched</td><td style="padding:6px 0;">{escape(why)}</td></tr>
       </table>
       <div style="margin-top:18px;">
-        <a href="{escape(tender.official_url, quote=True)}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:6px;font-weight:600;font-size:14px;">
+        <a href="{escape(safe_url, quote=True)}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:6px;font-weight:600;font-size:14px;">
           Open Official Portal Page &rarr;
         </a>
       </div>
@@ -114,6 +142,7 @@ def render_deadline_reminder(
     short_title = tender.title if len(tender.title) <= 85 else tender.title[:82] + "..."
     closing_str = _fmt_ist(tender.closing_date, tender.raw_closing_date)
     day_word = "day" if days_left == 1 else "days"
+    safe_url = sanitize_http_url(tender.official_url, fallback="#")
     subject = (
         f"[DEADLINE REMINDER - {days_left} {day_word.upper()}] "
         f"{short_auth} — {short_title} (Closes: {closing_str})"
@@ -128,7 +157,7 @@ def render_deadline_reminder(
             f"Portal:       {source_name}",
             f"Tender ID:    {tender.original_tender_id}",
             f"Closing Date: {closing_str}",
-            f"Official URL: {tender.official_url}",
+            f"Official URL: {safe_url}",
         ]
     )
 
@@ -149,7 +178,7 @@ def render_deadline_reminder(
         <tr><td style="padding:6px 0;color:#6b7280;">Closing Date</td><td style="font-weight:600;">{escape(closing_str)}</td></tr>
       </table>
       <div style="margin-top:18px;">
-        <a href="{escape(tender.official_url, quote=True)}" style="display:inline-block;background:{banner_bg};color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:6px;font-weight:600;font-size:14px;">
+        <a href="{escape(safe_url, quote=True)}" style="display:inline-block;background:{banner_bg};color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:6px;font-weight:600;font-size:14px;">
           Open Official Portal Page &rarr;
         </a>
       </div>
@@ -195,11 +224,12 @@ def render_daily_digest(
             return f"<p style='color:#6b7280;font-size:14px;'>{escape(empty_msg)}</p>"
         rows = []
         for t, src in entries:
+            safe_url = sanitize_http_url(t.official_url, fallback="#")
             rows.append(
                 f"<tr>"
                 f"<td style='padding:8px;border-bottom:1px solid #e5e7eb;'>{escape(src)}</td>"
                 f"<td style='padding:8px;border-bottom:1px solid #e5e7eb;'>{escape(t.authority or 'Unknown')}</td>"
-                f"<td style='padding:8px;border-bottom:1px solid #e5e7eb;'><a href='{escape(t.official_url, quote=True)}'>{escape(t.title)}</a></td>"
+                f"<td style='padding:8px;border-bottom:1px solid #e5e7eb;'><a href='{escape(safe_url, quote=True)}'>{escape(t.title)}</a></td>"
                 f"<td style='padding:8px;border-bottom:1px solid #e5e7eb;white-space:nowrap;'>{escape(_fmt_ist(t.closing_date, t.raw_closing_date))}</td>"
                 f"</tr>"
             )
@@ -265,63 +295,6 @@ def render_source_error(source: Source, error_message: str) -> RenderedEmail:
     return RenderedEmail(subject=subject, text_body=text_body, html_body=html_body)
 
 
-def render_deadline_reminder(
-    tender: Tender,
-    source_name: str,
-    days_left: int,
-) -> RenderedEmail:
-    """Render a 7/3/1-day deadline reminder email for a shortlisted or high-match tender."""
-    authority = tender.authority or "Unknown Authority"
-    short_auth = authority.split("||")[0].strip()
-    short_title = tender.title if len(tender.title) <= 85 else tender.title[:82] + "..."
-    closing_str = _fmt_ist(tender.closing_date, tender.raw_closing_date)
-    day_word = "day" if days_left == 1 else "days"
-    subject = (
-        f"[DEADLINE REMINDER - {days_left} {day_word.upper()}] "
-        f"{short_auth} — {short_title} (Closes: {closing_str})"
-    )
-
-    text_body = "\n".join(
-        [
-            f"Deadline Reminder: {days_left} {day_word} remaining",
-            "",
-            f"Title:        {tender.title}",
-            f"Authority:    {authority}",
-            f"Portal:       {source_name}",
-            f"Tender ID:    {tender.original_tender_id}",
-            f"Closing Date: {closing_str}",
-            f"Official URL: {tender.official_url}",
-        ]
-    )
-
-    banner_bg = "#b91c1c" if days_left <= 1 else ("#b45309" if days_left <= 3 else "#1d4ed8")
-    html_body = f"""<!doctype html>
-<html>
-<body style="font-family:Segoe UI,Arial,sans-serif;color:#1f2937;max-width:680px;margin:0 auto;padding:16px;">
-  <div style="border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;">
-    <div style="background:{banner_bg};color:#ffffff;padding:12px 18px;font-weight:600;font-size:15px;">
-      [DEADLINE REMINDER] {days_left} {escape(day_word)} left &mdash; {escape(short_auth)}
-    </div>
-    <div style="padding:18px;">
-      <h2 style="margin:0 0 12px 0;font-size:17px;color:#111827;">{escape(tender.title)}</h2>
-      <table style="width:100%;border-collapse:collapse;font-size:14px;">
-        <tr><td style="padding:6px 0;color:#6b7280;width:140px;">Authority</td><td>{escape(authority)}</td></tr>
-        <tr><td style="padding:6px 0;color:#6b7280;">Portal</td><td>{escape(source_name)}</td></tr>
-        <tr><td style="padding:6px 0;color:#6b7280;">Tender ID</td><td><code>{escape(tender.original_tender_id)}</code></td></tr>
-        <tr><td style="padding:6px 0;color:#6b7280;">Closing Date</td><td style="font-weight:600;">{escape(closing_str)}</td></tr>
-      </table>
-      <div style="margin-top:18px;">
-        <a href="{escape(tender.official_url, quote=True)}" style="display:inline-block;background:{banner_bg};color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:6px;font-weight:600;font-size:14px;">
-          Open Official Portal Page &rarr;
-        </a>
-      </div>
-    </div>
-  </div>
-</body>
-</html>"""
-    return RenderedEmail(subject=subject, text_body=text_body, html_body=html_body)
-
-
 def render_filtered_alert_email(
     date_label: str,
     tenders: list[tuple[Tender, str]],
@@ -342,12 +315,13 @@ def render_filtered_alert_email(
     rows_html = []
     for t, portal_name in tenders:
         closing_str = _fmt_ist(t.closing_date, t.raw_closing_date)
+        safe_url = sanitize_http_url(t.official_url, fallback="#")
         amt_str = f"₹{int(t.estimated_value):,}" if t.estimated_value is not None and t.estimated_value.is_integer() else (f"₹{t.estimated_value:,.2f}" if t.estimated_value is not None else "-")
         rows_html.append(
             f"<tr>"
             f"<td style='padding:8px;border-bottom:1px solid #e5e7eb;'>{escape(portal_name)}</td>"
             f"<td style='padding:8px;border-bottom:1px solid #e5e7eb;'>{escape(t.authority or 'Unknown')}</td>"
-            f"<td style='padding:8px;border-bottom:1px solid #e5e7eb;'><a href='{escape(t.official_url, quote=True)}'>{escape(t.title)}</a></td>"
+            f"<td style='padding:8px;border-bottom:1px solid #e5e7eb;'><a href='{escape(safe_url, quote=True)}'>{escape(t.title)}</a></td>"
             f"<td style='padding:8px;border-bottom:1px solid #e5e7eb;white-space:nowrap;'>{escape(closing_str)}</td>"
             f"<td style='padding:8px;border-bottom:1px solid #e5e7eb;white-space:nowrap;'>{escape(amt_str)}</td>"
             f"<td style='padding:8px;border-bottom:1px solid #e5e7eb;white-space:nowrap;'>{escape(t.original_tender_id)}</td>"

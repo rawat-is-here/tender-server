@@ -325,15 +325,17 @@ def _extract_budget_from_text(text: str) -> tuple[int, str] | None:
         # Delta statements ("increased/reduced by ...") must be handled in Tier 3, not as absolute totals.
         if _DELTA_INCREASE_RE.search(line) or _DELTA_DECREASE_RE.search(line) or _QTY_CHANGE_RE.search(line):
             continue
-        # Guard: skip lines that are actually Tender Fee or EMD unless budget keyword appears first
+        # Guard: if Tender Fee or EMD appears before budget keyword on the same line,
+        # extract only from the budget segment onward instead of skipping or picking EMD.
+        search_segment = line
         if _NON_BUDGET_FEE_RE.search(line):
             budget_pos = _BUDGET_KEYWORDS_RE.search(line).start()  # type: ignore[union-attr]
             fee_pos = _NON_BUDGET_FEE_RE.search(line).start()  # type: ignore[union-attr]
             if fee_pos < budget_pos:
-                continue
-        amount = _extract_amount_from_snippet(line)
+                search_segment = line[budget_pos:]
+        amount = _extract_amount_from_snippet(search_segment)
         if amount is not None and amount > 100:
-            return amount, line[:240]
+            return amount, search_segment[:240]
     return None
 
 

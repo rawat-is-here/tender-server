@@ -24,6 +24,13 @@ class Settings(BaseSettings):
     email_recipients: str = ""
     admin_alert_emails: str = ""
 
+    whatsapp_enabled: bool = False
+    whatsapp_api_url: str = "https://graph.facebook.com/v20.0"
+    whatsapp_phone_number_id: str = ""
+    whatsapp_access_token: str = ""
+    whatsapp_recipients: str = ""
+    whatsapp_template_name: str = ""
+
     timezone: str = "Asia/Kolkata"
     daily_digest_hour: int = 9
     daily_digest_minute: int = 0
