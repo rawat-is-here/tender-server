@@ -103,7 +103,8 @@ class GePNICConnector(BaseConnector):
         )
         body = resp.text.strip()
         if not body:
-            raise ConnectorParseError(f"{self.source_code} returned empty response for org '{org_name}'")
+            # GePNIC 2X returns HTTP 200 with an empty body when an org has 0 active tenders.
+            return {"frontEndLatestActiveTendersList": []}
         block_reason = detect_block_or_error_page(body)
         if block_reason and "frontEndLatestActiveTendersList" not in body:
             raise ConnectorParseError(f"{self.source_code} returned error/block page for '{org_name}': {block_reason}")
