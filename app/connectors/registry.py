@@ -49,7 +49,7 @@ def build_connector_for_source(
         )
     if source.code == "gem":
         terms = list(source.target_organisations or []) or None
-        pages = max_pages_per_org if terms else max(max_pages_per_org, 5)
+        pages = max_pages_per_org if terms else max(max_pages_per_org, 10)
         return GeMBidsConnector(
             source_code=source.code,
             base_url=source.base_url,

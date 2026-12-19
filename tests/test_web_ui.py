@@ -870,7 +870,21 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
         ),
         now=now - timedelta(minutes=30),
     )
-    # GeM Reverse Auction with future start date displays "Starts:" instead of "Announced:"
+    # Regular GeM bid with future start date displays "Starts:" instead of "Announced:"
+    upsert_tender(
+        db_session,
+        gem_src,
+        IncomingTender(
+            original_tender_id="GEM/2026/B/8419999",
+            title="Highway Lighting Supply Package",
+            official_url="https://bidplus.gem.gov.in/showbidDocument/8419999",
+            authority="GeM Buyer",
+            raw_publish_date=(now + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            raw_closing_date="25-Dec-2026 05:00 PM",
+        ),
+        now=now - timedelta(minutes=10),
+    )
+    # Any previously stored GeM Reverse Bid (GEM/.../R/...) must stay hidden from Tenders Feed and Notification Center
     upsert_tender(
         db_session,
         gem_src,
@@ -894,6 +908,8 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
         client = TestClient(app, cookies=_session_cookies("Neeraj Sehra"))
         dash = client.get("/")
         assert dash.status_code == 200
+        assert "GEM/2026/B/8419999" in dash.text
+        assert "GEM/2026/R/791958" not in dash.text
         # Bell icon is to the left of user's name in .nav-right
         pos_bell = dash.text.index('href="/notifications"')
         pos_user = dash.text.index('class="user-pill"')
@@ -911,16 +927,18 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
         assert "<th>Amount</th>" in notif.text
         assert "2026_CEPWD_608494_11" in notif.text
         assert "2026_CEAGR_1220765_1" in notif.text
-        assert "GEM/2026/R/791958" in notif.text
+        assert "GEM/2026/B/8419999" in notif.text
+        assert "GEM/2026/R/791958" not in notif.text
         assert "Starts:" in notif.text
         assert "2026_CEPWD_OLD_18H" not in notif.text
         assert "2026_CEPWD_SLIDE_OLD" not in notif.text
 
-        # Last 1 hour shows only the 30-min-old UP tender & 10-min-old GeM tender
+        # Last 1 hour shows only the 30-min-old UP tender & 10-min-old GeM regular bid
         notif_1h = client.get("/notifications?hours=1")
         assert notif_1h.status_code == 200
         assert "2026_CEAGR_1220765_1" in notif_1h.text
-        assert "GEM/2026/R/791958" in notif_1h.text
+        assert "GEM/2026/B/8419999" in notif_1h.text
+        assert "GEM/2026/R/791958" not in notif_1h.text
         assert "2026_CEPWD_608494_11" not in notif_1h.text
         assert "2026_CEPWD_SLIDE_OLD" not in notif_1h.text
 

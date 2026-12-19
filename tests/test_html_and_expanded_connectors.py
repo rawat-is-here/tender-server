@@ -103,8 +103,10 @@ def test_gem_and_nmdc_connectors_parse_saved_fixtures(db_session: Session) -> No
         ),
     )
     gem_items = gem_conn.parse_listings(gem_conn.fetch_listings())
-    assert len(gem_items) == 10
-    assert gem_items[0].original_tender_id.startswith("GEM/")
+    # gem_sample.json has 8 Reverse Bids (GEM/.../R/..., b_bid_type=2) and 2 regular Bids (GEM/.../B/...)
+    assert len(gem_items) == 2
+    assert all(item.original_tender_id.startswith("GEM/2026/B/") for item in gem_items)
+    assert all("/R/" not in item.original_tender_id for item in gem_items)
     assert gem_items[0].official_url.startswith("https://bidplus.gem.gov.in/showbidDocument/")
 
     nmdc_data = json.loads((FIXTURES_DIR / "nmdc_sample.json").read_text(encoding="utf-8"))

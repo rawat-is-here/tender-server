@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy import and_, false, func, or_, select
 from sqlalchemy.orm import Session
+from sqlalchemy.sql.elements import ColumnElement
 
 from app.config import settings
 from app.db.models import AppSetting, Source, Tender, utc_now
@@ -124,13 +125,22 @@ def format_inr(amount: float | None) -> str:
     return f"₹{amount:,.2f}"
 
 
+def non_reverse_bid_filter() -> ColumnElement[bool]:
+    """Exclude GeM Reverse Bidding (GEM/.../R/...) entries from feeds and notifications."""
+    return ~Tender.original_tender_id.ilike("GEM/%/R/%")
+
+
 def _build_filtered_stmt(
     selected_websites: list[WebsiteEntry] | None,
     criteria: TenderFilterCriteria,
     current_time: datetime,
 ):
     """Build the SQLAlchemy Select statement for filtered tenders and return (stmt, expiry_error)."""
-    stmt = select(Tender, Source.code).join(Source, Tender.source_id == Source.id)
+    stmt = (
+        select(Tender, Source.code)
+        .join(Source, Tender.source_id == Source.id)
+        .where(non_reverse_bid_filter())
+    )
     if selected_websites is not None:
         selected_slug_set = {w.slug for w in selected_websites}
         selected_source_codes = {code for w in selected_websites for code in w.source_codes}

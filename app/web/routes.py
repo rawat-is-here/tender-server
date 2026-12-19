@@ -18,6 +18,7 @@ from app.db.tender_filters import (
     TenderFilterCriteria,
     format_inr,
     get_alert_config,
+    non_reverse_bid_filter,
     paginate_filtered_tenders,
     parse_ist_date,
     parse_optional_int,
@@ -356,7 +357,7 @@ def tenders_page(
 ) -> HTMLResponse:
     now = utc_now()
     selected_websites = get_selected_websites(db)
-    base_scope = build_website_sql_filter(selected_websites)
+    base_scope = build_website_sql_filter(selected_websites) & non_reverse_bid_filter()
 
     raw_authorities = db.scalars(
         select(Tender.authority)
@@ -653,6 +654,7 @@ def notifications_center_page(
             select(Tender, Source.code)
             .join(Source, Tender.source_id == Source.id)
             .where(
+                non_reverse_bid_filter(),
                 Tender.first_seen_at >= cutoff,
                 or_(Tender.publish_date.is_(None), Tender.publish_date >= cutoff),
             )

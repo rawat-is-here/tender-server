@@ -119,6 +119,9 @@ class GeMBidsConnector(BaseConnector):
             title = _first_str(doc.get("bd_category_name")) or _first_str(doc.get("b_category_name"))
             if not bid_no or not title or bid_no in seen:
                 continue
+            bid_type = _first_str(doc.get("b_bid_type"))
+            if bid_type == "2" or "/R/" in bid_no.upper():
+                continue
             seen.add(bid_no)
 
             bid_id = _first_str(doc.get("b_id")) or _first_str(doc.get("id"))
