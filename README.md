@@ -1,6 +1,6 @@
 # PNC Tender Portal — Tender Notifier Lite
 
-Internal tender discovery, filtering, and instant alerting platform built for **PNC Infratech Limited**.  
+Internal tender discovery, filtering, and instant alerting platform built for **PNC Infratech Pvt. Ltd.**.  
 It continuously monitors **25 Indian public procurement portals** (22 automated across 16 live sources every 5 minutes + 3 CAPTCHA/login-gated manual portals) and sends instant email alerts whenever new tenders or title/deadline updates match configured criteria.
 
 ---

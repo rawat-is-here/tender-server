@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "tender-notifier-lite"
 version = "0.1.0"
-description = "Ministry & portal tender notifier with smart checks for PNC Infratech Limited"
+description = "Ministry & portal tender notifier with smart checks for PNC Infratech Pvt. Ltd."
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0",
