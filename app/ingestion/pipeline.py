@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.connectors.base import BaseConnector
 from app.db.models import NotificationLog, Source, SourceRun, utc_now
 from app.db.tender_filters import get_alert_config, matches_alert_criteria
+from app.db.websites_catalog import WEBSITES_CATALOG
 from app.ingestion.dedup import UpsertAction, upsert_tender
 from app.ingestion.normalize import ensure_utc
 from app.notifications.mailer import EmailSender
@@ -42,17 +43,17 @@ def run_source_poll(
 ) -> PipelineSummary:
     """Fetch, deduplicate, evaluate, and alert for a single procurement source."""
     current_time = ensure_utc(now) or utc_now()
-    run = SourceRun(source_id=source.id, started_at=current_time, status="RUNNING")
-    db.add(run)
-    db.flush()
-
     summary = PipelineSummary(source_code=source.code, status="RUNNING")
     is_subsequent_poll = source.last_success_at is not None
     fresh_publish_cutoff = current_time - timedelta(hours=24)
 
     try:
+        # Perform network fetch/parse BEFORE opening a SQLite write transaction.
         raw_payload = connector.fetch_listings()
         items = connector.parse_listings(raw_payload)
+        run = SourceRun(source_id=source.id, started_at=current_time, status="RUNNING")
+        db.add(run)
+        db.flush()
         active_rules = ruleset or load_ruleset(db)
         alert_config = get_alert_config(db)
         alert_recipients = parse_recipients(alert_config.recipients) or recipients
@@ -89,7 +90,7 @@ def run_source_poll(
                 and matches_alert_criteria(
                     upsert_res.tender,
                     source.code,
-                    None,
+                    list(WEBSITES_CATALOG),
                     alert_config.filters,
                     now=current_time,
                 )

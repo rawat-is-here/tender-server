@@ -229,10 +229,14 @@ def test_web_ui_tenders_feedback_and_rule_reevaluation(db_session: Session) -> N
         )
         assert fb is not None and fb.verdict == "NOT_RELEVANT"
 
-        # Sources Health page uses "Recent Fetches", and Pilot Report is completely removed
+        # Sources Health page shows all 25 configured portals + "Recent Fetches", and Pilot Report is completely removed
         src_resp = client.get("/sources")
         assert src_resp.status_code == 200
+        assert "Configured Portals (25)" in src_resp.text
         assert "CPPP / Central eProcurement" in src_resp.text
+        assert "Rajasthan e-Procurement" not in src_resp.text
+        assert "UP e-Procurement Portal" not in src_resp.text
+        assert "26. " not in src_resp.text
         assert "Recent Fetches" in src_resp.text
         assert "Recent Polling Runs" not in src_resp.text
         assert "Pilot Report" not in page.text
@@ -814,10 +818,10 @@ def test_discovered_tenders_batch_size_dropdown_and_pagination(db_session: Sessi
 
 def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_session: Session) -> None:
     seed_from_configs(db_session)
-    raj_src = db_session.scalar(select(Source).where(Source.code == "raj"))
+    maha_src = db_session.scalar(select(Source).where(Source.code == "maha"))
     up_src = db_session.scalar(select(Source).where(Source.code == "up"))
     gem_src = db_session.scalar(select(Source).where(Source.code == "gem"))
-    assert raj_src is not None and up_src is not None and gem_src is not None
+    assert maha_src is not None and up_src is not None and gem_src is not None
     now = datetime.now(UTC)
     from app.ingestion.normalize import IST
 
@@ -826,12 +830,12 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
 
     upsert_tender(
         db_session,
-        raj_src,
+        maha_src,
         IncomingTender(
             original_tender_id="2026_CEPWD_OLD_18H",
             title="Tender discovered 18 hours ago",
-            official_url="https://eproc.rajasthan.gov.in/#/FrontEndLatestActiveTendersOrgwise?org=PWD%20-%20CE%20AND%20AS",
-            authority="PWD - CE AND AS||ACE - KOTA",
+            official_url="https://mahatenders.gov.in/#/FrontEndLatestActiveTendersOrgwise?org=PWD",
+            authority="Public Works Department Mantralaya",
             raw_publish_date=_ist_str(now - timedelta(hours=18)),
             raw_closing_date="28-Dec-2026 06:00 PM",
         ),
@@ -840,12 +844,12 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
     # Older Dec tender sliding into page 3 just now must NOT appear in Notification Center
     upsert_tender(
         db_session,
-        raj_src,
+        maha_src,
         IncomingTender(
             original_tender_id="2026_CEPWD_SLIDE_OLD",
             title="Old published tender discovered late",
-            official_url="https://eproc.rajasthan.gov.in/#/FrontEndLatestActiveTendersOrgwise?org=PWD%20-%20CE%20AND%20AS",
-            authority="PWD - CE AND AS||ACE - KOTA",
+            official_url="https://mahatenders.gov.in/#/FrontEndLatestActiveTendersOrgwise?org=PWD",
+            authority="Public Works Department Mantralaya",
             raw_publish_date=_ist_str(now - timedelta(days=3)),
             raw_closing_date="28-Dec-2026 06:00 PM",
         ),
@@ -853,12 +857,12 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
     )
     upsert_tender(
         db_session,
-        raj_src,
+        maha_src,
         IncomingTender(
             original_tender_id="2026_CEPWD_608494_11",
             title="Repair and strengthening work of Anganwadi building Ramgarh-1",
-            official_url="https://eproc.rajasthan.gov.in/#/FrontEndLatestActiveTendersOrgwise?org=PWD%20-%20CE%20AND%20AS",
-            authority="PWD - CE AND AS||ACE - KOTA",
+            official_url="https://mahatenders.gov.in/#/FrontEndLatestActiveTendersOrgwise?org=PWD",
+            authority="Public Works Department Mantralaya",
             raw_publish_date=_ist_str(now - timedelta(hours=4)),
             raw_closing_date="21-Dec-2026 06:00 PM",
         ),
@@ -869,9 +873,9 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
         up_src,
         IncomingTender(
             original_tender_id="2026_CEAGR_1220765_1",
-            title="Special Repair Work at Jeda Jhal Nagla Bhajna Road",
-            official_url="https://etender.up.nic.in/#/FrontEndLatestActiveTendersOrgwise?org=Chief%20Engineer%20Agra%20Zone%20PWD%20Agra%20UP",
-            authority="Chief Engineer Agra Zone PWD Agra UP",
+            title="Special Repair Work at Ganga Expressway Package",
+            official_url="https://etender.up.nic.in/#/FrontEndLatestActiveTendersOrgwise?org=U.P.%20Expressways%20Industrial%20Development%20Authority",
+            authority="U.P. Expressways Industrial Development Authority",
             raw_publish_date=_ist_str(now - timedelta(minutes=30)),
             raw_closing_date="22-Dec-2026 12:00 PM",
         ),
@@ -916,6 +920,8 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
         dash = client.get("/")
         assert dash.status_code == 200
         assert "GEM/2026/B/8419999" in dash.text
+        assert "2026_CEPWD_608494_11" in dash.text
+        assert "2026_CEAGR_1220765_1" in dash.text
         assert "GEM/2026/R/791958" not in dash.text
         # Bell icon is to the left of user's name in .nav-right
         pos_bell = dash.text.index('href="/notifications"')
@@ -1043,5 +1049,77 @@ def test_emails_sent_page_lists_history_filters_and_requires_auth(db_session: Se
         assert q_hit.status_code == 200
         assert "Six laning of expressway corridor in UP" in q_hit.text
         assert "bids@pncinfratech.com" not in q_hit.text
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_tenders_feed_filters_persist_and_overview_updates_dynamically(db_session: Session) -> None:
+    seed_from_configs(db_session)
+    apply_selected_websites(db_session, ["nhai"])
+    etenders_src = db_session.scalar(select(Source).where(Source.code == "etenders"))
+    assert etenders_src is not None
+    now = datetime(2026, 12, 18, 9, 0, tzinfo=UTC)
+    ruleset = load_ruleset(db_session)
+
+    for tid, title, closing in [
+        ("NHAI_DYN_1", "Road widening package NH-44", "28-Dec-2026 04:00 PM"),
+        ("NHAI_DYN_2", "Airport terminal consultancy", "28-Dec-2026 04:00 PM"),
+        ("NHAI_DYN_EXP", "Expired road culvert package", "10-Dec-2025 04:00 PM"),
+    ]:
+        t = upsert_tender(
+            db_session,
+            etenders_src,
+            IncomingTender(
+                original_tender_id=tid,
+                title=title,
+                official_url=f"https://etenders.gov.in/{tid}",
+                authority="National Highways Authority of India",
+                raw_closing_date=closing,
+            ),
+            now=now,
+        ).tender
+        evaluate_and_save_tender(t, ruleset, now=now)
+    db_session.commit()
+
+    def _override_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_db
+    try:
+        client = TestClient(app, cookies=_session_cookies())
+
+        # Unfiltered: 2 matched, 1 ignored, 2 showing
+        unfiltered = client.get("/")
+        assert unfiltered.status_code == 200
+        assert '<div class="overview-bar-num">2</div>\n          <div class="overview-bar-label">Matched Tenders</div>' in unfiltered.text
+        assert '<div class="overview-bar-num">1</div>\n          <div class="overview-bar-label">Ignored Tenders</div>' in unfiltered.text
+        assert '<div class="overview-bar-num">2</div>\n          <div class="overview-bar-label">Showing</div>' in unfiltered.text
+
+        # Applying filter include_kw=road&include_expired=1 dynamically updates overview (2 matched, 0 ignored, 2 showing)
+        filtered = client.get("/?applied=1&include_kw=road&include_expired=1")
+        assert filtered.status_code == 200
+        assert "Road widening package NH-44" in filtered.text
+        assert "Expired road culvert package" in filtered.text
+        assert "Airport terminal consultancy" not in filtered.text
+        assert '<div class="overview-bar-num">2</div>\n          <div class="overview-bar-label">Matched Tenders</div>' in filtered.text
+        assert '<div class="overview-bar-num">0</div>\n          <div class="overview-bar-label">Ignored Tenders</div>' in filtered.text
+        assert '<div class="overview-bar-num">2</div>\n          <div class="overview-bar-label">Showing</div>' in filtered.text
+
+        # Navigating to Set Alert or Emails Sent and returning to "/" preserves the applied filters
+        assert client.get("/alerts").status_code == 200
+        assert client.get("/emails").status_code == 200
+        returned = client.get("/")
+        assert returned.status_code == 200
+        assert "Road widening package NH-44" in returned.text
+        assert "Expired road culvert package" in returned.text
+        assert "Airport terminal consultancy" not in returned.text
+        assert 'name="include_expired" value="1" checked' in returned.text
+
+        # Clicking Reset clears saved filters and restores unfiltered defaults
+        reset_resp = client.get("/?reset=1", follow_redirects=True)
+        assert reset_resp.status_code == 200
+        assert "Airport terminal consultancy" in reset_resp.text
+        assert "Expired road culvert package" not in reset_resp.text
+        assert '<div class="overview-bar-num">1</div>\n          <div class="overview-bar-label">Ignored Tenders</div>' in reset_resp.text
     finally:
         app.dependency_overrides.clear()

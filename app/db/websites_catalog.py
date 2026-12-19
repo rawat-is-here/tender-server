@@ -30,7 +30,7 @@ WEBSITES_CATALOG: tuple[WebsiteEntry, ...] = (
     WebsiteEntry(4, "morth", "Roads – NH", "Ministry of Road Transport & Highways (MoRTH)", "https://morth.nic.in", ("etenders",), "Live via CPPP", badge_label="MoRTH", authority_prefixes={"etenders": ("Ministry of Road Transport",)}),
     WebsiteEntry(5, "nhidcl", "Roads – NH (North-East & strategic)", "NHIDCL", "https://nhidcl.com", ("nhidcl",), "Live direct", badge_label="NHIDCL"),
     WebsiteEntry(6, "upeida", "Roads – SH / Expressway", "UP Expressways Industrial Development Authority (UPEIDA)", "https://upeida.up.gov.in", ("up", "upeida_web"), "Live direct + UP Portal", badge_label="UPEIDA", authority_prefixes={"up": ("U.P. Expressways Industrial Development Authority",)}),
-    WebsiteEntry(7, "mahatenders", "Roads – SH (State portals)", "Maharashtra e-Tendering (sample state portal)", "https://mahatenders.gov.in", ("maha",), "Live direct", badge_label="MahaTenders"),
+    WebsiteEntry(7, "mahatenders", "Roads – SH (State portals)", "Maharashtra e-Tendering", "https://mahatenders.gov.in", ("maha",), "Live direct", badge_label="MahaTenders"),
     WebsiteEntry(8, "ireps", "Railways", "Indian Railways e-Procurement System (IREPS)", "https://www.ireps.gov.in", (), "CAPTCHA-gated (manual link)", badge_label="IREPS"),
     WebsiteEntry(9, "rvnl", "Railways", "Rail Vikas Nigam Ltd (RVNL)", "https://rvnl.org", (), "Manual / IREPS", badge_label="RVNL"),
     WebsiteEntry(10, "dfccil", "Railways – Freight Corridor", "DFCCIL", "https://dfccil.com", ("dfccil",), "Live direct", badge_label="DFCCIL"),

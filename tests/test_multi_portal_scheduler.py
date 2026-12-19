@@ -14,7 +14,7 @@ from app.notifications.mailer import InMemoryEmailSender
 from app.scheduler.jobs import build_scheduler, run_all_sources_once
 
 FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
-PORTAL_CODES = ["etenders", "up", "maha", "mp", "raj"]
+PORTAL_CODES = ["etenders", "up", "maha", "mp"]
 
 
 @pytest.mark.parametrize("portal_code", PORTAL_CODES)
@@ -87,7 +87,7 @@ def test_one_failing_portal_does_not_block_other_four_and_triggers_admin_alert(
         def ok_handler(request: httpx.Request) -> httpx.Response:
             if request.url.path.endswith("/home/getToken"):
                 return httpx.Response(200, text="Server is up")
-            if source.code in {"etenders", "up", "maha", "mp", "raj", "coalindia", "ntpc"}:
+            if source.code in {"etenders", "up", "maha", "mp", "coalindia", "ntpc"}:
                 return httpx.Response(200, json=sample)
             if source.code == "gem":
                 return httpx.Response(200, json={"response": {"response": {"docs": []}}})
@@ -110,10 +110,10 @@ def test_one_failing_portal_does_not_block_other_four_and_triggers_admin_alert(
             connector_factory=connector_factory,
             now=now,
         )
-        assert len(summaries) == 17
+        assert len(summaries) == 16
         by_code = {s.source_code: s for s in summaries}
         assert by_code["mp"].status == "FAILED"
-        for ok_code in ["etenders", "up", "maha", "raj"]:
+        for ok_code in ["etenders", "up", "maha"]:
             assert by_code[ok_code].status == "SUCCESS"
             if run_num == 1:
                 assert by_code[ok_code].new_count == 10
@@ -135,7 +135,6 @@ def test_build_scheduler_registers_all_five_portals_and_digest(db_session: Sessi
         "poll_up",
         "poll_maha",
         "poll_mp",
-        "poll_raj",
         "poll_coalindia",
         "poll_ntpc",
         "poll_seci",

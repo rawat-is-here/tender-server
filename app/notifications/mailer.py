@@ -42,13 +42,13 @@ class SmtpEmailSender(EmailSender):
         self.sender_address = sender_address
         self.timeout_seconds = timeout_seconds
 
-    def send(self, message: EmailMessagePayload) -> None:
-        msg = EmailMessage()
-        msg["Subject"] = message.subject
-        msg["From"] = self.sender_address
-        msg["To"] = message.to
-        msg.set_content(message.text_body)
-        msg.add_alternative(message.html_body, subtype="html")
+    def _send_once(self, msg: EmailMessage) -> None:
+        if self.port == 465:
+            with smtplib.SMTP_SSL(self.host, self.port, timeout=self.timeout_seconds) as smtp:
+                if self.username:
+                    smtp.login(self.username, self.password)
+                smtp.send_message(msg)
+            return
 
         with smtplib.SMTP(self.host, self.port, timeout=self.timeout_seconds) as smtp:
             if self.use_tls:
@@ -57,29 +57,19 @@ class SmtpEmailSender(EmailSender):
                 smtp.login(self.username, self.password)
             smtp.send_message(msg)
 
-
-class RotatingSmtpEmailSender(EmailSender):
-    """Tries configured SMTP senders in sequence and fails over when an account hits quota."""
-
-    def __init__(self, senders: list[EmailSender]) -> None:
-        if not senders:
-            raise ValueError("At least one EmailSender must be configured.")
-        self.senders = list(senders)
-        self._active_index = 0
-
     def send(self, message: EmailMessagePayload) -> None:
-        last_exc: Exception | None = None
-        total = len(self.senders)
-        for offset in range(total):
-            idx = (self._active_index + offset) % total
-            try:
-                self.senders[idx].send(message)
-                self._active_index = idx
-                return
-            except Exception as exc:
-                last_exc = exc
-        assert last_exc is not None
-        raise last_exc
+        msg = EmailMessage()
+        msg["Subject"] = message.subject
+        msg["From"] = self.sender_address
+        msg["To"] = message.to
+        msg.set_content(message.text_body)
+        msg.add_alternative(message.html_body, subtype="html")
+
+        try:
+            self._send_once(msg)
+        except smtplib.SMTPServerDisconnected:
+            # Retry once on transient connection drops
+            self._send_once(msg)
 
 
 @dataclass

@@ -16,12 +16,16 @@ from app.db.session import get_db
 from app.db.tender_filters import (
     AlertConfig,
     TenderFilterCriteria,
+    clear_saved_feed_filters,
+    count_filtered_outcomes,
     get_alert_config,
+    get_saved_feed_filters,
     non_reverse_bid_filter,
     paginate_filtered_tenders,
     parse_ist_date,
     parse_optional_int,
     save_alert_config,
+    save_saved_feed_filters,
 )
 from app.db.websites_catalog import (
     WEBSITES_CATALOG,
@@ -136,10 +140,10 @@ def _filter_context(
 ALLOWED_PER_PAGE = (50, 100, 150, 200, 500)
 
 
-def _page_url(base_params: list[tuple[str, str]], page_num: int) -> str:
+def _page_url(base_params: list[tuple[str, str]], page_num: int, *, base_path: str = "/") -> str:
     params = [(k, v) for k, v in base_params if k != "page"]
     params.append(("page", str(page_num)))
-    return f"/?{urlencode(params)}"
+    return f"{base_path}?{urlencode(params)}"
 
 
 def _build_pagination_context(
@@ -149,10 +153,14 @@ def _build_pagination_context(
     per_page: int,
     total_count: int,
     shown_count: int,
+    explicit_params: list[tuple[str, str]] | None = None,
 ) -> dict:
     total_pages = max(1, ceil(total_count / per_page)) if total_count > 0 else 1
     safe_page = min(max(1, page), total_pages)
-    base_params = [(k, v) for k, v in request.query_params.multi_items() if k != "page"]
+    if explicit_params is not None:
+        base_params = [(k, v) for k, v in explicit_params if k != "page"]
+    else:
+        base_params = [(k, v) for k, v in request.query_params.multi_items() if k != "page"]
     if not any(k == "per_page" for k, _ in base_params):
         base_params.append(("per_page", str(per_page)))
 
@@ -175,7 +183,7 @@ def _build_pagination_context(
                 "type": "page",
                 "num": p,
                 "active": p == safe_page,
-                "url": _page_url(base_params, p),
+                "url": _page_url(base_params, p, base_path=request.url.path),
             }
         )
         prev_p = p
@@ -189,8 +197,8 @@ def _build_pagination_context(
         "showing_start": showing_start,
         "showing_end": showing_end,
         "page_items": page_items,
-        "prev_url": _page_url(base_params, safe_page - 1) if safe_page > 1 else "",
-        "next_url": _page_url(base_params, safe_page + 1) if safe_page < total_pages else "",
+        "prev_url": _page_url(base_params, safe_page - 1, base_path=request.url.path) if safe_page > 1 else "",
+        "next_url": _page_url(base_params, safe_page + 1, base_path=request.url.path) if safe_page < total_pages else "",
     }
 
 
@@ -329,6 +337,32 @@ def websites_submit(
     return RedirectResponse(url="/", status_code=303)
 
 
+def _criteria_query_params(criteria: TenderFilterCriteria, per_page: int, *, outcome_override: str | None = None) -> list[tuple[str, str]]:
+    params: list[tuple[str, str]] = [("applied", "1")]
+    eff_outcome = outcome_override if outcome_override is not None else criteria.outcome
+    mapping = [
+        ("source", criteria.source),
+        ("outcome", eff_outcome if eff_outcome and eff_outcome != "ALL" else ""),
+        ("q", criteria.q),
+        ("dept", criteria.dept),
+        ("include_kw", criteria.include_kw),
+        ("exclude_kw", criteria.exclude_kw),
+        ("pub_from", criteria.pub_from),
+        ("pub_to", criteria.pub_to),
+        ("exp_lt", criteria.exp_lt),
+        ("closing_days", criteria.closing_days),
+        ("table_dept", criteria.table_dept),
+        ("table_q", criteria.table_q),
+    ]
+    for k, v in mapping:
+        if v:
+            params.append((k, v))
+    if criteria.include_expired:
+        params.append(("include_expired", "1"))
+    params.append(("per_page", str(per_page)))
+    return params
+
+
 @router.get("/", response_class=HTMLResponse, dependencies=[Depends(require_web_auth)])
 def tenders_page(
     request: Request,
@@ -345,10 +379,16 @@ def tenders_page(
     table_dept: str = Query(default=""),
     table_q: str = Query(default=""),
     include_expired: bool = Query(default=False),
+    applied: bool = Query(default=False),
+    reset: bool = Query(default=False),
     page: int = Query(default=1, ge=1),
     per_page: int = Query(default=50),
     db: Session = Depends(get_db),
-) -> HTMLResponse:
+) -> Response:
+    if reset:
+        clear_saved_feed_filters(db)
+        return RedirectResponse(url="/", status_code=303)
+
     now = utc_now()
     selected_websites = get_selected_websites(db)
     base_scope = build_website_sql_filter(selected_websites) & non_reverse_bid_filter()
@@ -375,53 +415,36 @@ def tenders_page(
         key=lambda item: item["label"].lower(),
     )
 
-    if include_expired:
-        expired_count = db.scalar(
-            select(func.count(Tender.id))
-            .join(Source, Tender.source_id == Source.id)
-            .where(
-                base_scope,
-                Tender.match_outcome == "IGNORED",
-                Tender.closing_date.is_not(None),
-                Tender.closing_date < now,
-            )
-        ) or 0
+    if not request.query_params:
+        saved_state = get_saved_feed_filters(db)
+        if saved_state is not None:
+            criteria, saved_per_page = saved_state
+            safe_per_page = saved_per_page if saved_per_page in ALLOWED_PER_PAGE else 50
+        else:
+            criteria = TenderFilterCriteria()
+            safe_per_page = 50
     else:
-        expired_count = 0
+        criteria = TenderFilterCriteria(
+            source=source,
+            outcome=outcome,
+            q=q,
+            dept=dept,
+            include_kw=include_kw,
+            exclude_kw=exclude_kw,
+            pub_from=pub_from,
+            pub_to=pub_to,
+            exp_lt=exp_lt,
+            closing_days=closing_days,
+            include_expired=include_expired,
+            table_dept=table_dept,
+            table_q=table_q,
+        )
+        safe_per_page = per_page if per_page in ALLOWED_PER_PAGE else 50
+        if applied:
+            save_saved_feed_filters(db, criteria, safe_per_page)
 
-    count_rows = db.execute(
-        select(Tender.match_outcome, func.count(Tender.id))
-        .join(Source, Tender.source_id == Source.id)
-        .where(base_scope)
-        .group_by(Tender.match_outcome)
-    ).all()
-    counts = {"MATCHED": 0, "IGNORED": 0}
-    for k, v in count_rows:
-        if k in ("HIGH_MATCH", "POSSIBLE_MATCH"):
-            counts["MATCHED"] += v
-        elif k == "IGNORED":
-            counts["IGNORED"] += v
+    counts = count_filtered_outcomes(db, selected_websites, criteria, now=now)
 
-    if include_expired and expired_count:
-        counts["MATCHED"] += expired_count
-        counts["IGNORED"] = max(0, counts["IGNORED"] - expired_count)
-
-    criteria = TenderFilterCriteria(
-        source=source,
-        outcome=outcome,
-        q=q,
-        dept=dept,
-        include_kw=include_kw,
-        exclude_kw=exclude_kw,
-        pub_from=pub_from,
-        pub_to=pub_to,
-        exp_lt=exp_lt,
-        closing_days=closing_days,
-        include_expired=include_expired,
-        table_dept=table_dept,
-        table_q=table_q,
-    )
-    safe_per_page = per_page if per_page in ALLOWED_PER_PAGE else 50
     results, total_count, expiry_error = paginate_filtered_tenders(
         db,
         selected_websites,
@@ -454,13 +477,19 @@ def tenders_page(
             latest_feedback[fb.tender_id] = fb.verdict
 
     rows = _build_tender_rows(results, selected_websites, now, latest_feedback)
+    explicit_params = _criteria_query_params(criteria, safe_per_page) if not request.query_params else None
     pagination = _build_pagination_context(
         request,
         page=safe_page,
         per_page=safe_per_page,
         total_count=total_count,
         shown_count=len(rows),
+        explicit_params=explicit_params,
     )
+
+    overview_matched_url = f"/?{urlencode(_criteria_query_params(criteria, safe_per_page, outcome_override='MATCHED'))}"
+    overview_ignored_url = f"/?{urlencode(_criteria_query_params(criteria, safe_per_page, outcome_override='IGNORED'))}"
+    overview_all_url = f"/?{urlencode(_criteria_query_params(criteria, safe_per_page, outcome_override='ALL'))}"
 
     current_url = str(request.url.path)
     if request.url.query:
@@ -474,14 +503,17 @@ def tenders_page(
             "active_nav": "tenders",
             "display_name": read_name_cookie(request),
             **_filter_context(criteria, selected_websites, expiry_error),
-            "table_dept": table_dept,
-            "table_q": table_q,
+            "table_dept": criteria.table_dept,
+            "table_q": criteria.table_q,
             "department_options": department_options,
             "counts": counts,
             "rows": rows,
             "pagination": pagination,
             "per_page": safe_per_page,
             "current_url": current_url,
+            "overview_matched_url": overview_matched_url,
+            "overview_ignored_url": overview_ignored_url,
+            "overview_all_url": overview_all_url,
         },
     )
 
@@ -653,6 +685,7 @@ def notifications_center_page(
             select(Tender, Source.code)
             .join(Source, Tender.source_id == Source.id)
             .where(
+                build_website_sql_filter(all_websites),
                 non_reverse_bid_filter(),
                 Tender.first_seen_at >= cutoff,
                 or_(Tender.publish_date.is_(None), Tender.publish_date >= cutoff),
@@ -682,20 +715,51 @@ def notifications_center_page(
 @router.get("/sources", response_class=HTMLResponse, dependencies=[Depends(require_web_auth)])
 def sources_page(request: Request, db: Session = Depends(get_db)) -> HTMLResponse:
     sources_raw = db.scalars(select(Source).order_by(Source.id.asc())).all()
-    sources_ctx = [
-        {
-            "code": s.code,
-            "name": s.name,
-            "base_url": s.base_url,
-            "poll_interval_mins": s.poll_interval_mins,
-            "org_count": len(s.target_organisations or []),
-            "enabled": s.enabled,
-            "consecutive_failures": s.consecutive_failures,
-            "last_success_ist": _fmt_ist(s.last_success_at),
-            "last_error": s.last_error,
-        }
-        for s in sources_raw
-    ]
+    by_code = {s.code: s for s in sources_raw}
+
+    sources_ctx = []
+    for site in WEBSITES_CATALOG:
+        linked = [by_code[c] for c in site.source_codes if c in by_code]
+        if not linked:
+            sources_ctx.append(
+                {
+                    "sno": site.sno,
+                    "code": site.slug,
+                    "name": site.name,
+                    "connector_label": site.coverage_note,
+                    "base_url": site.url,
+                    "poll_interval_mins": "-",
+                    "org_count": 0,
+                    "enabled": False,
+                    "manual_only": True,
+                    "consecutive_failures": 0,
+                    "last_success_ist": "-",
+                    "last_error": site.coverage_note,
+                }
+            )
+            continue
+
+        latest_success = max(
+            (s.last_success_at for s in linked if s.last_success_at is not None),
+            default=None,
+        )
+        errors = [f"{s.code}: {s.last_error}" for s in linked if s.last_error]
+        sources_ctx.append(
+            {
+                "sno": site.sno,
+                "code": ", ".join(s.code for s in linked),
+                "name": site.name,
+                "connector_label": ", ".join(f"{s.name} ({s.code})" for s in linked),
+                "base_url": site.url,
+                "poll_interval_mins": f"{min(s.poll_interval_mins for s in linked)} min",
+                "org_count": sum(len(s.target_organisations or []) for s in linked),
+                "enabled": any(s.enabled for s in linked),
+                "manual_only": False,
+                "consecutive_failures": max(s.consecutive_failures for s in linked),
+                "last_success_ist": _fmt_ist(latest_success),
+                "last_error": " | ".join(errors) if errors else None,
+            }
+        )
 
     run_rows = db.execute(
         select(SourceRun, Source.code)

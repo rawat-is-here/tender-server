@@ -1,6 +1,6 @@
 import json
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -21,6 +21,7 @@ from app.rules.engine import _find_matches
 
 IST = ZoneInfo("Asia/Kolkata")
 ALERT_CONFIG_KEY = "alert_email_config"
+FEED_FILTERS_KEY = "tenders_feed_filters"
 
 
 @dataclass(slots=True)
@@ -378,6 +379,71 @@ def matches_alert_criteria(
         return False
 
     return True
+
+
+def count_filtered_outcomes(
+    db: Session,
+    selected_websites: list[WebsiteEntry] | None,
+    criteria: TenderFilterCriteria,
+    *,
+    now: datetime | None = None,
+) -> dict[str, int]:
+    """Return dynamic Matched and Ignored tender counts respecting all active filters."""
+    current_time = ensure_utc(now) or utc_now()
+    _, matched_count, _ = paginate_filtered_tenders(
+        db,
+        selected_websites,
+        replace(criteria, outcome="MATCHED"),
+        now=current_time,
+        page=1,
+        per_page=1,
+    )
+    _, ignored_count, _ = paginate_filtered_tenders(
+        db,
+        selected_websites,
+        replace(criteria, outcome="IGNORED"),
+        now=current_time,
+        page=1,
+        per_page=1,
+    )
+    return {"MATCHED": matched_count, "IGNORED": ignored_count}
+
+
+def get_saved_feed_filters(db: Session) -> tuple[TenderFilterCriteria, int] | None:
+    """Load persisted Tenders Feed filter criteria and page size, if saved."""
+    row = db.scalar(select(AppSetting).where(AppSetting.key == FEED_FILTERS_KEY))
+    if row is None or not row.value_json:
+        return None
+    try:
+        parsed = json.loads(row.value_json)
+        if isinstance(parsed, dict):
+            crit = TenderFilterCriteria.from_dict(parsed.get("filters"))  # type: ignore[arg-type]
+            per_page = int(parsed.get("per_page") or 50)
+            return crit, per_page
+    except (ValueError, TypeError):
+        pass
+    return None
+
+
+def save_saved_feed_filters(db: Session, criteria: TenderFilterCriteria, per_page: int) -> None:
+    """Persist Tenders Feed filter criteria and page size into AppSetting."""
+    now = utc_now()
+    encoded = json.dumps({"filters": criteria.to_dict(), "per_page": per_page})
+    row = db.scalar(select(AppSetting).where(AppSetting.key == FEED_FILTERS_KEY))
+    if row is None:
+        db.add(AppSetting(key=FEED_FILTERS_KEY, value_json=encoded, updated_at=now))
+    else:
+        row.value_json = encoded
+        row.updated_at = now
+    db.commit()
+
+
+def clear_saved_feed_filters(db: Session) -> None:
+    """Remove saved Tenders Feed filter criteria from AppSetting."""
+    row = db.scalar(select(AppSetting).where(AppSetting.key == FEED_FILTERS_KEY))
+    if row is not None:
+        db.delete(row)
+        db.commit()
 
 
 def get_alert_config(db: Session) -> AlertConfig:

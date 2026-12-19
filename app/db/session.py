@@ -14,17 +14,24 @@ def build_engine(database_url: str | None = None) -> Engine:
     url = database_url or settings.database_url
     kwargs: dict = {"pool_pre_ping": True}
     if url.startswith("sqlite"):
-        kwargs["connect_args"] = {"check_same_thread": False}
-        if url in ("sqlite://", "sqlite:///:memory:"):
+        is_memory = url in ("sqlite://", "sqlite:///:memory:")
+        kwargs["connect_args"] = {"check_same_thread": False, "timeout": 30.0}
+        if is_memory:
             kwargs["poolclass"] = StaticPool
 
     eng = create_engine(url, **kwargs)
 
     if url.startswith("sqlite"):
+        is_memory = url in ("sqlite://", "sqlite:///:memory:")
+
         @event.listens_for(eng, "connect")
         def _set_sqlite_pragma(dbapi_connection, _connection_record) -> None:
             cursor = dbapi_connection.cursor()
             cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.execute("PRAGMA busy_timeout=30000")
+            if not is_memory:
+                cursor.execute("PRAGMA journal_mode=WAL")
+                cursor.execute("PRAGMA synchronous=NORMAL")
             cursor.close()
 
     return eng

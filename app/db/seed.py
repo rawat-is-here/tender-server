@@ -30,6 +30,11 @@ def seed_from_configs(
     rules_data = json.loads(r_path.read_text(encoding="utf-8"))
     summary = SeedSummary()
 
+    active_codes = {entry["code"] for entry in portals_data.get("portals", [])}
+    obsolete_sources = db.scalars(select(Source).where(~Source.code.in_(active_codes))).all()
+    for obs in obsolete_sources:
+        db.delete(obs)
+
     for entry in portals_data.get("portals", []):
         existing_src = db.scalar(select(Source).where(Source.code == entry["code"]))
         if existing_src is None:

@@ -167,8 +167,8 @@ def test_stale_sliding_tender_not_counted_as_new_or_emailed_on_subsequent_poll(
             IncomingTender(
                 original_tender_id="UP_OLD_SLIDE_1",
                 title="Old Dec 16 road repair sliding up",
-                official_url="https://etender.up.nic.in/#/FrontEndLatestActiveTendersOrgwise?org=PWD",
-                authority="Chief Engineer Agra Zone PWD Agra UP",
+                official_url="https://etender.up.nic.in/#/FrontEndLatestActiveTendersOrgwise?org=U.P.%20Expressways%20Industrial%20Development%20Authority",
+                authority="U.P. Expressways Industrial Development Authority",
                 raw_publish_date="16-Dec-2026 09:00 AM",
                 raw_closing_date="22-Dec-2026 12:30 PM",
             ),
@@ -176,8 +176,8 @@ def test_stale_sliding_tender_not_counted_as_new_or_emailed_on_subsequent_poll(
             IncomingTender(
                 original_tender_id="UP_FRESH_NEW_2",
                 title="Brand new highway bypass announced today",
-                official_url="https://etender.up.nic.in/#/FrontEndLatestActiveTendersOrgwise?org=PWD",
-                authority="Chief Engineer Agra Zone PWD Agra UP",
+                official_url="https://etender.up.nic.in/#/FrontEndLatestActiveTendersOrgwise?org=U.P.%20Expressways%20Industrial%20Development%20Authority",
+                authority="U.P. Expressways Industrial Development Authority",
                 raw_publish_date="19-Dec-2026 05:30 AM",
                 raw_closing_date="29-Dec-2026 05:00 PM",
             ),

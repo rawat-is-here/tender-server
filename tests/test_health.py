@@ -19,7 +19,7 @@ def test_health_endpoint(db_session: Session) -> None:
         assert resp.status_code == 200
         body = resp.json()
         assert body["status"] == "ok"
-        assert body["sources"] == 17
+        assert body["sources"] == 16
         assert body["rules"] == 0
         assert body["tenders"] == 0
     finally:

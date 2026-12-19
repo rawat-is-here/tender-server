@@ -7,8 +7,8 @@
 
     <div class="dropdown-panel" id="ddPanel">
       <div class="dropdown-toolbar">
-        <input type="text" id="siteFilter" placeholder="Filter 25 websites by name or sector..." oninput="filterSites()" />
-        <button type="button" class="mini-btn" onclick="setAllSites(true)">Select All (25)</button>
+        <input type="text" id="siteFilter" placeholder="Filter {{ websites|length }} websites by name or sector..." oninput="filterSites()" />
+        <button type="button" class="mini-btn" onclick="setAllSites(true)">Select All ({{ websites|length }})</button>
         <button type="button" class="mini-btn" onclick="setAllSites(false)">Clear All</button>
       </div>
 

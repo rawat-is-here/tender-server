@@ -15,15 +15,15 @@ from app.connectors.registry import build_connector_for_source
 from app.db.models import Source
 from app.db.session import SessionLocal
 from app.ingestion.pipeline import PipelineSummary, run_source_poll
-from app.notifications.mailer import EmailSender, RotatingSmtpEmailSender, SmtpEmailSender
+from app.notifications.mailer import EmailSender, SmtpEmailSender
 from app.notifications.service import parse_recipients
 
 logger = logging.getLogger(__name__)
 
 
-def build_smtp_sender() -> EmailSender:
-    """Construct the production SMTP sender (with optional backup rotation) from settings."""
-    primary = SmtpEmailSender(
+def build_smtp_sender() -> SmtpEmailSender:
+    """Construct the production SMTP sender from application settings."""
+    return SmtpEmailSender(
         host=settings.smtp_host,
         port=settings.smtp_port,
         use_tls=settings.smtp_use_tls,
@@ -31,17 +31,6 @@ def build_smtp_sender() -> EmailSender:
         password=settings.smtp_password,
         sender_address=settings.email_from,
     )
-    if settings.smtp_username_2 and settings.smtp_password_2:
-        secondary = SmtpEmailSender(
-            host=settings.smtp_host,
-            port=settings.smtp_port,
-            use_tls=settings.smtp_use_tls,
-            username=settings.smtp_username_2,
-            password=settings.smtp_password_2,
-            sender_address=settings.email_from_2 or f"PNC Tender Portal <{settings.smtp_username_2}>",
-        )
-        return RotatingSmtpEmailSender([primary, secondary])
-    return primary
 
 
 def run_all_sources_once(

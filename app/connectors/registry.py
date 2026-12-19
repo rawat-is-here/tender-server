@@ -8,7 +8,7 @@ from app.connectors.html_sites import HtmlListingConnector
 from app.connectors.nmdc import NMDCConnector
 from app.db.models import Source
 
-GEPNIC_PORTAL_CODES = {"etenders", "up", "maha", "mp", "raj", "coalindia", "ntpc"}
+GEPNIC_PORTAL_CODES = {"etenders", "up", "maha", "mp", "coalindia", "ntpc"}
 HTML_PORTAL_CODES = {
     "seci",
     "dfccil",

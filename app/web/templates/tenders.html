@@ -14,16 +14,16 @@
         <h2 class="royal-band-title" style="margin:0;">Tender Overview</h2>
       </div>
       <div class="overview-bars">
-        <a href="/?outcome=MATCHED" class="overview-bar">
+        <a href="{{ overview_matched_url }}" class="overview-bar">
           <div class="overview-bar-num">{{ counts.MATCHED }}</div>
           <div class="overview-bar-label">Matched Tenders</div>
         </a>
-        <a href="/?outcome=IGNORED" class="overview-bar">
+        <a href="{{ overview_ignored_url }}" class="overview-bar">
           <div class="overview-bar-num">{{ counts.IGNORED }}</div>
           <div class="overview-bar-label">Ignored Tenders</div>
         </a>
-        <a href="/" class="overview-bar">
-          <div class="overview-bar-num">{{ rows|length }}</div>
+        <a href="{{ overview_all_url }}" class="overview-bar">
+          <div class="overview-bar-num">{{ pagination.total_count }}</div>
           <div class="overview-bar-label">Showing</div>
         </a>
       </div>
@@ -36,6 +36,7 @@
 <h2 class="section-heading">Filters &amp; Checks</h2>
 <div class="card">
   <form method="get" action="/" class="filter-groups">
+    <input type="hidden" name="applied" value="1" />
     {% include "_tender_filters.html" %}
 
     {% if table_dept %}<input type="hidden" name="table_dept" value="{{ table_dept }}" />{% endif %}
@@ -46,13 +47,14 @@
         <label class="checkbox-label"><input type="checkbox" name="include_expired" value="1" {{ 'checked' if include_expired else '' }} /> Include expired</label>
       </div>
       <button type="submit" class="primary">Apply Filters</button>
-      <a href="/" class="btn">Reset</a>
+      <a href="/?reset=1" class="btn">Reset</a>
     </div>
   </form>
 </div>
 
 <h2 class="section-heading">Discovered Tenders</h2>
 <form method="get" action="/" class="table-search-bar">
+  <input type="hidden" name="applied" value="1" />
   {% if selected_source %}<input type="hidden" name="source" value="{{ selected_source }}" />{% endif %}
   {% if selected_outcome and selected_outcome != 'ALL' %}<input type="hidden" name="outcome" value="{{ selected_outcome }}" />{% endif %}
   {% if q %}<input type="hidden" name="q" value="{{ q }}" />{% endif %}

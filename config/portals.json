@@ -44,14 +44,9 @@
       "target_organisations": [
         "U.P. Expressways Industrial Development Authority",
         "State Water And Sanitation Mission",
-        "UP STATE BRIDGE CORPORATION LIMITED",
-        "Uttar Pradesh State Highway Authority",
-        "PWD National Highway",
         "UP Jal Nigam Gramin (HQ) Lucknow",
         "U P Jal Nigam (HQ), Lucknow",
-        "Construction and Design Services  UP Jal Nigam",
-        "Yamuna Expressway Industrial Development Authority",
-        "Chief Engineer Agra Zone PWD Agra UP"
+        "Construction and Design Services  UP Jal Nigam"
       ]
     },
     {
@@ -76,22 +71,7 @@
       "poll_interval_mins": 5,
       "enabled": true,
       "target_organisations": [
-        "Madhya Pradesh Road Development Corporation Limited",
-        "Madhya Pradesh Road Development Corporation Limited - ADB Tenders",
-        "Madhya Pradesh Jal Nigam Maryadit",
-        "Madhya Pradesh Rural Road Development Authority"
-      ]
-    },
-    {
-      "code": "raj",
-      "name": "Rajasthan e-Procurement",
-      "base_url": "https://eproc.rajasthan.gov.in",
-      "poll_interval_mins": 5,
-      "enabled": true,
-      "target_organisations": [
-        "PWD - CE AND AS",
-        "RAJASTHAN STATE HIGHWAYS AUTHORITY",
-        "RSRDCC-GM"
+        "Madhya Pradesh Jal Nigam Maryadit"
       ]
     },
     {

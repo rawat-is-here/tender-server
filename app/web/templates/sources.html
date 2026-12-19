@@ -17,7 +17,7 @@
 <div class="card table-card">
   <div class="card-header" style="padding:20px 22px 0 22px;">
     <span class="pastel-icon pastel-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>
-    <h2>Configured Portals</h2>
+    <h2>Configured Portals ({{ sources|length }})</h2>
   </div>
   <table>
     <thead>
@@ -34,13 +34,15 @@
       {% for s in sources %}
       <tr>
         <td style="padding-left:22px;">
-          <strong>{{ s.name }}</strong> <span class="muted">({{ s.code }})</span>
-          <div class="muted">{{ s.base_url }}</div>
+          <strong>{{ s.sno }}. {{ s.name }}</strong> <span class="muted">({{ s.code }})</span>
+          <div class="muted">{{ s.connector_label }} &middot; {{ s.base_url }}</div>
         </td>
-        <td>{{ s.poll_interval_mins }} min</td>
+        <td>{{ s.poll_interval_mins }}</td>
         <td>{{ s.org_count }}</td>
         <td>
-          {% if not s.enabled %}
+          {% if s.manual_only %}
+          <span class="badge b-ignored">MANUAL / GATED</span>
+          {% elif not s.enabled %}
           <span class="badge b-ignored">DISABLED</span>
           {% elif s.consecutive_failures > 0 %}
           <span class="badge b-fail">FAILING ({{ s.consecutive_failures }})</span>
