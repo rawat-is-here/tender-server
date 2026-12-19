@@ -15,15 +15,15 @@ from app.connectors.registry import build_connector_for_source
 from app.db.models import Source
 from app.db.session import SessionLocal
 from app.ingestion.pipeline import PipelineSummary, run_source_poll
-from app.notifications.mailer import EmailSender, SmtpEmailSender
-from app.notifications.service import parse_recipients, send_daily_digest, send_deadline_reminders
+from app.notifications.mailer import EmailSender, RotatingSmtpEmailSender, SmtpEmailSender
+from app.notifications.service import parse_recipients
 
 logger = logging.getLogger(__name__)
 
 
-def build_smtp_sender() -> SmtpEmailSender:
-    """Construct the production SMTP sender from application settings."""
-    return SmtpEmailSender(
+def build_smtp_sender() -> EmailSender:
+    """Construct the production SMTP sender (with optional backup rotation) from settings."""
+    primary = SmtpEmailSender(
         host=settings.smtp_host,
         port=settings.smtp_port,
         use_tls=settings.smtp_use_tls,
@@ -31,6 +31,17 @@ def build_smtp_sender() -> SmtpEmailSender:
         password=settings.smtp_password,
         sender_address=settings.email_from,
     )
+    if settings.smtp_username_2 and settings.smtp_password_2:
+        secondary = SmtpEmailSender(
+            host=settings.smtp_host,
+            port=settings.smtp_port,
+            use_tls=settings.smtp_use_tls,
+            username=settings.smtp_username_2,
+            password=settings.smtp_password_2,
+            sender_address=settings.email_from_2 or f"PNC Tender Portal <{settings.smtp_username_2}>",
+        )
+        return RotatingSmtpEmailSender([primary, secondary])
+    return primary
 
 
 def run_all_sources_once(
@@ -103,16 +114,8 @@ def poll_single_source_job(source_code: str) -> PipelineSummary | None:
 
 
 def daily_digest_job() -> int:
-    """Scheduled job entry point for the daily digest and 7/3/1-day deadline reminders."""
-    recipients = parse_recipients(settings.email_recipients)
-    if not recipients:
-        return 0
-    sender = build_smtp_sender()
-    with SessionLocal() as db:
-        sent = send_daily_digest(db, recipients=recipients, sender=sender)
-        sent += send_deadline_reminders(db, recipients=recipients, sender=sender)
-        db.commit()
-        return sent
+    """Deadline reminders (7/3/1-day) and daily digest are disabled; only new/updated alerts send."""
+    return 0
 
 
 def build_scheduler(db: Session) -> BackgroundScheduler:

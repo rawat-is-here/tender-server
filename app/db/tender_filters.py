@@ -182,7 +182,7 @@ def _build_filtered_stmt(
     elif criteria.outcome and criteria.outcome != "ALL":
         stmt = stmt.where(Tender.match_outcome == criteria.outcome)
 
-    if not criteria.include_expired:
+    if not criteria.include_expired and criteria.outcome != "IGNORED":
         stmt = stmt.where(or_(Tender.closing_date.is_(None), Tender.closing_date >= current_time))
 
     if criteria.q.strip():

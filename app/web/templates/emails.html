@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block hero %}
+<div class="hero-canvas">
+  <section class="hero-banner">
+    <div>
+      <h1 class="hero-title">Emails Sent</h1>
+      <p class="hero-subtitle">Delivery audit history of alert emails sent across all monitored procurement portals.</p>
+    </div>
+    <div class="hero-actions">
+      <a href="/alerts" class="btn">Set Alert</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block content %}
+{% if recipient_error %}
+<div class="card" style="background:var(--tint-rose);border-color:#F4C4CA;color:var(--tint-rose-fg);font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+  <span>{{ recipient_error }}</span>
+  <a href="/alerts" class="btn primary">Configure Recipients</a>
+</div>
+{% endif %}
+<div style="margin-bottom:20px;">
+  <div class="overview-bars">
+    <a href="/emails?status=SENT" class="overview-bar">
+      <div class="overview-bar-num">{{ summary_counts.SENT }}</div>
+      <div class="overview-bar-label">Delivered</div>
+    </a>
+    <a href="/emails?status=FAILED" class="overview-bar">
+      <div class="overview-bar-num">{{ summary_counts.FAILED }}</div>
+      <div class="overview-bar-label">Failed</div>
+    </a>
+    <a href="/emails" class="overview-bar">
+      <div class="overview-bar-num">{{ summary_counts.TOTAL }}</div>
+      <div class="overview-bar-label">Total Logged</div>
+    </a>
+    <a href="/emails" class="overview-bar">
+      <div class="overview-bar-num">{{ pagination.total_count }}</div>
+      <div class="overview-bar-label">Showing</div>
+    </a>
+  </div>
+</div>
+
+<h2 class="section-heading">Email Delivery History ({{ pagination.total_count }})</h2>
+
+<form method="get" action="/emails" class="table-search-bar" aria-label="Filter sent emails">
+  <select name="status" id="email_status" aria-label="Filter by delivery status">
+    <option value="ALL" {{ 'selected' if selected_status == 'ALL' else '' }}>All Statuses</option>
+    <option value="SENT" {{ 'selected' if selected_status == 'SENT' else '' }}>Sent</option>
+    <option value="FAILED" {{ 'selected' if selected_status == 'FAILED' else '' }}>Failed</option>
+    <option value="PENDING" {{ 'selected' if selected_status == 'PENDING' else '' }}>Pending</option>
+  </select>
+  <select name="alert_type" id="email_alert_type" aria-label="Filter by alert type">
+    <option value="ALL" {{ 'selected' if selected_alert_type == 'ALL' else '' }}>All Alert Types</option>
+    {% for t in alert_type_options %}
+    <option value="{{ t.value }}" {{ 'selected' if selected_alert_type == t.value else '' }}>{{ t.label }}</option>
+    {% endfor %}
+  </select>
+  <input type="text" name="q" id="email_q" value="{{ search_q }}" placeholder="Search recipient, tender title, or ID..." aria-label="Search recipient, tender title, or ID" />
+  <select name="per_page" id="email_per_page" class="table-per-page" aria-label="Emails per page" onchange="this.form.submit()">
+    {% for opt in pagination.per_page_options %}
+    <option value="{{ opt }}" {{ 'selected' if per_page == opt else '' }}>Show {{ opt }}</option>
+    {% endfor %}
+  </select>
+  <div class="table-search-actions">
+    <button type="submit" class="primary">Search</button>
+    {% if selected_status != 'ALL' or selected_alert_type != 'ALL' or search_q %}
+    <a href="/emails" class="btn">Clear</a>
+    {% endif %}
+  </div>
+</form>
+
+<div class="card table-card">
+  <table>
+    <thead>
+      <tr>
+        <th style="padding-left:20px;">Time (IST)</th>
+        <th>Status</th>
+        <th>Type</th>
+        <th>Recipient</th>
+        <th style="padding-right:20px;">Tender &amp; Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if not rows %}
+      <tr><td colspan="5" class="muted" style="padding:26px 20px;">No email history matches the current filter.</td></tr>
+      {% endif %}
+      {% for r in rows %}
+      <tr>
+        <td style="padding-left:20px;white-space:nowrap;">
+          <div style="font-weight:600;">{{ r.time_ist }}</div>
+        </td>
+        <td style="white-space:nowrap;">
+          {% if r.status == 'SENT' %}
+          <span class="badge b-ok">SENT</span>
+          {% elif r.status == 'FAILED' %}
+          <span class="badge b-fail">FAILED</span>
+          {% else %}
+          <span class="badge b-possible">{{ r.status }}</span>
+          {% endif %}
+        </td>
+        <td style="white-space:nowrap;">
+          <span class="badge b-high">{{ r.alert_type_label }}</span>
+        </td>
+        <td style="white-space:nowrap;font-weight:600;">
+          {{ r.recipient }}
+        </td>
+        <td style="padding-right:20px;">
+          {% if r.tender_title %}
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+            {% if r.portal_label %}<span class="badge b-ignored">{{ r.portal_label }}</span>{% endif %}
+            {% if r.original_tender_id %}<span class="badge b-ignored">{{ r.original_tender_id }}</span>{% endif %}
+          </div>
+          {% if r.authority %}
+          <div class="muted">{{ r.authority }}</div>
+          {% endif %}
+          <div style="margin:4px 0;">
+            <a href="{{ r.official_url }}" target="_blank" rel="noopener noreferrer" class="tender-link">{{ r.tender_title }}</a>
+          </div>
+          {% else %}
+          <div class="muted">{{ r.fallback_summary }}</div>
+          {% endif %}
+          {% if r.error_message %}
+          <div class="muted" style="color:var(--tint-rose-fg);margin-top:4px;">Error: {{ r.error_message }}</div>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if pagination.total_count > 0 %}
+<nav class="table-pagination" aria-label="Emails sent pagination">
+  <div class="pagination-meta">
+    Showing <strong>{{ pagination.showing_start }}&ndash;{{ pagination.showing_end }}</strong> of <strong>{{ pagination.total_count }}</strong> emails &middot; Page <strong>{{ pagination.page }}</strong> of <strong>{{ pagination.total_pages }}</strong>
+  </div>
+  <div class="pagination-controls">
+    {% if pagination.prev_url %}
+    <a href="{{ pagination.prev_url }}" class="btn">Prev</a>
+    {% else %}
+    <span class="btn page-disabled" aria-disabled="true">Prev</span>
+    {% endif %}
+
+    {% for item in pagination.page_items %}
+      {% if item.type == 'ellipsis' %}
+      <span class="page-ellipsis">&hellip;</span>
+      {% elif item.active %}
+      <span class="page-num active" aria-current="page">{{ item.num }}</span>
+      {% else %}
+      <a href="{{ item.url }}" class="page-num">{{ item.num }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if pagination.next_url %}
+    <a href="{{ pagination.next_url }}" class="btn">Next</a>
+    {% else %}
+    <span class="btn page-disabled" aria-disabled="true">Next</span>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}
+{% endblock %}

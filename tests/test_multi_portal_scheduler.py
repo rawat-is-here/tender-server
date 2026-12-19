@@ -150,3 +150,9 @@ def test_build_scheduler_registers_all_five_portals_and_digest(db_session: Sessi
         "poll_nmdc",
         "daily_digest",
     }
+
+
+def test_daily_digest_job_disabled_so_no_deadline_or_digest_emails_sent() -> None:
+    from app.scheduler.jobs import daily_digest_job
+
+    assert daily_digest_job() == 0

@@ -58,6 +58,30 @@ class SmtpEmailSender(EmailSender):
             smtp.send_message(msg)
 
 
+class RotatingSmtpEmailSender(EmailSender):
+    """Tries configured SMTP senders in sequence and fails over when an account hits quota."""
+
+    def __init__(self, senders: list[EmailSender]) -> None:
+        if not senders:
+            raise ValueError("At least one EmailSender must be configured.")
+        self.senders = list(senders)
+        self._active_index = 0
+
+    def send(self, message: EmailMessagePayload) -> None:
+        last_exc: Exception | None = None
+        total = len(self.senders)
+        for offset in range(total):
+            idx = (self._active_index + offset) % total
+            try:
+                self.senders[idx].send(message)
+                self._active_index = idx
+                return
+            except Exception as exc:
+                last_exc = exc
+        assert last_exc is not None
+        raise last_exc
+
+
 @dataclass
 class InMemoryEmailSender(EmailSender):
     """Test and dry-run email sender that captures emails in memory."""

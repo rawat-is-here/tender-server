@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.db.models import FilterRule, Source, TenderFeedback
+from app.db.models import FilterRule, NotificationLog, Source, TenderFeedback
 from app.db.seed import seed_from_configs
 from app.db.session import get_db
 from app.db.websites_catalog import WEBSITES_CATALOG, apply_selected_websites
@@ -557,6 +557,21 @@ def test_set_alert_page_saves_filters_and_sends_email(db_session: Session) -> No
         assert conflict.status_code == 400
         assert "both cannot be filled together" in conflict.text
 
+        # Empty recipients when alerts are enabled and .env fallback is empty shows error banner
+        initial_alerts = client.get("/alerts")
+        assert initial_alerts.status_code == 200
+        assert "No recipient email is configured on Set Alert" in initial_alerts.text
+
+        empty_save = client.post(
+            "/alerts",
+            data={
+                "recipients": "",
+                "alerts_enabled": "1",
+            },
+        )
+        assert empty_save.status_code == 400
+        assert "No EMAIL_RECIPIENTS fallback exists in .env." in empty_save.text
+
         # Invalid comma-separated recipient email is rejected
         bad_email = client.post(
             "/alerts",
@@ -725,6 +740,12 @@ def test_include_expired_updates_ignored_and_matched_counts(db_session: Session)
         assert "Expired NHAI highway tender" not in default_resp.text
         assert '<div class="overview-bar-num">1</div>\n          <div class="overview-bar-label">Matched Tenders</div>' in default_resp.text
         assert '<div class="overview-bar-num">1</div>\n          <div class="overview-bar-label">Ignored Tenders</div>' in default_resp.text
+
+        # Filtering by outcome=IGNORED must display the ignored (including expired) tenders shown in the card
+        ignored_resp = client.get("/?outcome=IGNORED")
+        assert ignored_resp.status_code == 200
+        assert "Expired NHAI highway tender" in ignored_resp.text
+        assert "Open NHAI highway tender" not in ignored_resp.text
 
         # With include_expired=1: expired tender is included -> 2 matched, 0 ignored
         exp_resp = client.get("/?include_expired=1")
@@ -933,5 +954,94 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
         assert notif_24h.status_code == 200
         assert "2026_CEPWD_OLD_18H" in notif_24h.text
         assert "2026_CEPWD_SLIDE_OLD" not in notif_24h.text
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_emails_sent_page_lists_history_filters_and_requires_auth(db_session: Session) -> None:
+    seed_from_configs(db_session)
+    up_src = db_session.scalar(select(Source).where(Source.code == "up"))
+    assert up_src is not None
+    now = datetime(2026, 12, 19, 6, 0, tzinfo=UTC)
+
+    tender = upsert_tender(
+        db_session,
+        up_src,
+        IncomingTender(
+            original_tender_id="2026_UP_EMAIL_1",
+            title="Six laning of expressway corridor in UP",
+            official_url="https://etender.up.nic.in/#/FrontEndLatestActiveTendersOrgwise",
+            authority="UPEIDA Lucknow",
+            raw_closing_date="28-Dec-2026 04:00 PM",
+        ),
+        now=now,
+    ).tender
+
+    db_session.add(
+        NotificationLog(
+            tender_id=tender.id,
+            alert_type="INSTANT_NEW",
+            recipient="neersehra@gmail.com",
+            idempotency_key="INSTANT_NEW:1:neersehra@gmail.com",
+            status="SENT",
+            sent_at=now,
+            created_at=now,
+        )
+    )
+    db_session.add(
+        NotificationLog(
+            tender_id=None,
+            alert_type="DAILY_DIGEST",
+            recipient="bids@pncinfratech.com",
+            idempotency_key="DAILY_DIGEST:2026-12-19:bids@pncinfratech.com",
+            status="FAILED",
+            error_message="SMTP timeout",
+            created_at=now - timedelta(minutes=10),
+        )
+    )
+    db_session.commit()
+
+    def _override_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_db
+    try:
+        anon = TestClient(app)
+        assert anon.get("/emails", follow_redirects=False).status_code == 401
+        unauth = anon.get("/emails", headers={"Accept": "text/html"}, follow_redirects=False)
+        assert unauth.status_code == 303
+        assert unauth.headers["location"] == "/welcome"
+
+        client = TestClient(app, cookies=_session_cookies("Akash Rawat"))
+        dash = client.get("/")
+        assert dash.status_code == 200
+        assert 'href="/emails"' in dash.text
+        assert "Emails Sent" in dash.text
+
+        page = client.get("/emails")
+        assert page.status_code == 200
+        assert "No recipient email is configured on Set Alert" in page.text
+        assert 'href="/alerts"' in page.text
+        assert "Emails Sent" in page.text
+        assert "neersehra@gmail.com" in page.text
+        assert "bids@pncinfratech.com" in page.text
+        assert "Six laning of expressway corridor in UP" in page.text
+        assert "2026_UP_EMAIL_1" in page.text
+        assert "SMTP timeout" in page.text
+
+        sent_only = client.get("/emails?status=SENT")
+        assert sent_only.status_code == 200
+        assert "neersehra@gmail.com" in sent_only.text
+        assert "bids@pncinfratech.com" not in sent_only.text
+
+        failed_only = client.get("/emails?status=FAILED")
+        assert failed_only.status_code == 200
+        assert "bids@pncinfratech.com" in failed_only.text
+        assert "neersehra@gmail.com" not in failed_only.text
+
+        q_hit = client.get("/emails?q=expressway")
+        assert q_hit.status_code == 200
+        assert "Six laning of expressway corridor in UP" in q_hit.text
+        assert "bids@pncinfratech.com" not in q_hit.text
     finally:
         app.dependency_overrides.clear()

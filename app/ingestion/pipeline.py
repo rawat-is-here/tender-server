@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 
 from app.connectors.base import BaseConnector
-from app.db.models import Source, SourceRun, utc_now
+from app.db.models import NotificationLog, Source, SourceRun, utc_now
 from app.db.tender_filters import get_alert_config, matches_alert_criteria
 from app.ingestion.dedup import UpsertAction, upsert_tender
 from app.ingestion.normalize import ensure_utc
@@ -97,16 +97,34 @@ def run_source_poll(
             if eval_res.outcome == MatchOutcome.HIGH_MATCH:
                 summary.high_matches += 1
                 if should_alert:
-                    summary.emails_sent += send_instant_alert(
-                        db,
-                        tender=upsert_res.tender,
-                        source_name=source.name,
-                        recipients=alert_recipients,
-                        sender=email_sender,
-                        is_updated=(upsert_res.action == UpsertAction.UPDATED),
-                        changed_fields=upsert_res.changed_fields,
-                        now=current_time,
-                    )
+                    if alert_recipients:
+                        summary.emails_sent += send_instant_alert(
+                            db,
+                            tender=upsert_res.tender,
+                            source_name=source.name,
+                            recipients=alert_recipients,
+                            sender=email_sender,
+                            is_updated=(upsert_res.action == UpsertAction.UPDATED),
+                            changed_fields=upsert_res.changed_fields,
+                            now=current_time,
+                        )
+                    elif is_subsequent_poll:
+                        alert_type = "UPDATED" if upsert_res.action == UpsertAction.UPDATED else "NEW_HIGH"
+                        idem_key = f"{alert_type}:{upsert_res.tender.id}:{upsert_res.tender.content_hash}:NO_RECIPIENT"
+                        existing_missing = db.query(NotificationLog).filter_by(idempotency_key=idem_key).first()
+                        if existing_missing is None:
+                            db.add(
+                                NotificationLog(
+                                    tender_id=upsert_res.tender.id,
+                                    alert_type=alert_type,
+                                    recipient="(not configured)",
+                                    idempotency_key=idem_key,
+                                    status="FAILED",
+                                    error_message="No recipient email configured on Set Alert and EMAIL_RECIPIENTS fallback is empty.",
+                                    created_at=current_time,
+                                )
+                            )
+                            db.flush()
             elif eval_res.outcome == MatchOutcome.POSSIBLE_MATCH:
                 summary.possible_matches += 1
             else:

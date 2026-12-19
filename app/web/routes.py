@@ -11,7 +11,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.db.models import Source, SourceRun, Tender, TenderFeedback, utc_now
+from app.db.models import NotificationLog, Source, SourceRun, Tender, TenderFeedback, utc_now
 from app.db.session import get_db
 from app.db.tender_filters import (
     AlertConfig,
@@ -506,8 +506,9 @@ def alerts_page(
     expiry_error = _validate_expiry_inputs(cfg.filters.exp_lt, cfg.filters.closing_days)
 
     status_msg = ""
+    alert_error = ""
+    active_recipients = cfg.recipients or settings.email_recipients
     if saved:
-        active_recipients = cfg.recipients or settings.email_recipients
         if cfg.enabled and active_recipients:
             status_msg = (
                 f"Alert filters saved for {active_recipients}. "
@@ -515,6 +516,11 @@ def alerts_page(
             )
         else:
             status_msg = "Alert filters saved."
+    elif cfg.enabled and not parse_recipients(active_recipients):
+        alert_error = (
+            "No recipient email is configured on Set Alert and no EMAIL_RECIPIENTS fallback exists in .env. "
+            "Please add at least one recipient email below to receive alerts."
+        )
 
     return templates.TemplateResponse(
         request=request,
@@ -523,11 +529,11 @@ def alerts_page(
             "page_title": "Set Email Alert — PNC Tender Portal",
             "active_nav": "alerts",
             "display_name": read_name_cookie(request),
-            "recipients": cfg.recipients or settings.email_recipients,
+            "recipients": active_recipients,
             "alerts_enabled": cfg.enabled,
             **_filter_context(cfg.filters, all_websites, expiry_error, all_websites_label="All 25 Portals"),
             "status_msg": status_msg,
-            "alert_error": "",
+            "alert_error": alert_error,
         },
     )
 
@@ -584,6 +590,11 @@ def alerts_submit(
         )
 
     parsed_recipients, recipient_error = validate_recipients(recipients)
+    if not recipient_error and alerts_enabled and not parsed_recipients and not parse_recipients(settings.email_recipients):
+        recipient_error = (
+            "No EMAIL_RECIPIENTS fallback exists in .env. Please enter at least one recipient email "
+            "address above (or uncheck automatic email alerts) before saving."
+        )
     if recipient_error:
         return templates.TemplateResponse(
             request=request,
@@ -714,5 +725,153 @@ def sources_page(request: Request, db: Session = Depends(get_db)) -> HTMLRespons
             "display_name": read_name_cookie(request),
             "sources": sources_ctx,
             "runs": runs_ctx,
+        },
+    )
+
+
+_ALERT_TYPE_LABELS = {
+    "NEW_HIGH": "New Tender",
+    "UPDATED": "Tender Update",
+    "DEADLINE_REMINDER": "Deadline Reminder",
+    "INSTANT_NEW": "New Tender",
+    "INSTANT_UPDATED": "Updated Tender",
+    "DAILY_DIGEST": "Daily Digest",
+    "REMINDER_7D": "7-Day Reminder",
+    "REMINDER_3D": "3-Day Reminder",
+    "REMINDER_1D": "1-Day Reminder",
+    "SOURCE_ERROR": "Source Error",
+}
+
+
+@router.get("/emails", response_class=HTMLResponse, dependencies=[Depends(require_web_auth)])
+def emails_sent_page(
+    request: Request,
+    status: str = Query(default="ALL"),
+    alert_type: str = Query(default="ALL"),
+    q: str = Query(default=""),
+    page: int = Query(default=1, ge=1),
+    per_page: int = Query(default=50),
+    db: Session = Depends(get_db),
+) -> HTMLResponse:
+    all_websites = list(WEBSITES_CATALOG)
+    status_norm = status.strip().upper() or "ALL"
+    type_norm = alert_type.strip().upper() or "ALL"
+    search_q = q.strip()
+
+    status_rows = db.execute(
+        select(NotificationLog.status, func.count(NotificationLog.id)).group_by(NotificationLog.status)
+    ).all()
+    summary_counts = {"SENT": 0, "FAILED": 0, "PENDING": 0, "TOTAL": 0}
+    for st, cnt in status_rows:
+        key = (st or "").upper()
+        if key in summary_counts:
+            summary_counts[key] += cnt
+        summary_counts["TOTAL"] += cnt
+
+    distinct_types = db.scalars(
+        select(NotificationLog.alert_type).distinct().order_by(NotificationLog.alert_type.asc())
+    ).all()
+    alert_type_options = [
+        {"value": t, "label": _ALERT_TYPE_LABELS.get(t, t.replace("_", " ").title())}
+        for t in distinct_types
+        if t
+    ]
+
+    stmt = (
+        select(NotificationLog, Tender, Source.code)
+        .outerjoin(Tender, NotificationLog.tender_id == Tender.id)
+        .outerjoin(Source, Tender.source_id == Source.id)
+    )
+    if status_norm != "ALL":
+        stmt = stmt.where(NotificationLog.status == status_norm)
+    if type_norm != "ALL":
+        stmt = stmt.where(NotificationLog.alert_type == type_norm)
+    if search_q:
+        like_pat = f"%{search_q}%"
+        stmt = stmt.where(
+            or_(
+                NotificationLog.recipient.ilike(like_pat),
+                Tender.title.ilike(like_pat),
+                Tender.original_tender_id.ilike(like_pat),
+                Tender.authority.ilike(like_pat),
+                NotificationLog.error_message.ilike(like_pat),
+            )
+        )
+
+    total_count = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
+    safe_per_page = per_page if per_page in ALLOWED_PER_PAGE else 50
+    total_pages = max(1, ceil(total_count / safe_per_page)) if total_count > 0 else 1
+    safe_page = min(max(1, page), total_pages)
+    offset = (safe_page - 1) * safe_per_page
+
+    ordered_stmt = stmt.order_by(
+        func.coalesce(NotificationLog.sent_at, NotificationLog.created_at).desc(),
+        NotificationLog.id.desc(),
+    )
+    records = list(db.execute(ordered_stmt.offset(offset).limit(safe_per_page)).all())
+
+    rows: list[dict] = []
+    for log, tender, src_code in records:
+        portal_label = ""
+        if tender is not None and src_code:
+            matched_site = resolve_display_website(all_websites, src_code, tender.authority)
+            portal_label = matched_site.badge_label if matched_site and matched_site.badge_label else src_code
+        type_label = _ALERT_TYPE_LABELS.get(
+            log.alert_type,
+            log.alert_type.replace("_", " ").title(),
+        )
+        rows.append(
+            {
+                "id": log.id,
+                "time_ist": _fmt_ist(log.sent_at or log.created_at),
+                "status": log.status,
+                "alert_type": log.alert_type,
+                "alert_type_label": type_label,
+                "recipient": log.recipient,
+                "portal_label": portal_label,
+                "authority": tender.authority if tender is not None else None,
+                "tender_title": tender.title if tender is not None else None,
+                "official_url": tender.official_url if tender is not None else "",
+                "original_tender_id": tender.original_tender_id if tender is not None else None,
+                "fallback_summary": (
+                    f"{type_label} ({log.idempotency_key})" if tender is None else ""
+                ),
+                "error_message": log.error_message,
+            }
+        )
+
+    pagination = _build_pagination_context(
+        request,
+        page=safe_page,
+        per_page=safe_per_page,
+        total_count=total_count,
+        shown_count=len(rows),
+    )
+
+    alert_cfg = get_alert_config(db)
+    has_configured_recipients = bool(parse_recipients(alert_cfg.recipients or settings.email_recipients))
+    recipient_error = ""
+    if alert_cfg.enabled and not has_configured_recipients:
+        recipient_error = (
+            "No recipient email is configured on Set Alert and no EMAIL_RECIPIENTS fallback exists in .env. "
+            "New tender alert emails cannot be delivered until you save at least one recipient."
+        )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="emails.html",
+        context={
+            "page_title": "Emails Sent — PNC Tender Portal",
+            "active_nav": "emails",
+            "display_name": read_name_cookie(request),
+            "summary_counts": summary_counts,
+            "selected_status": status_norm,
+            "selected_alert_type": type_norm,
+            "alert_type_options": alert_type_options,
+            "search_q": search_q,
+            "per_page": safe_per_page,
+            "rows": rows,
+            "pagination": pagination,
+            "recipient_error": recipient_error,
         },
     )

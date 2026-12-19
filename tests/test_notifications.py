@@ -104,3 +104,32 @@ def test_send_daily_digest_includes_possible_matches_and_upcoming_high(db_sessio
 
     # Calling again the same IST day sends 0 duplicates
     assert send_daily_digest(db_session, recipients=["lead@example.com"], sender=sender, now=now) == 0
+
+
+def test_rotating_smtp_sender_fails_over_to_backup_account() -> None:
+    from app.notifications.mailer import EmailMessagePayload, RotatingSmtpEmailSender
+
+    primary = InMemoryEmailSender(fail_on_recipient="bids@example.com")
+    backup = InMemoryEmailSender()
+    rotating = RotatingSmtpEmailSender([primary, backup])
+
+    msg = EmailMessagePayload(
+        to="bids@example.com",
+        subject="[NEW TENDER] Test",
+        text_body="body",
+        html_body="<p>body</p>",
+    )
+    rotating.send(msg)
+    assert len(primary.sent_messages) == 0
+    assert len(backup.sent_messages) == 1
+
+    # Subsequent sends stick to the working backup sender first
+    msg2 = EmailMessagePayload(
+        to="other@example.com",
+        subject="[NEW TENDER] Test 2",
+        text_body="body",
+        html_body="<p>body</p>",
+    )
+    rotating.send(msg2)
+    assert len(primary.sent_messages) == 0
+    assert len(backup.sent_messages) == 2

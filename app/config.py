@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     smtp_username: str = ""
     smtp_password: str = ""
     email_from: str = "Tender Notifier <alerts@example.com>"
+    smtp_username_2: str = ""
+    smtp_password_2: str = ""
+    email_from_2: str = ""
     email_recipients: str = ""
     admin_alert_emails: str = ""
 
