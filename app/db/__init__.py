@@ -7,6 +7,9 @@ from app.db.models import (
     SourceRun,
     Tender,
     TenderFeedback,
+    TenderHistory,
+    User,
+    UserPreference,
 )
 from app.db.session import SessionLocal, engine, get_db, init_db
 
@@ -20,6 +23,9 @@ __all__ = [
     "SourceRun",
     "Tender",
     "TenderFeedback",
+    "TenderHistory",
+    "User",
+    "UserPreference",
     "engine",
     "get_db",
     "init_db",

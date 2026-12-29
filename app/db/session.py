@@ -58,9 +58,14 @@ def init_db(target_engine: Engine | None = None) -> None:
     _ensure_column(eng, inspector, "tenders", "status", "status VARCHAR(32) NOT NULL DEFAULT 'ACTIVE'")
     _ensure_column(eng, inspector, "source_runs", "skipped_count", "skipped_count INTEGER NOT NULL DEFAULT 0")
     _ensure_column(eng, inspector, "source_runs", "error_category", "error_category VARCHAR(32)")
+    _ensure_column(eng, inspector, "notification_logs", "user_id", "user_id INTEGER REFERENCES users(id) ON DELETE SET NULL")
     _ensure_column(eng, inspector, "notification_logs", "channel", "channel VARCHAR(32) NOT NULL DEFAULT 'EMAIL'")
     _ensure_column(eng, inspector, "notification_logs", "provider_message_id", "provider_message_id VARCHAR(255)")
     _ensure_column(eng, inspector, "notification_logs", "retry_count", "retry_count INTEGER NOT NULL DEFAULT 0")
+    _ensure_column(eng, inspector, "tender_feedback", "user_id", "user_id INTEGER REFERENCES users(id) ON DELETE SET NULL")
+    with eng.begin() as conn:
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_notification_logs_user_id ON notification_logs (user_id)"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_tender_feedback_user_id ON tender_feedback (user_id)"))
 
 
 def get_db() -> Generator[Session, None, None]:

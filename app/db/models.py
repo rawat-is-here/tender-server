@@ -160,6 +160,9 @@ class NotificationLog(Base):
     __tablename__ = "notification_logs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     tender_id: Mapped[int | None] = mapped_column(
         ForeignKey("tenders.id", ondelete="CASCADE"), nullable=True, index=True
     )
@@ -177,6 +180,7 @@ class NotificationLog(Base):
     )
 
     tender: Mapped["Tender | None"] = relationship(back_populates="notifications")
+    user: Mapped["User | None"] = relationship(back_populates="notification_logs")
 
 
 class TenderHistory(Base):
@@ -205,6 +209,9 @@ class TenderFeedback(Base):
     __tablename__ = "tender_feedback"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     tender_id: Mapped[int] = mapped_column(
         ForeignKey("tenders.id", ondelete="CASCADE"), nullable=False, index=True
     )
@@ -215,6 +222,7 @@ class TenderFeedback(Base):
     )
 
     tender: Mapped["Tender"] = relationship(back_populates="feedback_entries")
+    user: Mapped["User | None"] = relationship(back_populates="feedback_entries")
 
 
 class AppSetting(Base):
@@ -227,3 +235,63 @@ class AppSetting(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utc_now
     )
+
+
+class User(Base):
+    """Registered user account authenticated via Google OAuth (OIDC)."""
+
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    google_sub: Mapped[str | None] = mapped_column(
+        String(255), unique=True, nullable=True, index=True
+    )
+    email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
+    email_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    display_name: Mapped[str] = mapped_column(String(255), nullable=False, default="")
+    avatar_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    role: Mapped[str] = mapped_column(String(32), nullable=False, default="USER")
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now
+    )
+
+    preference: Mapped["UserPreference | None"] = relationship(
+        back_populates="user", cascade="all, delete-orphan", uselist=False
+    )
+    notification_logs: Mapped[list["NotificationLog"]] = relationship(
+        back_populates="user"
+    )
+    feedback_entries: Mapped[list["TenderFeedback"]] = relationship(
+        back_populates="user"
+    )
+
+
+class UserPreference(Base):
+    """Per-user portal selections, feed filters, and alert delivery preferences."""
+
+    __tablename__ = "user_preferences"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False, index=True
+    )
+    selected_websites_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    feed_filters_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    alerts_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
+    alert_recipients: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    alert_filters_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    whatsapp_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    whatsapp_recipients: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    unsubscribe_token: Mapped[str | None] = mapped_column(
+        String(128), unique=True, nullable=True, index=True
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now
+    )
+
+    user: Mapped["User"] = relationship(back_populates="preference")
