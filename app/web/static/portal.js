@@ -96,11 +96,60 @@ function filterPortalScope() {
   var filterEl = document.getElementById('portalScopeSearch');
   if (!filterEl) return;
   var q = (filterEl.value || '').toLowerCase();
-  document.querySelectorAll('.portal-multi-option').forEach(function (el) {
+  document.querySelectorAll('#portalScopeList .portal-multi-option').forEach(function (el) {
     var hay = el.getAttribute('data-search') || '';
     el.style.display = hay.indexOf(q) !== -1 ? 'flex' : 'none';
   });
 }
+
+function toggleTableDeptDropdown() {
+  var panel = document.getElementById('tableDeptPanel');
+  if (panel) panel.classList.toggle('collapsed');
+}
+
+function updateTableDeptSummary() {
+  var labelEl = document.getElementById('tableDeptLabel');
+  if (!labelEl) return;
+  var count = document.querySelectorAll('#tableDeptList input[name="table_dept"]:checked').length;
+  if (count === 0) {
+    labelEl.textContent = 'All Departments';
+  } else {
+    labelEl.textContent = count + ' Department' + (count === 1 ? '' : 's');
+  }
+}
+
+function setAllTableDepts(checked) {
+  document.querySelectorAll('#tableDeptList input[name="table_dept"]').forEach(function (b) {
+    b.checked = checked;
+  });
+  updateTableDeptSummary();
+}
+
+function filterTableDepts() {
+  var filterEl = document.getElementById('tableDeptSearch');
+  if (!filterEl) return;
+  var q = (filterEl.value || '').toLowerCase();
+  document.querySelectorAll('#tableDeptList .portal-multi-option').forEach(function (el) {
+    var hay = el.getAttribute('data-search') || '';
+    el.style.display = hay.indexOf(q) !== -1 ? 'flex' : 'none';
+  });
+}
+
+function clearTableSearchBar(form) {
+  document.querySelectorAll('#tableDeptList input[name="table_dept"]').forEach(function (b) {
+    b.checked = false;
+  });
+  if (form && form.table_q) form.table_q.value = '';
+  updateTableDeptSummary();
+}
+
+document.addEventListener('click', function (e) {
+  var dd = document.getElementById('tableDeptDropdown');
+  var panel = document.getElementById('tableDeptPanel');
+  if (dd && panel && !dd.contains(e.target)) {
+    panel.classList.add('collapsed');
+  }
+});
 
 document.addEventListener('DOMContentLoaded', function () {
   syncExpiryMutualExclusion();

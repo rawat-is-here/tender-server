@@ -39,7 +39,7 @@
     <input type="hidden" name="applied" value="1" />
     {% include "_tender_filters.html" %}
 
-    {% if table_dept %}<input type="hidden" name="table_dept" value="{{ table_dept }}" />{% endif %}
+    {% for td in table_depts %}<input type="hidden" name="table_dept" value="{{ td }}" />{% endfor %}
     {% if table_q %}<input type="hidden" name="table_q" value="{{ table_q }}" />{% endif %}
     {% if per_page %}<input type="hidden" name="per_page" value="{{ per_page }}" />{% endif %}
     <div class="filter-actions">
@@ -67,12 +67,27 @@
   {% if closing_days %}<input type="hidden" name="closing_days" value="{{ closing_days }}" />{% endif %}
   {% if include_expired %}<input type="hidden" name="include_expired" value="1" />{% endif %}
 
-  <select name="table_dept" id="table_dept" aria-label="Filter by Department">
-    <option value="">All Departments</option>
-    {% for d in department_options %}
-    <option value="{{ d.value }}" {{ 'selected' if table_dept == d.value else '' }}>{{ d.label }}</option>
-    {% endfor %}
-  </select>
+  <div class="table-dept-dropdown" id="tableDeptDropdown">
+    <button type="button" class="table-dept-trigger" id="tableDeptTrigger" aria-label="Filter by Department" onclick="toggleTableDeptDropdown()">
+      <span id="tableDeptLabel">{% if table_depts %}{{ table_depts|length }} Department{{ '' if table_depts|length == 1 else 's' }}{% else %}All Departments{% endif %}</span>
+      <span>&#9662;</span>
+    </button>
+    <div class="table-dept-panel collapsed" id="tableDeptPanel">
+      <div class="portal-multi-toolbar">
+        <input type="text" id="tableDeptSearch" placeholder="Search departments..." oninput="filterTableDepts()" />
+        <button type="button" class="mini-btn" onclick="setAllTableDepts(true)">Select All</button>
+        <button type="button" class="mini-btn" onclick="setAllTableDepts(false)">Clear</button>
+      </div>
+      <div class="portal-multi-list" id="tableDeptList">
+        {% for d in department_options %}
+        <label class="portal-multi-option" data-search="{{ d.label|lower }}">
+          <input type="checkbox" name="table_dept" value="{{ d.value }}" {{ 'checked' if d.value in table_depts else '' }} onchange="updateTableDeptSummary()" />
+          <span>{{ d.label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
   <input type="text" name="table_q" id="table_q" value="{{ table_q }}" placeholder="Search words in Authority &amp; Tender..." aria-label="Search words in Authority and Tender" />
   <select name="per_page" id="per_page" class="table-per-page" aria-label="Tenders per page" onchange="this.form.submit()">
     {% for opt in pagination.per_page_options %}
@@ -81,8 +96,8 @@
   </select>
   <div class="table-search-actions">
     <button type="submit" class="primary">Search</button>
-    {% if table_dept or table_q %}
-    <button type="submit" class="btn" onclick="this.form.table_dept.value='';this.form.table_q.value='';">Clear</button>
+    {% if table_depts or table_q %}
+    <button type="submit" class="btn" onclick="clearTableSearchBar(this.form)">Clear</button>
     {% endif %}
   </div>
 </form>

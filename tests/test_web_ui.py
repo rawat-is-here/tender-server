@@ -404,6 +404,15 @@ def test_dashboard_checks_date_expiry_department_amount_and_keywords(db_session:
         assert tq_combined.status_code == 200
         assert "Annual consultancy" in tq_combined.text
         assert "Road widening" not in tq_combined.text
+
+        td_multi = client.get(
+            "/?applied=1&table_dept=NMDC+Ltd+(DONIMALAI)+-+Civil+Engineering+Department"
+            "&table_dept=NMDC+Ltd+(BAILADILA)+-+HR+Department",
+        )
+        assert td_multi.status_code == 200
+        assert "Road widening" in td_multi.text
+        assert "Annual consultancy" in td_multi.text
+        assert "2 Departments" in td_multi.text
     finally:
         app.dependency_overrides.clear()
 

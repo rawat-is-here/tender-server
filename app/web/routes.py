@@ -21,11 +21,13 @@ from app.db.tender_filters import (
     get_alert_config,
     get_saved_feed_filters,
     join_source_filters,
+    join_table_dept_filters,
     non_reverse_bid_filter,
     paginate_filtered_tenders,
     parse_ist_date,
     parse_optional_int,
     parse_source_filters,
+    parse_table_dept_filters,
     save_alert_config,
     save_saved_feed_filters,
 )
@@ -363,6 +365,8 @@ def _criteria_query_params(criteria: TenderFilterCriteria, per_page: int, *, out
     params: list[tuple[str, str]] = [("applied", "1")]
     for src_slug in parse_source_filters(criteria.source):
         params.append(("source", src_slug))
+    for td in parse_table_dept_filters(criteria.table_dept):
+        params.append(("table_dept", td))
     eff_outcome = outcome_override if outcome_override is not None else criteria.outcome
     mapping = [
         ("outcome", eff_outcome if eff_outcome and eff_outcome != "ALL" else ""),
@@ -374,7 +378,6 @@ def _criteria_query_params(criteria: TenderFilterCriteria, per_page: int, *, out
         ("pub_to", criteria.pub_to),
         ("exp_lt", criteria.exp_lt),
         ("closing_days", criteria.closing_days),
-        ("table_dept", criteria.table_dept),
         ("table_q", criteria.table_q),
     ]
     for k, v in mapping:
@@ -399,7 +402,7 @@ def tenders_page(
     pub_to: str = Query(default=""),
     exp_lt: str = Query(default=""),
     closing_days: str = Query(default=""),
-    table_dept: str = Query(default=""),
+    table_dept: list[str] = Query(default=[]),
     table_q: str = Query(default=""),
     include_expired: bool = Query(default=False),
     applied: bool = Query(default=False),
@@ -461,7 +464,7 @@ def tenders_page(
             exp_lt=exp_lt,
             closing_days=closing_days,
             include_expired=include_expired,
-            table_dept=table_dept,
+            table_dept=join_table_dept_filters(table_dept),
             table_q=table_q,
         )
         safe_per_page = per_page if per_page in ALLOWED_PER_PAGE else 50
@@ -529,6 +532,7 @@ def tenders_page(
             "display_name": read_name_cookie(request),
             **_filter_context(criteria, selected_websites, expiry_error),
             "table_dept": criteria.table_dept,
+            "table_depts": parse_table_dept_filters(criteria.table_dept),
             "table_q": criteria.table_q,
             "department_options": department_options,
             "counts": counts,

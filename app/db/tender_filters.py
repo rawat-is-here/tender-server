@@ -45,6 +45,26 @@ def join_source_filters(raw: str | list[str] | tuple[str, ...] | None) -> str:
     return ",".join(parse_source_filters(raw))
 
 
+def parse_table_dept_filters(raw: str | list[str] | tuple[str, ...] | None) -> list[str]:
+    """Parse single, repeated, or newline-delimited department selections without splitting on commas."""
+    if not raw:
+        return []
+    raw_items = raw.splitlines() if isinstance(raw, str) else list(raw)
+    seen: set[str] = set()
+    result: list[str] = []
+    for item in raw_items:
+        cleaned = str(item).strip()
+        if cleaned and cleaned not in seen:
+            seen.add(cleaned)
+            result.append(cleaned)
+    return result
+
+
+def join_table_dept_filters(raw: str | list[str] | tuple[str, ...] | None) -> str:
+    """Normalize department filter selections into a newline-delimited string."""
+    return "\n".join(parse_table_dept_filters(raw))
+
+
 @dataclass(slots=True)
 class TenderFilterCriteria:
     """Shared tender filtering criteria used on both Tenders Feed and Set Alert."""
@@ -65,6 +85,7 @@ class TenderFilterCriteria:
 
     def __post_init__(self) -> None:
         self.source = join_source_filters(self.source)
+        self.table_dept = join_table_dept_filters(self.table_dept)
 
     def to_dict(self) -> dict[str, object]:
         return asdict(self)
@@ -85,7 +106,7 @@ class TenderFilterCriteria:
             exp_lt=str(data.get("exp_lt") or ""),
             closing_days=str(data.get("closing_days") or ""),
             include_expired=bool(data.get("include_expired", False)),
-            table_dept=str(data.get("table_dept") or ""),
+            table_dept=join_table_dept_filters(data.get("table_dept")),  # type: ignore[arg-type]
             table_q=str(data.get("table_q") or ""),
         )
 
@@ -236,14 +257,13 @@ def _build_filtered_stmt(
     if criteria.dept.strip():
         stmt = stmt.where(Tender.authority.ilike(f"%{criteria.dept.strip()}%"))
 
-    if criteria.table_dept.strip():
-        td_clean = criteria.table_dept.strip()
-        stmt = stmt.where(
-            or_(
-                Tender.authority == td_clean,
-                Tender.authority.ilike(f"{td_clean}||%"),
-            )
-        )
+    table_dept_tokens = parse_table_dept_filters(criteria.table_dept)
+    if table_dept_tokens:
+        dept_conds = []
+        for td_clean in table_dept_tokens:
+            dept_conds.append(Tender.authority == td_clean)
+            dept_conds.append(Tender.authority.ilike(f"{td_clean}||%"))
+        stmt = stmt.where(or_(*dept_conds))
 
     if criteria.table_q.strip():
         for word in criteria.table_q.strip().split():
