@@ -5,7 +5,8 @@ from sqlalchemy import false, or_, select
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import ColumnElement
 
-from app.db.models import AppSetting, Source, Tender, utc_now
+from app.db.models import AppSetting, Source, Tender, User, utc_now
+from app.db.users import get_or_create_user_preference
 
 SELECTED_WEBSITES_KEY = "selected_websites"
 
@@ -58,8 +59,16 @@ def get_website_by_slug(slug: str) -> WebsiteEntry | None:
     return _BY_SLUG.get(slug)
 
 
-def get_selected_website_slugs(db: Session) -> list[str]:
+def get_selected_website_slugs(db: Session, *, user: User | None = None) -> list[str]:
     """Return currently saved website slugs (defaults to all 25 if not yet configured)."""
+    if user is not None:
+        pref = get_or_create_user_preference(db, user)
+        if pref.selected_websites_json:
+            valid = [s for s in pref.selected_websites_json if s in _BY_SLUG]
+            if valid:
+                return valid
+        return [w.slug for w in WEBSITES_CATALOG]
+
     row = db.scalar(select(AppSetting).where(AppSetting.key == SELECTED_WEBSITES_KEY))
     if row is None or not row.value_json:
         return [w.slug for w in WEBSITES_CATALOG]
@@ -72,9 +81,9 @@ def get_selected_website_slugs(db: Session) -> list[str]:
     return [w.slug for w in WEBSITES_CATALOG]
 
 
-def get_selected_websites(db: Session) -> list[WebsiteEntry]:
+def get_selected_websites(db: Session, *, user: User | None = None) -> list[WebsiteEntry]:
     """Return WebsiteEntry objects for the user's selected websites in catalog order."""
-    selected = set(get_selected_website_slugs(db))
+    selected = set(get_selected_website_slugs(db, user=user))
     return [w for w in WEBSITES_CATALOG if w.slug in selected]
 
 
@@ -124,18 +133,28 @@ def build_website_sql_filter(entries: list[WebsiteEntry]) -> ColumnElement[bool]
     return or_(*clauses)
 
 
-def apply_selected_websites(db: Session, selected_slugs: list[str]) -> list[str]:
+def apply_selected_websites(
+    db: Session,
+    selected_slugs: list[str],
+    *,
+    user: User | None = None,
+) -> list[str]:
     """Persist selected website slugs for UI/alert filtering while keeping all sources enabled for fetching."""
     valid_slugs = [s for s in selected_slugs if s in _BY_SLUG]
     now = utc_now()
 
-    row = db.scalar(select(AppSetting).where(AppSetting.key == SELECTED_WEBSITES_KEY))
-    encoded = json.dumps(valid_slugs)
-    if row is None:
-        db.add(AppSetting(key=SELECTED_WEBSITES_KEY, value_json=encoded, updated_at=now))
+    if user is not None:
+        pref = get_or_create_user_preference(db, user, now=now)
+        pref.selected_websites_json = valid_slugs
+        pref.updated_at = now
     else:
-        row.value_json = encoded
-        row.updated_at = now
+        row = db.scalar(select(AppSetting).where(AppSetting.key == SELECTED_WEBSITES_KEY))
+        encoded = json.dumps(valid_slugs)
+        if row is None:
+            db.add(AppSetting(key=SELECTED_WEBSITES_KEY, value_json=encoded, updated_at=now))
+        else:
+            row.value_json = encoded
+            row.updated_at = now
 
     all_sources = db.scalars(select(Source)).all()
     for src in all_sources:

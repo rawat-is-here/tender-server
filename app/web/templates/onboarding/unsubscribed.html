@@ -1,0 +1,17 @@
+{% extends "onboarding/layout.html" %}
+{% block content %}
+<div class="onboard-card auth-card">
+  <div class="auth-brand-badge">
+    <img src="/static/pnc-logo.png" alt="PNC Infratech Pvt. Ltd." />
+  </div>
+  {% if unsubscribed %}
+  <h1>Email Alerts Paused</h1>
+  <p class="subtitle">Instant tender email alerts for <strong>{{ user_email }}</strong> have been paused. You can re-enable them anytime from Set Alert.</p>
+  <a href="/alerts" class="btn primary">Manage Alert Settings</a>
+  {% else %}
+  <h1>Invalid Unsubscribe Link</h1>
+  <p class="subtitle">This unsubscribe link is invalid or expired. Sign in to manage your alert preferences directly.</p>
+  <a href="/login" class="btn primary">Sign In</a>
+  {% endif %}
+</div>
+{% endblock %}

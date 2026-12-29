@@ -9,7 +9,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import ColumnElement
 
 from app.config import settings
-from app.db.models import AppSetting, Source, Tender, utc_now
+from app.db.models import AppSetting, Source, Tender, User, utc_now
+from app.db.users import get_or_create_user_preference
 from app.db.websites_catalog import (
     WebsiteEntry,
     build_website_sql_filter,
@@ -504,8 +505,21 @@ def count_filtered_outcomes(
     return {"VALID": valid_count, "EXPIRED": expired_count}
 
 
-def get_saved_feed_filters(db: Session) -> tuple[TenderFilterCriteria, int] | None:
+def get_saved_feed_filters(
+    db: Session,
+    *,
+    user: User | None = None,
+) -> tuple[TenderFilterCriteria, int] | None:
     """Load persisted Tenders Feed filter criteria and page size, if saved."""
+    if user is not None:
+        pref = get_or_create_user_preference(db, user)
+        parsed = pref.feed_filters_json
+        if isinstance(parsed, dict):
+            crit = TenderFilterCriteria.from_dict(parsed.get("filters"))  # type: ignore[arg-type]
+            per_page = int(parsed.get("per_page") or 50)
+            return crit, per_page
+        return None
+
     row = db.scalar(select(AppSetting).where(AppSetting.key == FEED_FILTERS_KEY))
     if row is None or not row.value_json:
         return None
@@ -520,10 +534,24 @@ def get_saved_feed_filters(db: Session) -> tuple[TenderFilterCriteria, int] | No
     return None
 
 
-def save_saved_feed_filters(db: Session, criteria: TenderFilterCriteria, per_page: int) -> None:
-    """Persist Tenders Feed filter criteria and page size into AppSetting."""
+def save_saved_feed_filters(
+    db: Session,
+    criteria: TenderFilterCriteria,
+    per_page: int,
+    *,
+    user: User | None = None,
+) -> None:
+    """Persist Tenders Feed filter criteria and page size."""
     now = utc_now()
-    encoded = json.dumps({"filters": criteria.to_dict(), "per_page": per_page})
+    payload = {"filters": criteria.to_dict(), "per_page": per_page}
+    if user is not None:
+        pref = get_or_create_user_preference(db, user, now=now)
+        pref.feed_filters_json = payload
+        pref.updated_at = now
+        db.commit()
+        return
+
+    encoded = json.dumps(payload)
     row = db.scalar(select(AppSetting).where(AppSetting.key == FEED_FILTERS_KEY))
     if row is None:
         db.add(AppSetting(key=FEED_FILTERS_KEY, value_json=encoded, updated_at=now))
@@ -533,16 +561,32 @@ def save_saved_feed_filters(db: Session, criteria: TenderFilterCriteria, per_pag
     db.commit()
 
 
-def clear_saved_feed_filters(db: Session) -> None:
-    """Remove saved Tenders Feed filter criteria from AppSetting."""
+def clear_saved_feed_filters(db: Session, *, user: User | None = None) -> None:
+    """Remove saved Tenders Feed filter criteria."""
+    if user is not None:
+        pref = get_or_create_user_preference(db, user)
+        if pref.feed_filters_json is not None:
+            pref.feed_filters_json = None
+            pref.updated_at = utc_now()
+            db.commit()
+        return
+
     row = db.scalar(select(AppSetting).where(AppSetting.key == FEED_FILTERS_KEY))
     if row is not None:
         db.delete(row)
         db.commit()
 
 
-def get_alert_config(db: Session) -> AlertConfig:
+def get_alert_config(db: Session, *, user: User | None = None) -> AlertConfig:
     """Load persisted Set Alert configuration."""
+    if user is not None:
+        pref = get_or_create_user_preference(db, user)
+        return AlertConfig(
+            enabled=bool(pref.alerts_enabled),
+            recipients=str(pref.alert_recipients or user.email),
+            filters=TenderFilterCriteria.from_dict(pref.alert_filters_json),  # type: ignore[arg-type]
+        )
+
     row = db.scalar(select(AppSetting).where(AppSetting.key == ALERT_CONFIG_KEY))
     if row is None or not row.value_json:
         return AlertConfig(enabled=True, recipients="")
@@ -559,9 +603,23 @@ def get_alert_config(db: Session) -> AlertConfig:
     return AlertConfig(enabled=True, recipients="")
 
 
-def save_alert_config(db: Session, config: AlertConfig) -> AlertConfig:
-    """Persist Set Alert configuration into AppSetting."""
+def save_alert_config(
+    db: Session,
+    config: AlertConfig,
+    *,
+    user: User | None = None,
+) -> AlertConfig:
+    """Persist Set Alert configuration."""
     now = utc_now()
+    if user is not None:
+        pref = get_or_create_user_preference(db, user, now=now)
+        pref.alerts_enabled = bool(config.enabled)
+        pref.alert_recipients = config.recipients.strip()
+        pref.alert_filters_json = config.filters.to_dict()
+        pref.updated_at = now
+        db.commit()
+        return config
+
     encoded = json.dumps(
         {
             "enabled": config.enabled,

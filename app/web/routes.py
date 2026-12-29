@@ -11,7 +11,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.db.models import NotificationLog, Source, SourceRun, Tender, TenderFeedback, utc_now
+from app.db.models import NotificationLog, Source, SourceRun, Tender, TenderFeedback, User, UserPreference, utc_now
 from app.db.session import get_db
 from app.db.tender_filters import (
     AlertConfig,
@@ -238,6 +238,21 @@ def _safe_redirect_target(raw_url: str | None, default: str = "/") -> str:
     return default
 
 
+def _nav_user_context(request: Request, user: User | None) -> dict[str, str]:
+    if user is not None:
+        avatar = sanitize_http_url(user.avatar_url or "", fallback="")
+        return {
+            "display_name": user.display_name or read_name_cookie(request) or user.email,
+            "user_email": user.email,
+            "user_avatar": avatar,
+        }
+    return {
+        "display_name": read_name_cookie(request),
+        "user_email": "",
+        "user_avatar": "",
+    }
+
+
 # --- Public Onboarding Routes: Splash -> Name (Step 1) -> Websites (Step 2) ---
 
 
@@ -440,7 +455,8 @@ def logout() -> RedirectResponse:
 
 @router.get("/onboarding/sites", response_class=HTMLResponse, dependencies=[Depends(require_web_auth)])
 def onboarding_sites_page(request: Request, db: Session = Depends(get_db)) -> HTMLResponse:
-    selected_slugs = get_selected_website_slugs(db)
+    current_user = get_current_user(request, db)
+    selected_slugs = get_selected_website_slugs(db, user=current_user)
     return templates.TemplateResponse(
         request=request,
         name="onboarding/sites.html",
@@ -455,10 +471,12 @@ def onboarding_sites_page(request: Request, db: Session = Depends(get_db)) -> HT
 
 @router.post("/onboarding/sites", dependencies=[Depends(require_web_auth)])
 def onboarding_sites_submit(
+    request: Request,
     selected_sites: list[str] = Form(default=[]),
     db: Session = Depends(get_db),
 ) -> RedirectResponse:
-    apply_selected_websites(db, selected_sites)
+    current_user = get_current_user(request, db)
+    apply_selected_websites(db, selected_sites, user=current_user)
     return RedirectResponse(url="/", status_code=303)
 
 
@@ -471,14 +489,15 @@ def websites_page(
     saved: int = Query(default=0),
     db: Session = Depends(get_db),
 ) -> HTMLResponse:
-    selected_slugs = get_selected_website_slugs(db)
+    current_user = get_current_user(request, db)
+    selected_slugs = get_selected_website_slugs(db, user=current_user)
     return templates.TemplateResponse(
         request=request,
         name="websites.html",
         context={
             "page_title": "Websites - PNC Tender Portal",
             "active_nav": "sites",
-            "display_name": read_name_cookie(request),
+            **_nav_user_context(request, current_user),
             "websites": WEBSITES_CATALOG,
             "selected_slugs": selected_slugs,
             "saved": bool(saved),
@@ -488,10 +507,12 @@ def websites_page(
 
 @router.post("/websites", dependencies=[Depends(require_web_auth)])
 def websites_submit(
+    request: Request,
     selected_sites: list[str] = Form(default=[]),
     db: Session = Depends(get_db),
 ) -> RedirectResponse:
-    apply_selected_websites(db, selected_sites)
+    current_user = get_current_user(request, db)
+    apply_selected_websites(db, selected_sites, user=current_user)
     return RedirectResponse(url="/", status_code=303)
 
 
@@ -545,14 +566,15 @@ def tenders_page(
     per_page: int = Query(default=50),
     db: Session = Depends(get_db),
 ) -> Response:
+    current_user = get_current_user(request, db)
     if reset:
-        clear_saved_feed_filters(db)
+        clear_saved_feed_filters(db, user=current_user)
         return RedirectResponse(url="/", status_code=303)
 
     now = utc_now()
     if expire_closed_tenders(db, now=now) > 0:
         db.commit()
-    selected_websites = get_selected_websites(db)
+    selected_websites = get_selected_websites(db, user=current_user)
     base_scope = build_website_sql_filter(selected_websites) & non_reverse_bid_filter()
 
     raw_authorities = db.scalars(
@@ -578,7 +600,7 @@ def tenders_page(
     )
 
     if not request.query_params:
-        saved_state = get_saved_feed_filters(db)
+        saved_state = get_saved_feed_filters(db, user=current_user)
         if saved_state is not None:
             criteria, saved_per_page = saved_state
             safe_per_page = saved_per_page if saved_per_page in ALLOWED_PER_PAGE else 50
@@ -603,7 +625,7 @@ def tenders_page(
         )
         safe_per_page = per_page if per_page in ALLOWED_PER_PAGE else 50
         if applied:
-            save_saved_feed_filters(db, criteria, safe_per_page)
+            save_saved_feed_filters(db, criteria, safe_per_page, user=current_user)
 
     counts = count_filtered_outcomes(db, selected_websites, criteria, now=now)
 
@@ -663,7 +685,7 @@ def tenders_page(
         context={
             "page_title": "Tenders Feed - PNC Tender Portal",
             "active_nav": "tenders",
-            "display_name": read_name_cookie(request),
+            **_nav_user_context(request, current_user),
             **_filter_context(criteria, selected_websites, expiry_error),
             "table_dept": criteria.table_dept,
             "table_depts": parse_table_dept_filters(criteria.table_dept),
@@ -696,13 +718,15 @@ def alerts_page(
     saved: int = Query(default=0),
     db: Session = Depends(get_db),
 ) -> HTMLResponse:
+    current_user = get_current_user(request, db)
     all_websites = list(WEBSITES_CATALOG)
-    cfg = get_alert_config(db)
+    cfg = get_alert_config(db, user=current_user)
     expiry_error = _validate_expiry_inputs(cfg.filters.exp_lt, cfg.filters.closing_days)
 
     status_msg = ""
     alert_error = ""
-    active_recipients = cfg.recipients or settings.email_recipients
+    fallback_email = current_user.email if current_user is not None else settings.email_recipients
+    active_recipients = cfg.recipients or fallback_email
     if saved:
         if cfg.enabled and active_recipients:
             selected_sources = parse_source_filters(cfg.filters.source)
@@ -740,7 +764,7 @@ def alerts_page(
         context={
             "page_title": "Set Email Alert - PNC Tender Portal",
             "active_nav": "alerts",
-            "display_name": read_name_cookie(request),
+            **_nav_user_context(request, current_user),
             "recipients": active_recipients,
             "alerts_enabled": cfg.enabled,
             **_filter_context(cfg.filters, all_websites, expiry_error, all_websites_label="All 25 Portals"),
@@ -768,6 +792,7 @@ def alerts_submit(
     include_expired: bool = Form(default=False),
     db: Session = Depends(get_db),
 ) -> Response:
+    current_user = get_current_user(request, db)
     all_websites = list(WEBSITES_CATALOG)
     criteria = TenderFilterCriteria(
         source=join_source_filters(source),
@@ -802,11 +827,17 @@ def alerts_submit(
         )
 
     parsed_recipients, recipient_error = validate_recipients(recipients)
-    if not recipient_error and alerts_enabled and not parsed_recipients and not parse_recipients(settings.email_recipients):
-        recipient_error = (
-            "No EMAIL_RECIPIENTS fallback exists in .env. Please enter at least one recipient email "
-            "address above (or uncheck automatic email alerts) before saving."
-        )
+    fallback_env_ok = current_user is None and bool(parse_recipients(settings.email_recipients))
+    if not recipient_error and alerts_enabled and not parsed_recipients and not fallback_env_ok:
+        if current_user is None:
+            recipient_error = (
+                "No EMAIL_RECIPIENTS fallback exists in .env. Please enter at least one recipient email "
+                "address above (or uncheck automatic email alerts) before saving."
+            )
+        else:
+            recipient_error = (
+                "Please enter at least one recipient email address above (or uncheck automatic email alerts) before saving."
+            )
     if recipient_error:
         return templates.TemplateResponse(
             request=request,
@@ -826,12 +857,53 @@ def alerts_submit(
 
     normalized_recipients = ", ".join(parsed_recipients)
     cfg = AlertConfig(enabled=alerts_enabled, recipients=normalized_recipients, filters=criteria)
-    save_alert_config(db, cfg)
+    save_alert_config(db, cfg, user=current_user)
     return RedirectResponse(url="/alerts?saved=1", status_code=303)
+
+
+@router.get("/alerts/unsubscribe", response_class=HTMLResponse)
+def unsubscribe_alerts(
+    request: Request,
+    token: str = Query(default=""),
+    db: Session = Depends(get_db),
+) -> HTMLResponse:
+    cleaned_token = token.strip()
+    pref = (
+        db.scalar(select(UserPreference).where(UserPreference.unsubscribe_token == cleaned_token))
+        if cleaned_token
+        else None
+    )
+    if pref is None:
+        return templates.TemplateResponse(
+            request=request,
+            name="onboarding/unsubscribed.html",
+            context={
+                "page_title": "Unsubscribe - PNC Tender Portal",
+                "auth_pill": "Alerts",
+                "unsubscribed": False,
+                "user_email": "",
+            },
+            status_code=404,
+        )
+    pref.alerts_enabled = False
+    pref.updated_at = utc_now()
+    db.commit()
+    user_email = pref.user.email if pref.user is not None else pref.alert_recipients
+    return templates.TemplateResponse(
+        request=request,
+        name="onboarding/unsubscribed.html",
+        context={
+            "page_title": "Alerts Paused - PNC Tender Portal",
+            "auth_pill": "Alerts Paused",
+            "unsubscribed": True,
+            "user_email": user_email,
+        },
+    )
 
 
 @router.post("/tenders/{tender_id}/feedback", dependencies=[Depends(require_web_auth)])
 def submit_feedback(
+    request: Request,
     tender_id: int,
     verdict: str = Form(...),
     next_url: str = Form(default="/"),
@@ -842,7 +914,14 @@ def submit_feedback(
     tender = db.get(Tender, tender_id)
     if tender is None:
         raise HTTPException(status_code=404, detail="Tender not found")
-    db.add(TenderFeedback(tender_id=tender.id, verdict=verdict))
+    current_user = get_current_user(request, db)
+    db.add(
+        TenderFeedback(
+            user_id=current_user.id if current_user is not None else None,
+            tender_id=tender.id,
+            verdict=verdict,
+        )
+    )
     db.commit()
     return RedirectResponse(url=_safe_redirect_target(next_url, "/"), status_code=303)
 
@@ -878,13 +957,14 @@ def notifications_center_page(
     for row_dict, (t, _src) in zip(rows, recent):
         row_dict["discovered_ist"] = _fmt_ist(t.first_seen_at)
 
+    current_user = get_current_user(request, db)
     return templates.TemplateResponse(
         request=request,
         name="notifications.html",
         context={
             "page_title": "Notification Center - PNC Tender Portal",
             "active_nav": "notifications",
-            "display_name": read_name_cookie(request),
+            **_nav_user_context(request, current_user),
             "selected_hours": safe_hours,
             "hours_options": ALLOWED_NOTIFICATION_HOURS,
             "rows": rows,
@@ -960,13 +1040,14 @@ def sources_page(request: Request, db: Session = Depends(get_db)) -> HTMLRespons
         for run, src_code in run_rows
     ]
 
+    current_user = get_current_user(request, db)
     return templates.TemplateResponse(
         request=request,
         name="sources.html",
         context={
             "page_title": "Sources Health - PNC Tender Portal",
             "active_nav": "sources",
-            "display_name": read_name_cookie(request),
+            **_nav_user_context(request, current_user),
             "sources": sources_ctx,
             "runs": runs_ctx,
         },
@@ -997,14 +1078,21 @@ def emails_sent_page(
     per_page: int = Query(default=50),
     db: Session = Depends(get_db),
 ) -> HTMLResponse:
+    current_user = get_current_user(request, db)
     all_websites = list(WEBSITES_CATALOG)
     status_norm = status.strip().upper() or "ALL"
     type_norm = alert_type.strip().upper() or "ALL"
     search_q = q.strip()
+    scope_user_filter = (
+        NotificationLog.user_id == current_user.id
+        if current_user is not None and current_user.role != "ADMIN"
+        else None
+    )
 
-    status_rows = db.execute(
-        select(NotificationLog.status, func.count(NotificationLog.id)).group_by(NotificationLog.status)
-    ).all()
+    status_stmt = select(NotificationLog.status, func.count(NotificationLog.id))
+    if scope_user_filter is not None:
+        status_stmt = status_stmt.where(scope_user_filter)
+    status_rows = db.execute(status_stmt.group_by(NotificationLog.status)).all()
     summary_counts = {"SENT": 0, "FAILED": 0, "PENDING": 0, "TOTAL": 0}
     for st, cnt in status_rows:
         key = (st or "").upper()
@@ -1012,8 +1100,11 @@ def emails_sent_page(
             summary_counts[key] += cnt
         summary_counts["TOTAL"] += cnt
 
+    types_stmt = select(NotificationLog.alert_type)
+    if scope_user_filter is not None:
+        types_stmt = types_stmt.where(scope_user_filter)
     distinct_types = db.scalars(
-        select(NotificationLog.alert_type).distinct().order_by(NotificationLog.alert_type.asc())
+        types_stmt.distinct().order_by(NotificationLog.alert_type.asc())
     ).all()
     alert_type_options = [
         {"value": t, "label": _ALERT_TYPE_LABELS.get(t, t.replace("_", " ").title())}
@@ -1026,6 +1117,8 @@ def emails_sent_page(
         .outerjoin(Tender, NotificationLog.tender_id == Tender.id)
         .outerjoin(Source, Tender.source_id == Source.id)
     )
+    if scope_user_filter is not None:
+        stmt = stmt.where(scope_user_filter)
     if status_norm != "ALL":
         stmt = stmt.where(NotificationLog.status == status_norm)
     if type_norm != "ALL":
@@ -1093,12 +1186,13 @@ def emails_sent_page(
         shown_count=len(rows),
     )
 
-    alert_cfg = get_alert_config(db)
-    has_configured_recipients = bool(parse_recipients(alert_cfg.recipients or settings.email_recipients))
+    alert_cfg = get_alert_config(db, user=current_user)
+    fallback_email = current_user.email if current_user is not None else settings.email_recipients
+    has_configured_recipients = bool(parse_recipients(alert_cfg.recipients or fallback_email))
     recipient_error = ""
     if alert_cfg.enabled and not has_configured_recipients:
         recipient_error = (
-            "No recipient email is configured on Set Alert and no EMAIL_RECIPIENTS fallback exists in .env. "
+            "No recipient email is configured on Set Alert. "
             "New tender alert emails cannot be delivered until you save at least one recipient."
         )
 
@@ -1108,7 +1202,7 @@ def emails_sent_page(
         context={
             "page_title": "Emails Sent - PNC Tender Portal",
             "active_nav": "emails",
-            "display_name": read_name_cookie(request),
+            **_nav_user_context(request, current_user),
             "summary_counts": summary_counts,
             "selected_status": status_norm,
             "selected_alert_type": type_norm,
