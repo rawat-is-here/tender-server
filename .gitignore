@@ -7,3 +7,4 @@ __pycache__/
 *.db-journal
 .venv/
 backups/
+client_secrets_oauth.json
