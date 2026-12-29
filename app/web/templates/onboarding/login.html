@@ -1,0 +1,46 @@
+{% extends "onboarding/layout.html" %}
+{% block content %}
+<div class="onboard-card auth-card">
+  <div class="auth-brand-badge">
+    <img src="/static/pnc-logo.png" alt="PNC Infratech Pvt. Ltd." />
+  </div>
+  <h1>Sign in to PNC Tender Portal</h1>
+  <p class="subtitle">Access your personalized tender watchlist, department filters, and instant email alerts across 25 Indian procurement portals.</p>
+
+  {% if error %}
+  <div class="error-box" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <a href="/auth/google/start" class="google-signin-btn">
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.88z"/>
+      <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.88-3.01c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+      <path fill="#FBBC05" d="M5.28 14.28A7.22 7.22 0 0 1 4.9 12c0-.79.14-1.56.38-2.28v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.1z"/>
+      <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.1C6.23 6.88 8.88 4.77 12 4.77z"/>
+    </svg>
+    <span>Continue with Google</span>
+  </a>
+
+  {% if not google_configured %}
+  <div class="auth-config-note">
+    Google OAuth is not configured yet in <code>.env</code> (<code>GOOGLE_CLIENT_ID</code> / <code>GOOGLE_CLIENT_SECRET</code>).
+    <a href="/onboarding/name">Continue with local profile &rarr;</a>
+  </div>
+  {% endif %}
+
+  <ul class="auth-highlights">
+    <li>
+      <span class="auth-dot"></span>
+      <span>25 central, PSU, highway &amp; state tender portals monitored every 5 minutes</span>
+    </li>
+    <li>
+      <span class="auth-dot"></span>
+      <span>Your own saved website watchlist, keywords &amp; department filters</span>
+    </li>
+    <li>
+      <span class="auth-dot"></span>
+      <span>Instant email alerts sent to your verified Google address</span>
+    </li>
+  </ul>
+</div>
+{% endblock %}

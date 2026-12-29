@@ -24,6 +24,8 @@
       <div class="nav-right">
         {% if onboarding_step %}
         <span class="user-pill">Step {{ onboarding_step }} of 2</span>
+        {% elif auth_pill %}
+        <span class="user-pill">{{ auth_pill }}</span>
         {% else %}
         <span class="user-pill">Portal Ready</span>
         {% endif %}

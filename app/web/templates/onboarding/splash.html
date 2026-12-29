@@ -1,10 +1,10 @@
 {% extends "onboarding/layout.html" %}
 {% block extra_head %}
-<meta http-equiv="refresh" content="1;url=/onboarding/name" />
+<meta http-equiv="refresh" content="1;url={{ next_url | default('/onboarding/name') }}" />
 {% endblock %}
 
 {% block content %}
-<div class="onboard-card splash-card" data-redirect-url="/onboarding/name" data-redirect-delay="900">
+<div class="onboard-card splash-card" data-redirect-url="{{ next_url | default('/onboarding/name') }}" data-redirect-delay="900">
   <div class="orbit-wrap">
     <div class="orbit-ring"></div>
     <div class="orbit-spinner"><span class="orbit-dot"></span></div>

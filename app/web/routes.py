@@ -46,12 +46,24 @@ from app.notifications.service import parse_recipients, validate_recipients
 from app.rules.engine import expire_closed_tenders
 from app.web.auth import (
     DISPLAY_NAME_COOKIE_NAME,
+    OAUTH_STATE_COOKIE_NAME,
     SESSION_COOKIE_NAME,
+    GoogleOAuthError,
+    build_google_authorize_url,
     create_name_cookie,
+    create_oauth_state_cookie,
     create_session_cookie,
+    exchange_google_code_for_userinfo,
+    generate_oauth_state,
+    get_current_user,
+    is_google_oauth_configured,
     read_name_cookie,
     require_web_auth,
+    resolve_google_redirect_uri,
+    verify_oauth_state_cookie,
+    verify_session_cookie,
 )
+from app.db.users import upsert_google_user
 
 IST = ZoneInfo("Asia/Kolkata")
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
@@ -231,11 +243,131 @@ def _safe_redirect_target(raw_url: str | None, default: str = "/") -> str:
 
 @router.get("/welcome", response_class=HTMLResponse)
 def splash_page(request: Request) -> HTMLResponse:
+    next_url = "/login" if is_google_oauth_configured() else "/onboarding/name"
     return templates.TemplateResponse(
         request=request,
         name="onboarding/splash.html",
-        context={"page_title": "Welcome - PNC Tender Portal"},
+        context={
+            "page_title": "Welcome - PNC Tender Portal",
+            "next_url": next_url,
+        },
     )
+
+
+@router.get("/login", response_class=HTMLResponse)
+def login_page(
+    request: Request,
+    error: str = Query(default=""),
+) -> Response:
+    if verify_session_cookie(request.cookies.get(SESSION_COOKIE_NAME)) is not None:
+        return RedirectResponse(url="/", status_code=303)
+    return templates.TemplateResponse(
+        request=request,
+        name="onboarding/login.html",
+        context={
+            "page_title": "Sign In - PNC Tender Portal",
+            "auth_pill": "Google Sign-In",
+            "google_configured": is_google_oauth_configured(),
+            "error": error.strip(),
+        },
+    )
+
+
+@router.get("/auth/google/start")
+def google_auth_start(request: Request) -> RedirectResponse:
+    if not is_google_oauth_configured():
+        return RedirectResponse(
+            url="/login?" + urlencode({"error": "Google Sign-In is not configured on this server yet."}),
+            status_code=303,
+        )
+    state = generate_oauth_state()
+    redirect_uri = resolve_google_redirect_uri(request)
+    auth_url = build_google_authorize_url(redirect_uri, state)
+    is_https = (
+        request.url.scheme == "https"
+        or (request.headers.get("x-forwarded-proto") or "").lower() == "https"
+    )
+    resp = RedirectResponse(url=auth_url, status_code=302)
+    resp.set_cookie(
+        key=OAUTH_STATE_COOKIE_NAME,
+        value=create_oauth_state_cookie(state),
+        httponly=True,
+        samesite="lax",
+        secure=is_https,
+        max_age=600,
+    )
+    return resp
+
+
+@router.get("/auth/google/callback", name="google_auth_callback")
+def google_auth_callback(
+    request: Request,
+    code: str = Query(default=""),
+    state: str = Query(default=""),
+    error: str = Query(default=""),
+    db: Session = Depends(get_db),
+) -> RedirectResponse:
+    if error:
+        resp = RedirectResponse(
+            url="/login?" + urlencode({"error": f"Google Sign-In cancelled: {error}"}),
+            status_code=303,
+        )
+        resp.delete_cookie(OAUTH_STATE_COOKIE_NAME)
+        return resp
+
+    if not verify_oauth_state_cookie(request.cookies.get(OAUTH_STATE_COOKIE_NAME), state):
+        resp = RedirectResponse(
+            url="/login?" + urlencode({"error": "Invalid or expired Google sign-in state. Please try again."}),
+            status_code=303,
+        )
+        resp.delete_cookie(OAUTH_STATE_COOKIE_NAME)
+        return resp
+
+    try:
+        redirect_uri = resolve_google_redirect_uri(request)
+        info = exchange_google_code_for_userinfo(code, redirect_uri)
+        user = upsert_google_user(
+            db,
+            google_sub=info.sub,
+            email=info.email,
+            display_name=info.name,
+            avatar_url=info.picture,
+            email_verified=info.email_verified,
+        )
+        db.commit()
+    except GoogleOAuthError as exc:
+        resp = RedirectResponse(
+            url="/login?" + urlencode({"error": str(exc)}),
+            status_code=303,
+        )
+        resp.delete_cookie(OAUTH_STATE_COOKIE_NAME)
+        return resp
+
+    is_https = (
+        request.url.scheme == "https"
+        or (request.headers.get("x-forwarded-proto") or "").lower() == "https"
+    )
+    has_sites = bool(user.preference and user.preference.selected_websites_json)
+    target = "/" if has_sites else "/onboarding/sites"
+    resp = RedirectResponse(url=target, status_code=303)
+    resp.delete_cookie(OAUTH_STATE_COOKIE_NAME)
+    resp.set_cookie(
+        key=DISPLAY_NAME_COOKIE_NAME,
+        value=create_name_cookie(user.display_name),
+        httponly=True,
+        samesite="lax",
+        secure=is_https,
+        max_age=60 * 60 * 24 * 7,
+    )
+    resp.set_cookie(
+        key=SESSION_COOKIE_NAME,
+        value=create_session_cookie(user.display_name, user_id=user.id),
+        httponly=True,
+        samesite="lax",
+        secure=is_https,
+        max_age=60 * 60 * 24 * 7,
+    )
+    return resp
 
 
 @router.get("/onboarding/name", response_class=HTMLResponse)
@@ -295,9 +427,11 @@ def onboarding_name_submit(
 
 @router.get("/logout")
 def logout() -> RedirectResponse:
-    resp = RedirectResponse(url="/welcome", status_code=303)
+    target = "/login" if is_google_oauth_configured() else "/welcome"
+    resp = RedirectResponse(url=target, status_code=303)
     resp.delete_cookie(SESSION_COOKIE_NAME)
     resp.delete_cookie(DISPLAY_NAME_COOKIE_NAME)
+    resp.delete_cookie(OAUTH_STATE_COOKIE_NAME)
     return resp
 
 
