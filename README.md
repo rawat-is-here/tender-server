@@ -20,7 +20,7 @@ flowchart TB
         SCHED["APScheduler (5-min interval per source, staggered + jitter)"]
         CONN["Connectors (app/connectors/)<br/>Retry, 401 session refresh, block & DOM detection"]
         DEDUP["Dedup & History (app/ingestion/dedup.py)<br/>NEW / UPDATED (title & closing date) / UNCHANGED"]
-        RULES["Smart Checks & Filters (app/rules/, tender_filters.py)<br/>HIGH_MATCH & POSSIBLE_MATCH -> unified MATCHED"]
+        RULES["Smart Checks & Filters (app/rules/, tender_filters.py)<br/>VALID & EXPIRED classification"]
     end
 
     subgraph DB["Storage (SQLite WAL / PostgreSQL)"]
@@ -63,7 +63,7 @@ See [portal_sources_map.md](portal_sources_map.md) for the complete 25-portal so
   - **Outage-recovery window:** Uses `min(now - 24h, last_success_at - 2h)` so tenders published during extended downtime are still caught on recovery.
   - **GeM Reverse Bids Excluded:** `GEM/.../R/...` reverse auctions (`b_bid_type=2`) are filtered out from ingestion, feeds, Notification Center, and alerts.
   - **Focused Alert Triggers:** Instant alerts fire only on **New Tenders** (unified `[NEW TENDER]` — no separate `URGENT` tag) and **Title / Deadline Updates** (`[UPDATED DEADLINE]` / `[UPDATED TENDER]`). Daily digests and 7/3/1-day deadline reminder emails are disabled.
-  - **Unified Match Model:** `HIGH_MATCH` and `POSSIBLE_MATCH` are treated uniformly as `MATCHED` and both trigger instant alerts when Set Alert criteria match.
+  - **Unified Valid / Expired Model:** Open tenders are classified as `VALID` (and automatically transition to `EXPIRED` when their closing date passes); all `VALID` tenders trigger instant alerts when Set Alert criteria match.
 - **Partial-Org Fault Tolerance (GePNIC):** If one department inside a GePNIC portal (e.g. `etenders` or `up`) fails, working departments still ingest and the run is recorded as `PARTIAL` without advancing `last_success_at`.
 - **Safe Cache Clearing & Backups:** `scripts/clear_cache.py` wipes `notification_logs`, `source_runs`, `tender_feedback`, and `app_settings` while preserving discovered `tenders` and `sources` (preventing email re-floods).
 

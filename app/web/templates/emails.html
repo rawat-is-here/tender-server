@@ -96,11 +96,11 @@
           {% elif r.status == 'FAILED' %}
           <span class="badge b-fail">FAILED</span>
           {% else %}
-          <span class="badge b-possible">{{ r.status }}</span>
+          <span class="badge b-amber">{{ r.status }}</span>
           {% endif %}
         </td>
         <td style="white-space:nowrap;">
-          <span class="badge b-high">{{ r.alert_type_label }}</span>
+          <span class="badge b-valid">{{ r.alert_type_label }}</span>
         </td>
         <td style="white-space:nowrap;font-weight:600;">
           {{ r.recipient }}
@@ -108,8 +108,8 @@
         <td style="padding-right:20px;">
           {% if r.tender_title %}
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
-            {% if r.portal_label %}<span class="badge b-ignored">{{ r.portal_label }}</span>{% endif %}
-            {% if r.original_tender_id %}<span class="badge b-ignored">{{ r.original_tender_id }}</span>{% endif %}
+            {% if r.portal_label %}<span class="badge b-neutral">{{ r.portal_label }}</span>{% endif %}
+            {% if r.original_tender_id %}<span class="badge b-neutral">{{ r.original_tender_id }}</span>{% endif %}
           </div>
           {% if r.authority %}
           <div class="muted">{{ r.authority }}</div>

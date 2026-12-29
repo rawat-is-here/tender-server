@@ -41,9 +41,9 @@
         <td>{{ s.org_count }}</td>
         <td>
           {% if s.manual_only %}
-          <span class="badge b-ignored">MANUAL / GATED</span>
+          <span class="badge b-neutral">MANUAL / GATED</span>
           {% elif not s.enabled %}
-          <span class="badge b-ignored">DISABLED</span>
+          <span class="badge b-neutral">DISABLED</span>
           {% elif s.consecutive_failures > 0 %}
           <span class="badge b-fail">FAILING ({{ s.consecutive_failures }})</span>
           {% else %}
@@ -82,12 +82,12 @@
       {% for r in runs %}
       <tr>
         <td style="white-space:nowrap;padding-left:22px;">{{ r.started_ist }}</td>
-        <td><span class="badge b-ignored">{{ r.source_code }}</span></td>
+        <td><span class="badge b-neutral">{{ r.source_code }}</span></td>
         <td>
           {% if r.status == 'SUCCESS' %}
           <span class="badge b-ok">{{ r.status }}</span>
           {% elif r.status in ('PARTIAL', 'RUNNING') %}
-          <span class="badge b-possible">{{ r.status }}</span>
+          <span class="badge b-amber">{{ r.status }}</span>
           {% else %}
           <span class="badge b-fail">{{ r.status }}</span>
           {% endif %}

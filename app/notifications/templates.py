@@ -30,7 +30,7 @@ def render_instant_alert(
     is_updated: bool = False,
     changed_fields: list[str] | None = None,
 ) -> RenderedEmail:
-    """Render subject, plain-text, and HTML bodies for a HIGH_MATCH, POSSIBLE_MATCH, or UPDATED tender."""
+    """Render subject, plain-text, and HTML bodies for a VALID or UPDATED tender."""
     reasons = tender.match_reasons if isinstance(tender.match_reasons, dict) else {}
     days_left = reasons.get("days_left")
     why = reasons.get("summary") or "Matched configured Smart Checks"
@@ -191,27 +191,27 @@ def render_deadline_reminder(
 
 def render_daily_digest(
     digest_date_label: str,
-    possible_matches: list[tuple[Tender, str]],
+    valid_tenders: list[tuple[Tender, str]],
     upcoming_deadlines: list[tuple[Tender, str]],
 ) -> RenderedEmail:
-    """Render daily summary email for POSSIBLE_MATCH tenders and upcoming HIGH_MATCH deadlines."""
+    """Render daily summary email for VALID tenders and upcoming deadlines."""
     subject = (
         f"[DAILY TENDER DIGEST] {digest_date_label} - "
-        f"{len(possible_matches)} Possible, {len(upcoming_deadlines)} Upcoming Deadlines"
+        f"{len(valid_tenders)} Valid Tenders, {len(upcoming_deadlines)} Upcoming Deadlines"
     )
 
     text_parts = [f"Daily Tender Digest ({digest_date_label})", ""]
-    text_parts.append(f"== Possible Matches ({len(possible_matches)}) ==")
-    if not possible_matches:
+    text_parts.append(f"== Valid Tenders ({len(valid_tenders)}) ==")
+    if not valid_tenders:
         text_parts.append("None in the last 24 hours.")
-    for t, src in possible_matches:
+    for t, src in valid_tenders:
         text_parts.append(
             f"- [{src}] {t.authority or 'Unknown'} | {t.title} | "
             f"Closes: {_fmt_ist(t.closing_date, t.raw_closing_date)} | {t.official_url}"
         )
 
     text_parts.append("")
-    text_parts.append(f"== Upcoming High-Match Deadlines <= 7 days ({len(upcoming_deadlines)}) ==")
+    text_parts.append(f"== Upcoming Valid Deadlines <= 7 days ({len(upcoming_deadlines)}) ==")
     if not upcoming_deadlines:
         text_parts.append("None closing in the next 7 days.")
     for t, src in upcoming_deadlines:
@@ -247,10 +247,10 @@ def render_daily_digest(
 <html>
 <body style="font-family:Segoe UI,Arial,sans-serif;color:#1f2937;max-width:820px;margin:0 auto;padding:16px;">
   <h2 style="margin-bottom:4px;">Daily Tender Digest - {escape(digest_date_label)}</h2>
-  <h3 style="margin-top:18px;">Possible Matches ({len(possible_matches)})</h3>
-  {_rows_html(possible_matches, "No new possible matches in the last 24 hours.")}
-  <h3 style="margin-top:22px;">Upcoming High-Match Deadlines (&le; 7 days) ({len(upcoming_deadlines)})</h3>
-  {_rows_html(upcoming_deadlines, "No high-match tenders closing within 7 days.")}
+  <h3 style="margin-top:18px;">Valid Tenders ({len(valid_tenders)})</h3>
+  {_rows_html(valid_tenders, "No new valid tenders in the last 24 hours.")}
+  <h3 style="margin-top:22px;">Upcoming Valid Deadlines (&le; 7 days) ({len(upcoming_deadlines)})</h3>
+  {_rows_html(upcoming_deadlines, "No valid tenders closing within 7 days.")}
 </body>
 </html>"""
 

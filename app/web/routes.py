@@ -20,10 +20,12 @@ from app.db.tender_filters import (
     count_filtered_outcomes,
     get_alert_config,
     get_saved_feed_filters,
+    join_source_filters,
     non_reverse_bid_filter,
     paginate_filtered_tenders,
     parse_ist_date,
     parse_optional_int,
+    parse_source_filters,
     save_alert_config,
     save_saved_feed_filters,
 )
@@ -33,11 +35,13 @@ from app.db.websites_catalog import (
     build_website_sql_filter,
     get_selected_website_slugs,
     get_selected_websites,
+    get_website_by_slug,
     resolve_display_website,
 )
 from app.ingestion.normalize import ensure_utc, sanitize_http_url
 from app.notifications.mailer import EmailSender, SmtpEmailSender
 from app.notifications.service import parse_recipients, validate_recipients
+from app.rules.engine import expire_closed_tenders
 from app.web.auth import (
     DISPLAY_NAME_COOKIE_NAME,
     SESSION_COOKIE_NAME,
@@ -134,6 +138,7 @@ def _filter_context(
         "websites_filter": selected_websites,
         "all_websites_label": all_websites_label,
         "selected_source": criteria.source,
+        "selected_sources": parse_source_filters(criteria.source),
         "selected_outcome": criteria.outcome,
         "q": criteria.q,
         "dept": criteria.dept,
@@ -356,9 +361,10 @@ def websites_submit(
 
 def _criteria_query_params(criteria: TenderFilterCriteria, per_page: int, *, outcome_override: str | None = None) -> list[tuple[str, str]]:
     params: list[tuple[str, str]] = [("applied", "1")]
+    for src_slug in parse_source_filters(criteria.source):
+        params.append(("source", src_slug))
     eff_outcome = outcome_override if outcome_override is not None else criteria.outcome
     mapping = [
-        ("source", criteria.source),
         ("outcome", eff_outcome if eff_outcome and eff_outcome != "ALL" else ""),
         ("q", criteria.q),
         ("dept", criteria.dept),
@@ -383,7 +389,7 @@ def _criteria_query_params(criteria: TenderFilterCriteria, per_page: int, *, out
 @router.get("/", response_class=HTMLResponse, dependencies=[Depends(require_web_auth)])
 def tenders_page(
     request: Request,
-    source: str = Query(default=""),
+    source: list[str] = Query(default=[]),
     outcome: str = Query(default="ALL"),
     q: str = Query(default=""),
     dept: str = Query(default=""),
@@ -407,6 +413,8 @@ def tenders_page(
         return RedirectResponse(url="/", status_code=303)
 
     now = utc_now()
+    if expire_closed_tenders(db, now=now) > 0:
+        db.commit()
     selected_websites = get_selected_websites(db)
     base_scope = build_website_sql_filter(selected_websites) & non_reverse_bid_filter()
 
@@ -442,7 +450,7 @@ def tenders_page(
             safe_per_page = 50
     else:
         criteria = TenderFilterCriteria(
-            source=source,
+            source=join_source_filters(source),
             outcome=outcome,
             q=q,
             dept=dept,
@@ -504,8 +512,8 @@ def tenders_page(
         explicit_params=explicit_params,
     )
 
-    overview_matched_url = f"/?{urlencode(_criteria_query_params(criteria, safe_per_page, outcome_override='MATCHED'))}"
-    overview_ignored_url = f"/?{urlencode(_criteria_query_params(criteria, safe_per_page, outcome_override='IGNORED'))}"
+    overview_valid_url = f"/?{urlencode(_criteria_query_params(criteria, safe_per_page, outcome_override='VALID'))}"
+    overview_expired_url = f"/?{urlencode(_criteria_query_params(criteria, safe_per_page, outcome_override='EXPIRED'))}"
     overview_all_url = f"/?{urlencode(_criteria_query_params(criteria, safe_per_page, outcome_override='ALL'))}"
 
     current_url = str(request.url.path)
@@ -528,8 +536,8 @@ def tenders_page(
             "pagination": pagination,
             "per_page": safe_per_page,
             "current_url": current_url,
-            "overview_matched_url": overview_matched_url,
-            "overview_ignored_url": overview_ignored_url,
+            "overview_valid_url": overview_valid_url,
+            "overview_expired_url": overview_expired_url,
             "overview_all_url": overview_all_url,
         },
     )
@@ -559,9 +567,26 @@ def alerts_page(
     active_recipients = cfg.recipients or settings.email_recipients
     if saved:
         if cfg.enabled and active_recipients:
+            selected_sources = parse_source_filters(cfg.filters.source)
+            if not selected_sources or len(selected_sources) >= len(all_websites):
+                scope_phrase = f"across all {len(all_websites)} portals"
+            else:
+                labels: list[str] = []
+                for slug in selected_sources:
+                    entry = get_website_by_slug(slug)
+                    labels.append((entry.badge_label or entry.name) if entry is not None else slug)
+                if len(labels) == 1:
+                    scope_phrase = f"from {labels[0]}"
+                elif len(labels) <= 3:
+                    scope_phrase = f"from {', '.join(labels[:-1])} and {labels[-1]}"
+                else:
+                    scope_phrase = (
+                        f"across {len(labels)} selected portals "
+                        f"({', '.join(labels[:3])}, +{len(labels) - 3} more)"
+                    )
             status_msg = (
                 f"Alert filters saved for {active_recipients}. "
-                "New matching tenders across all 25 portals will be emailed within 5 minutes of discovery."
+                f"New matching tenders {scope_phrase} will be emailed within 5 minutes of discovery."
             )
         else:
             status_msg = "Alert filters saved."
@@ -592,7 +617,7 @@ def alerts_submit(
     request: Request,
     recipients: str = Form(default=""),
     alerts_enabled: bool = Form(default=False),
-    source: str = Form(default=""),
+    source: list[str] = Form(default=[]),
     outcome: str = Form(default="ALL"),
     q: str = Form(default=""),
     dept: str = Form(default=""),
@@ -607,7 +632,7 @@ def alerts_submit(
 ) -> Response:
     all_websites = list(WEBSITES_CATALOG)
     criteria = TenderFilterCriteria(
-        source=source,
+        source=join_source_filters(source),
         outcome=outcome,
         q=q,
         dept=dept,
@@ -811,7 +836,7 @@ def sources_page(request: Request, db: Session = Depends(get_db)) -> HTMLRespons
 
 
 _ALERT_TYPE_LABELS = {
-    "NEW_HIGH": "New Tender",
+    "NEW_VALID": "New Tender",
     "UPDATED": "Tender Update",
     "DEADLINE_REMINDER": "Deadline Reminder",
     "INSTANT_NEW": "New Tender",

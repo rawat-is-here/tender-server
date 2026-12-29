@@ -72,6 +72,36 @@ function filterSites() {
   });
 }
 
+function updatePortalScopeSummary() {
+  var box = document.querySelector('.portal-multi-box');
+  var summaryEl = document.getElementById('portalScopeSummary');
+  if (!box || !summaryEl) return;
+  var total = parseInt(box.getAttribute('data-total') || '0', 10);
+  var checked = box.querySelectorAll('input[name="source"]:checked').length;
+  if (checked === 0) {
+    summaryEl.textContent = 'All ' + total + ' portals (leave unchecked for all)';
+  } else {
+    summaryEl.textContent = checked + ' of ' + total + ' portal' + (total === 1 ? '' : 's') + ' selected';
+  }
+}
+
+function setAllPortalScope(checked) {
+  document.querySelectorAll('.portal-multi-box input[name="source"]').forEach(function (b) {
+    b.checked = checked;
+  });
+  updatePortalScopeSummary();
+}
+
+function filterPortalScope() {
+  var filterEl = document.getElementById('portalScopeSearch');
+  if (!filterEl) return;
+  var q = (filterEl.value || '').toLowerCase();
+  document.querySelectorAll('.portal-multi-option').forEach(function (el) {
+    var hay = el.getAttribute('data-search') || '';
+    el.style.display = hay.indexOf(q) !== -1 ? 'flex' : 'none';
+  });
+}
+
 document.addEventListener('DOMContentLoaded', function () {
   syncExpiryMutualExclusion();
 

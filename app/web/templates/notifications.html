@@ -42,7 +42,7 @@
       {% endif %}
       {% for r in rows %}
       <tr>
-        <td style="padding-left:20px;"><span class="badge b-ignored">{{ r.portal_label }}</span></td>
+        <td style="padding-left:20px;"><span class="badge b-neutral">{{ r.portal_label }}</span></td>
         <td>
           <div class="muted">{{ r.authority or "Unknown Authority" }}</div>
           <div style="margin:5px 0;"><a href="{{ r.official_url }}" target="_blank" rel="noopener noreferrer" class="tender-link">{{ r.title }}</a></div>
@@ -61,7 +61,7 @@
           {% endif %}
         </td>
         <td style="padding-right:20px;white-space:nowrap;">
-          <span class="badge b-ignored">{{ r.original_tender_id }}</span>
+          <span class="badge b-neutral">{{ r.original_tender_id }}</span>
         </td>
       </tr>
       {% endfor %}

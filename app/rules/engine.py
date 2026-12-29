@@ -11,9 +11,8 @@ from app.ingestion.normalize import clean_text, ensure_utc
 
 
 class MatchOutcome(StrEnum):
-    HIGH_MATCH = "HIGH_MATCH"
-    POSSIBLE_MATCH = "POSSIBLE_MATCH"
-    IGNORED = "IGNORED"
+    VALID = "VALID"
+    EXPIRED = "EXPIRED"
 
 
 @dataclass(slots=True)
@@ -95,7 +94,7 @@ def evaluate_tender_fields(
         delta = closing_utc - current_time
         if delta.total_seconds() < 0:
             return RuleEvaluation(
-                outcome=MatchOutcome.IGNORED,
+                outcome=MatchOutcome.EXPIRED,
                 expired=True,
                 urgent=False,
                 days_left=delta.days,
@@ -108,7 +107,7 @@ def evaluate_tender_fields(
     excluded = _find_matches(norm_title, ruleset.exclude_keywords)
     if excluded:
         return RuleEvaluation(
-            outcome=MatchOutcome.IGNORED,
+            outcome=MatchOutcome.EXPIRED,
             excluded_by=excluded,
             urgent=urgent,
             days_left=days_left,
@@ -117,17 +116,17 @@ def evaluate_tender_fields(
 
     if not ruleset.include_keywords:
         return RuleEvaluation(
-            outcome=MatchOutcome.HIGH_MATCH,
+            outcome=MatchOutcome.VALID,
             matched_keywords=[],
             urgent=urgent,
             days_left=days_left,
-            summary="Selected website (open tender matched automatically).",
+            summary="Selected website (open tender).",
         )
 
     matched_kw = _find_matches(norm_title, ruleset.include_keywords)
     if matched_kw:
         return RuleEvaluation(
-            outcome=MatchOutcome.HIGH_MATCH,
+            outcome=MatchOutcome.VALID,
             matched_keywords=matched_kw,
             urgent=urgent,
             days_left=days_left,
@@ -135,10 +134,10 @@ def evaluate_tender_fields(
         )
 
     return RuleEvaluation(
-        outcome=MatchOutcome.POSSIBLE_MATCH,
+        outcome=MatchOutcome.VALID,
         urgent=urgent,
         days_left=days_left,
-        summary="Selected website (no specific work keyword matched).",
+        summary="Selected website (open tender).",
     )
 
 
@@ -159,3 +158,30 @@ def evaluate_and_save_tender(
     tender.match_outcome = result.outcome.value
     tender.match_reasons = result.to_dict()
     return result
+
+
+def expire_closed_tenders(db: Session, *, now: datetime | None = None) -> int:
+    """Transition VALID tenders whose closing_date has passed to EXPIRED."""
+    current_time = ensure_utc(now) or utc_now()
+    expired_rows = db.scalars(
+        select(Tender).where(
+            Tender.match_outcome == MatchOutcome.VALID.value,
+            Tender.closing_date.is_not(None),
+            Tender.closing_date < current_time,
+        )
+    ).all()
+    for tender in expired_rows:
+        closing_utc = ensure_utc(tender.closing_date)
+        days_left = (closing_utc - current_time).days if closing_utc is not None else None
+        tender.match_outcome = MatchOutcome.EXPIRED.value
+        tender.match_reasons = {
+            "matched_keywords": [],
+            "excluded_by": [],
+            "expired": True,
+            "urgent": False,
+            "days_left": days_left,
+            "summary": "Expired: closing date has passed.",
+        }
+    if expired_rows:
+        db.flush()
+    return len(expired_rows)

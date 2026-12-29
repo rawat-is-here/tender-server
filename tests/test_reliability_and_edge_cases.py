@@ -335,7 +335,7 @@ def test_recover_stale_runs_marks_leftover_running_as_interrupted(db_session: Se
     assert run.finished_at is not None
 
 
-# --- 3. Tender Update Detection, History & Possible Match Alerting ---
+# --- 3. Tender Update Detection, History & Valid Tender Alerting ---
 
 
 def test_tender_version_history_tracks_multiple_changes_and_temporary_missing_closing_date(
@@ -437,7 +437,7 @@ def test_tender_version_history_tracks_multiple_changes_and_temporary_missing_cl
     ]
 
 
-def test_possible_match_triggers_instant_alert_when_set_alert_matches(db_session: Session) -> None:
+def test_valid_tender_triggers_instant_alert_when_set_alert_matches(db_session: Session) -> None:
     seed_from_configs(db_session)
     src = db_session.scalar(select(Source).where(Source.code == "etenders"))
     assert src is not None
@@ -473,7 +473,7 @@ def test_possible_match_triggers_instant_alert_when_set_alert_matches(db_session
         ruleset=ruleset,
         now=now,
     )
-    assert summary.possible_matches == 1
+    assert summary.valid_tenders == 1
     assert summary.emails_sent == 1
     assert len(sender.sent_messages) == 1
 
@@ -679,7 +679,7 @@ def test_dashboard_displays_updated_badge_and_partial_source_status(db_session: 
         ),
         now=t0,
     )
-    r.tender.match_outcome = MatchOutcome.HIGH_MATCH.value
+    r.tender.match_outcome = MatchOutcome.VALID.value
     upsert_tender(
         db_session,
         src,

@@ -177,12 +177,12 @@ def test_web_ui_tenders_feedback_and_rule_reevaluation(db_session: Session) -> N
             title="Engagement of user fee agency for highway toll plaza",
             official_url="https://etenders.gov.in/FrontEndTenderDetailsExternal?tnid=fee1",
             authority="National Highways Authority of India",
-            raw_closing_date="28-Dec-2026 03:00 PM",
+            raw_closing_date="28-Dec-2027 03:00 PM",
         ),
     )
     evaluate_and_save_tender(res.tender, load_ruleset(db_session))
     db_session.commit()
-    assert res.tender.match_outcome == "HIGH_MATCH"
+    assert res.tender.match_outcome == "VALID"
 
     def _override_db():
         yield db_session
@@ -194,8 +194,8 @@ def test_web_ui_tenders_feedback_and_rule_reevaluation(db_session: Session) -> N
         page = client.get("/")
         assert page.status_code == 200
         assert "Engagement of user fee agency" in page.text
-        assert "Matched Tenders" in page.text
-        assert "Ignored Tenders" in page.text
+        assert "Valid Tenders" in page.text
+        assert "Expired Tenders" in page.text
         assert "Showing" in page.text
         assert 'class="overview-bars"' in page.text
         assert 'class="pastel-icon' not in page.text
@@ -204,18 +204,17 @@ def test_web_ui_tenders_feedback_and_rule_reevaluation(db_session: Session) -> N
         assert "open tender matched automatically" not in page.text
         assert ">Feedback<" not in page.text
         assert ">Tender ID<" in page.text
-        assert '<span class="badge b-ignored">2026_NHAI_FEE_1</span>' in page.text
+        assert '<span class="badge b-neutral">2026_NHAI_FEE_1</span>' in page.text
         assert "<code>2026_NHAI_FEE_1</code>" not in page.text
         assert 'class="btn gold"' not in page.text
         assert "National Highways Authority of India &middot;" not in page.text
-        assert "High Match" not in page.text
-        assert "Possible Match" not in page.text
+        assert '<span class="badge b-valid">VALID</span>' in page.text
         assert "Discovery Dashboard" not in page.text
         assert "Real-time classification breakdown" not in page.text
 
-        matched_page = client.get("/?outcome=MATCHED")
-        assert matched_page.status_code == 200
-        assert "Engagement of user fee agency" in matched_page.text
+        valid_page = client.get("/?outcome=VALID")
+        assert valid_page.status_code == 200
+        assert "Engagement of user fee agency" in valid_page.text
 
         # Submit 1-click feedback
         fb_resp = client.post(
@@ -424,7 +423,7 @@ def test_dashboard_shows_only_selected_websites_not_unselected_cppp_orgs(db_sess
             title="GeM Highway Barrier Supply",
             official_url="https://bidplus.gem.gov.in/showbidDocument/1",
             authority="Ministry of Road Transports and highways",
-            raw_closing_date="28-Dec-2026 03:00 PM",
+            raw_closing_date="28-Dec-2027 03:00 PM",
         ),
     )
     t_nhai = upsert_tender(
@@ -435,7 +434,7 @@ def test_dashboard_shows_only_selected_websites_not_unselected_cppp_orgs(db_sess
             title="NHAI Four Laning Project",
             official_url="https://etenders.gov.in/FrontEndTenderDetailsExternal?tnid=nhai1",
             authority="National Highways Authority of India||Head Office - NHAI",
-            raw_closing_date="28-Dec-2026 03:00 PM",
+            raw_closing_date="28-Dec-2027 03:00 PM",
         ),
     )
     t_aai = upsert_tender(
@@ -446,7 +445,7 @@ def test_dashboard_shows_only_selected_websites_not_unselected_cppp_orgs(db_sess
             title="AAI Runway Resurfacing Work",
             official_url="https://etenders.gov.in/FrontEndTenderDetailsExternal?tnid=aai1",
             authority="Airports Authority of India||Western Region - AAI",
-            raw_closing_date="28-Dec-2026 03:00 PM",
+            raw_closing_date="28-Dec-2027 03:00 PM",
         ),
     )
     for item in (t_gem, t_nhai, t_aai):
@@ -500,7 +499,7 @@ def test_set_alert_page_saves_filters_and_sends_email(db_session: Session) -> No
             title="Four laning road construction package",
             official_url="https://nmdcportals.nmdc.co.in/nmdctender",
             authority="NMDC Ltd (DONIMALAI) - Civil Engineering",
-            raw_closing_date="28-Dec-2026 03:00 PM",
+            raw_closing_date="28-Dec-2027 03:00 PM",
             estimated_value=9000000.0,
         ),
     )
@@ -512,7 +511,7 @@ def test_set_alert_page_saves_filters_and_sends_email(db_session: Session) -> No
             title="Manpower supply for office housekeeping",
             official_url="https://nmdcportals.nmdc.co.in/nmdctender",
             authority="NMDC Ltd (BAILADILA) - HR",
-            raw_closing_date="28-Dec-2026 03:00 PM",
+            raw_closing_date="28-Dec-2027 03:00 PM",
             estimated_value=500000.0,
         ),
     )
@@ -635,7 +634,7 @@ def test_alerts_page_covers_all_25_portals_even_when_only_three_websites_selecte
             title="Selected portal highway package",
             official_url="https://etenders.gov.in/nhai-1",
             authority="National Highways Authority of India",
-            raw_closing_date="28-Dec-2026 04:00 PM",
+            raw_closing_date="28-Dec-2027 04:00 PM",
         ),
         now=now,
     ).tender
@@ -649,7 +648,7 @@ def test_alerts_page_covers_all_25_portals_even_when_only_three_websites_selecte
             title="Unselected 4th portal tunnel alert package",
             official_url="https://nhidcl.com/tunnel-4",
             authority="NHIDCL HQ",
-            raw_closing_date="30-Dec-2026 04:00 PM",
+            raw_closing_date="30-Dec-2027 04:00 PM",
         ),
         now=now,
     ).tender
@@ -693,7 +692,241 @@ def test_alerts_page_covers_all_25_portals_even_when_only_three_websites_selecte
         app.dependency_overrides.clear()
 
 
-def test_include_expired_updates_ignored_and_matched_counts(db_session: Session) -> None:
+def test_alerts_page_status_message_reflects_selected_portal_scope(
+    db_session: Session,
+) -> None:
+    seed_from_configs(db_session)
+    sender = InMemoryEmailSender()
+
+    def _override_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_db
+    app.dependency_overrides[get_alert_email_sender] = lambda: sender
+    try:
+        client = TestClient(app, cookies=_session_cookies())
+
+        all_resp = client.post(
+            "/alerts",
+            data={
+                "recipients": "alerts@pnc.com",
+                "alerts_enabled": "1",
+                "source": "",
+            },
+        )
+        assert all_resp.status_code == 200
+        assert (
+            "Alert filters saved for alerts@pnc.com. "
+            "New matching tenders across all 25 portals will be emailed within 5 minutes of discovery."
+        ) in all_resp.text
+
+        single_resp = client.post(
+            "/alerts",
+            data={
+                "recipients": "alerts@pnc.com",
+                "alerts_enabled": "1",
+                "source": "nhai",
+            },
+        )
+        assert single_resp.status_code == 200
+        assert (
+            "Alert filters saved for alerts@pnc.com. "
+            "New matching tenders from NHAI will be emailed within 5 minutes of discovery."
+        ) in single_resp.text
+
+        two_resp = client.post(
+            "/alerts",
+            data={
+                "recipients": "alerts@pnc.com",
+                "alerts_enabled": "1",
+                "source": ["nhai", "morth"],
+            },
+        )
+        assert two_resp.status_code == 200
+        assert (
+            "Alert filters saved for alerts@pnc.com. "
+            "New matching tenders from NHAI and MoRTH will be emailed within 5 minutes of discovery."
+        ) in two_resp.text
+
+        many_resp = client.post(
+            "/alerts",
+            data={
+                "recipients": "alerts@pnc.com",
+                "alerts_enabled": "1",
+                "source": ["nhai", "morth", "gem", "nhidcl"],
+            },
+        )
+        assert many_resp.status_code == 200
+        assert (
+            "Alert filters saved for alerts@pnc.com. "
+            "New matching tenders across 4 selected portals (NHAI, MoRTH, GeM, +1 more) will be emailed within 5 minutes of discovery."
+        ) in many_resp.text
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_multi_portal_filter_on_tenders_feed_and_alert_matching(
+    db_session: Session,
+) -> None:
+    from app.db.tender_filters import TenderFilterCriteria, matches_alert_criteria
+    from app.db.websites_catalog import WEBSITES_CATALOG
+
+    seed_from_configs(db_session)
+    apply_selected_websites(db_session, ["nhai", "morth", "gem"])
+
+    etenders_src = db_session.scalar(select(Source).where(Source.code == "etenders"))
+    gem_src = db_session.scalar(select(Source).where(Source.code == "gem"))
+    assert etenders_src is not None and gem_src is not None
+
+    now = datetime(2026, 12, 29, 9, 0, tzinfo=UTC)
+    ruleset = load_ruleset(db_session)
+
+    t_nhai = upsert_tender(
+        db_session,
+        etenders_src,
+        IncomingTender(
+            original_tender_id="NHAI_MP_1",
+            title="NHAI Multi Portal Package",
+            official_url="https://etenders.gov.in/nhai-mp-1",
+            authority="National Highways Authority of India",
+            raw_closing_date="28-Dec-2027 04:00 PM",
+        ),
+        now=now,
+    ).tender
+    t_morth = upsert_tender(
+        db_session,
+        etenders_src,
+        IncomingTender(
+            original_tender_id="MORTH_MP_1",
+            title="MoRTH Multi Portal Package",
+            official_url="https://etenders.gov.in/morth-mp-1",
+            authority="Ministry of Road Transport and Highways",
+            raw_closing_date="28-Dec-2027 04:00 PM",
+        ),
+        now=now,
+    ).tender
+    t_gem = upsert_tender(
+        db_session,
+        gem_src,
+        IncomingTender(
+            original_tender_id="GEM_MP_1",
+            title="GeM Multi Portal Package",
+            official_url="https://bidplus.gem.gov.in/gem-mp-1",
+            authority="Ministry of Road Transport",
+            raw_closing_date="28-Dec-2027 04:00 PM",
+        ),
+        now=now,
+    ).tender
+    for t in (t_nhai, t_morth, t_gem):
+        evaluate_and_save_tender(t, ruleset, now=now)
+    db_session.commit()
+
+    def _override_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_db
+    try:
+        client = TestClient(app, cookies=_session_cookies())
+        resp = client.get("/?applied=1&source=nhai&source=gem")
+        assert resp.status_code == 200
+        assert "NHAI Multi Portal Package" in resp.text
+        assert "GeM Multi Portal Package" in resp.text
+        assert "MoRTH Multi Portal Package" not in resp.text
+        assert 'value="nhai" checked' in resp.text
+        assert 'value="gem" checked' in resp.text
+    finally:
+        app.dependency_overrides.clear()
+
+    multi_criteria = TenderFilterCriteria(source="nhai,gem")
+    all_sites = list(WEBSITES_CATALOG)
+    assert matches_alert_criteria(t_nhai, "etenders", all_sites, multi_criteria, now=now) is True
+    assert matches_alert_criteria(t_gem, "gem", all_sites, multi_criteria, now=now) is True
+    assert matches_alert_criteria(t_morth, "etenders", all_sites, multi_criteria, now=now) is False
+
+
+def test_newly_expired_valid_tenders_count_as_expired_until_include_expired(
+    db_session: Session,
+) -> None:
+    from app.db.tender_filters import TenderFilterCriteria, count_filtered_outcomes
+    from app.db.websites_catalog import get_selected_websites
+
+    seed_from_configs(db_session)
+    apply_selected_websites(db_session, ["nhai"])
+    etenders_src = db_session.scalar(select(Source).where(Source.code == "etenders"))
+    assert etenders_src is not None
+
+    eval_time = datetime(2026, 12, 18, 9, 0, tzinfo=UTC)
+    ruleset = load_ruleset(db_session)
+
+    active_t = upsert_tender(
+        db_session,
+        etenders_src,
+        IncomingTender(
+            original_tender_id="NHAI_ACT_1",
+            title="Active NHAI highway package",
+            official_url="https://etenders.gov.in/act-1",
+            authority="National Highways Authority of India",
+            raw_closing_date="28-Dec-2027 04:00 PM",
+        ),
+        now=eval_time,
+    ).tender
+    evaluate_and_save_tender(active_t, ruleset, now=eval_time)
+
+    # Was active when evaluated on Dec 18, but expired by Dec 29
+    newly_expired_t = upsert_tender(
+        db_session,
+        etenders_src,
+        IncomingTender(
+            original_tender_id="NHAI_NEWEXP_1",
+            title="Newly expired NHAI highway package",
+            official_url="https://etenders.gov.in/newexp-1",
+            authority="National Highways Authority of India",
+            raw_closing_date="25-Dec-2026 04:00 PM",
+        ),
+        now=eval_time,
+    ).tender
+    evaluate_and_save_tender(newly_expired_t, ruleset, now=eval_time)
+    assert newly_expired_t.match_outcome == "VALID"
+    db_session.commit()
+
+    check_time = datetime(2026, 12, 29, 12, 0, tzinfo=UTC)
+    selected = get_selected_websites(db_session)
+
+    counts_default = count_filtered_outcomes(
+        db_session, selected, TenderFilterCriteria(include_expired=False), now=check_time
+    )
+    assert counts_default == {"VALID": 1, "EXPIRED": 1}
+
+    counts_kw = count_filtered_outcomes(
+        db_session,
+        selected,
+        TenderFilterCriteria(include_expired=False, include_kw="highway"),
+        now=check_time,
+    )
+    assert counts_kw == {"VALID": 1, "EXPIRED": 1}
+
+    counts_with_exp = count_filtered_outcomes(
+        db_session, selected, TenderFilterCriteria(include_expired=True), now=check_time
+    )
+    assert counts_with_exp == {"VALID": 2, "EXPIRED": 0}
+
+    def _override_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_db
+    try:
+        client = TestClient(app, cookies=_session_cookies())
+        expired_page = client.get("/?applied=1&outcome=EXPIRED")
+        assert expired_page.status_code == 200
+        assert "Newly expired NHAI highway package" in expired_page.text
+        assert '<span class="badge b-expired">EXPIRED</span>' in expired_page.text
+        db_session.refresh(newly_expired_t)
+        assert newly_expired_t.match_outcome == "EXPIRED"
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_include_expired_updates_expired_and_valid_counts(db_session: Session) -> None:
     seed_from_configs(db_session)
     apply_selected_websites(db_session, ["nhai"])
     etenders_src = db_session.scalar(select(Source).where(Source.code == "etenders"))
@@ -709,7 +942,7 @@ def test_include_expired_updates_ignored_and_matched_counts(db_session: Session)
             title="Open NHAI highway tender",
             official_url="https://etenders.gov.in/open-1",
             authority="National Highways Authority of India",
-            raw_closing_date="28-Dec-2026 04:00 PM",
+            raw_closing_date="28-Dec-2027 04:00 PM",
         ),
         now=now,
     ).tender
@@ -737,27 +970,27 @@ def test_include_expired_updates_ignored_and_matched_counts(db_session: Session)
     try:
         client = TestClient(app, cookies=_session_cookies())
 
-        # Without include_expired: 1 matched, 1 ignored (the expired one)
+        # Without include_expired: 1 valid, 1 expired
         default_resp = client.get("/")
         assert default_resp.status_code == 200
         assert "Open NHAI highway tender" in default_resp.text
         assert "Expired NHAI highway tender" not in default_resp.text
-        assert '<div class="overview-bar-num">1</div>\n          <div class="overview-bar-label">Matched Tenders</div>' in default_resp.text
-        assert '<div class="overview-bar-num">1</div>\n          <div class="overview-bar-label">Ignored Tenders</div>' in default_resp.text
+        assert '<div class="overview-bar-num">1</div>\n          <div class="overview-bar-label">Valid Tenders</div>' in default_resp.text
+        assert '<div class="overview-bar-num">1</div>\n          <div class="overview-bar-label">Expired Tenders</div>' in default_resp.text
 
-        # Filtering by outcome=IGNORED must display the ignored (including expired) tenders shown in the card
-        ignored_resp = client.get("/?outcome=IGNORED")
-        assert ignored_resp.status_code == 200
-        assert "Expired NHAI highway tender" in ignored_resp.text
-        assert "Open NHAI highway tender" not in ignored_resp.text
+        # Filtering by outcome=EXPIRED must display the expired tenders shown in the card
+        expired_resp = client.get("/?outcome=EXPIRED")
+        assert expired_resp.status_code == 200
+        assert "Expired NHAI highway tender" in expired_resp.text
+        assert "Open NHAI highway tender" not in expired_resp.text
 
-        # With include_expired=1: expired tender is included -> 2 matched, 0 ignored
+        # With include_expired=1: expired tender is included -> 2 valid, 0 expired
         exp_resp = client.get("/?include_expired=1")
         assert exp_resp.status_code == 200
         assert "Open NHAI highway tender" in exp_resp.text
         assert "Expired NHAI highway tender" in exp_resp.text
-        assert '<div class="overview-bar-num">2</div>\n          <div class="overview-bar-label">Matched Tenders</div>' in exp_resp.text
-        assert '<div class="overview-bar-num">0</div>\n          <div class="overview-bar-label">Ignored Tenders</div>' in exp_resp.text
+        assert '<div class="overview-bar-num">2</div>\n          <div class="overview-bar-label">Valid Tenders</div>' in exp_resp.text
+        assert '<div class="overview-bar-num">0</div>\n          <div class="overview-bar-label">Expired Tenders</div>' in exp_resp.text
     finally:
         app.dependency_overrides.clear()
 
@@ -779,7 +1012,7 @@ def test_discovered_tenders_batch_size_dropdown_and_pagination(db_session: Sessi
                 title=f"Highway batch tender #{idx:03d}",
                 official_url=f"https://etenders.gov.in/batch-{idx}",
                 authority="National Highways Authority of India",
-                raw_closing_date="28-Dec-2026 04:00 PM",
+                raw_closing_date="28-Dec-2027 04:00 PM",
             ),
             now=now,
         ).tender
@@ -837,7 +1070,7 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
             official_url="https://mahatenders.gov.in/#/FrontEndLatestActiveTendersOrgwise?org=PWD",
             authority="Public Works Department Mantralaya",
             raw_publish_date=_ist_str(now - timedelta(hours=18)),
-            raw_closing_date="28-Dec-2026 06:00 PM",
+            raw_closing_date="28-Dec-2027 06:00 PM",
         ),
         now=now - timedelta(hours=18),
     )
@@ -851,7 +1084,7 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
             official_url="https://mahatenders.gov.in/#/FrontEndLatestActiveTendersOrgwise?org=PWD",
             authority="Public Works Department Mantralaya",
             raw_publish_date=_ist_str(now - timedelta(days=3)),
-            raw_closing_date="28-Dec-2026 06:00 PM",
+            raw_closing_date="28-Dec-2027 06:00 PM",
         ),
         now=now - timedelta(minutes=15),
     )
@@ -864,7 +1097,7 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
             official_url="https://mahatenders.gov.in/#/FrontEndLatestActiveTendersOrgwise?org=PWD",
             authority="Public Works Department Mantralaya",
             raw_publish_date=_ist_str(now - timedelta(hours=4)),
-            raw_closing_date="21-Dec-2026 06:00 PM",
+            raw_closing_date="21-Dec-2027 06:00 PM",
         ),
         now=now - timedelta(hours=4),
     )
@@ -877,7 +1110,7 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
             official_url="https://etender.up.nic.in/#/FrontEndLatestActiveTendersOrgwise?org=U.P.%20Expressways%20Industrial%20Development%20Authority",
             authority="U.P. Expressways Industrial Development Authority",
             raw_publish_date=_ist_str(now - timedelta(minutes=30)),
-            raw_closing_date="22-Dec-2026 12:00 PM",
+            raw_closing_date="22-Dec-2027 12:00 PM",
         ),
         now=now - timedelta(minutes=30),
     )
@@ -891,7 +1124,7 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
             official_url="https://bidplus.gem.gov.in/showbidDocument/8419999",
             authority="GeM Buyer",
             raw_publish_date=(now + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            raw_closing_date="25-Dec-2026 05:00 PM",
+            raw_closing_date="25-Dec-2027 05:00 PM",
         ),
         now=now - timedelta(minutes=10),
     )
@@ -905,7 +1138,7 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
             official_url="https://bidplus.gem.gov.in/showbidDocument/791958",
             authority="GeM Buyer",
             raw_publish_date=(now + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            raw_closing_date="25-Dec-2026 05:00 PM",
+            raw_closing_date="25-Dec-2027 05:00 PM",
         ),
         now=now - timedelta(minutes=10),
     )
@@ -1064,8 +1297,8 @@ def test_tenders_feed_filters_persist_and_overview_updates_dynamically(db_sessio
     ruleset = load_ruleset(db_session)
 
     for tid, title, closing in [
-        ("NHAI_DYN_1", "Road widening package NH-44", "28-Dec-2026 04:00 PM"),
-        ("NHAI_DYN_2", "Airport terminal consultancy", "28-Dec-2026 04:00 PM"),
+        ("NHAI_DYN_1", "Road widening package NH-44", "28-Dec-2027 04:00 PM"),
+        ("NHAI_DYN_2", "Airport terminal consultancy", "28-Dec-2027 04:00 PM"),
         ("NHAI_DYN_EXP", "Expired road culvert package", "10-Dec-2025 04:00 PM"),
     ]:
         t = upsert_tender(
@@ -1090,21 +1323,21 @@ def test_tenders_feed_filters_persist_and_overview_updates_dynamically(db_sessio
     try:
         client = TestClient(app, cookies=_session_cookies())
 
-        # Unfiltered: 2 matched, 1 ignored, 2 showing
+        # Unfiltered: 2 valid, 1 expired, 2 showing
         unfiltered = client.get("/")
         assert unfiltered.status_code == 200
-        assert '<div class="overview-bar-num">2</div>\n          <div class="overview-bar-label">Matched Tenders</div>' in unfiltered.text
-        assert '<div class="overview-bar-num">1</div>\n          <div class="overview-bar-label">Ignored Tenders</div>' in unfiltered.text
+        assert '<div class="overview-bar-num">2</div>\n          <div class="overview-bar-label">Valid Tenders</div>' in unfiltered.text
+        assert '<div class="overview-bar-num">1</div>\n          <div class="overview-bar-label">Expired Tenders</div>' in unfiltered.text
         assert '<div class="overview-bar-num">2</div>\n          <div class="overview-bar-label">Showing</div>' in unfiltered.text
 
-        # Applying filter include_kw=road&include_expired=1 dynamically updates overview (2 matched, 0 ignored, 2 showing)
+        # Applying filter include_kw=road&include_expired=1 dynamically updates overview (2 valid, 0 expired, 2 showing)
         filtered = client.get("/?applied=1&include_kw=road&include_expired=1")
         assert filtered.status_code == 200
         assert "Road widening package NH-44" in filtered.text
         assert "Expired road culvert package" in filtered.text
         assert "Airport terminal consultancy" not in filtered.text
-        assert '<div class="overview-bar-num">2</div>\n          <div class="overview-bar-label">Matched Tenders</div>' in filtered.text
-        assert '<div class="overview-bar-num">0</div>\n          <div class="overview-bar-label">Ignored Tenders</div>' in filtered.text
+        assert '<div class="overview-bar-num">2</div>\n          <div class="overview-bar-label">Valid Tenders</div>' in filtered.text
+        assert '<div class="overview-bar-num">0</div>\n          <div class="overview-bar-label">Expired Tenders</div>' in filtered.text
         assert '<div class="overview-bar-num">2</div>\n          <div class="overview-bar-label">Showing</div>' in filtered.text
 
         # Navigating to Set Alert or Emails Sent and returning to "/" preserves the applied filters
@@ -1122,6 +1355,6 @@ def test_tenders_feed_filters_persist_and_overview_updates_dynamically(db_sessio
         assert reset_resp.status_code == 200
         assert "Airport terminal consultancy" in reset_resp.text
         assert "Expired road culvert package" not in reset_resp.text
-        assert '<div class="overview-bar-num">1</div>\n          <div class="overview-bar-label">Ignored Tenders</div>' in reset_resp.text
+        assert '<div class="overview-bar-num">1</div>\n          <div class="overview-bar-label">Expired Tenders</div>' in reset_resp.text
     finally:
         app.dependency_overrides.clear()

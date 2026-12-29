@@ -7,27 +7,45 @@
     {% if pdk_open %}<span class="filter-active-pill">Active</span>{% endif %}
   </summary>
   <div class="filter-sub-grid">
-    <details class="filter-sub-acc" {{ 'open' if selected_source else '' }}>
+    <details class="filter-sub-acc" {{ 'open' if selected_sources else '' }}>
       <summary class="filter-sub-summary">
         <span class="filter-acc-left"><span class="filter-chev">&#9654;</span> Portal</span>
-        {% if selected_source %}<span class="filter-active-pill">{{ selected_source }}</span>{% endif %}
+        {% if selected_sources %}
+        <span class="filter-active-pill" id="portalScopePill">{{ selected_sources[0] if selected_sources|length == 1 else (selected_sources|length ~ ' selected') }}</span>
+        {% endif %}
       </summary>
       <div class="filter-sub-body">
         <div class="field">
-          <label for="source">{{ 'Portal Scope' if all_websites_label == 'All 25 Portals' else 'Selected Website' }}</label>
-          <select name="source" id="source">
-            <option value="">{{ all_websites_label | default('All Selected Websites') }}</option>
-            {% for w in websites_filter %}
-            <option value="{{ w.slug }}" {{ 'selected' if selected_source == w.slug else '' }}>{{ w.name }}</option>
-            {% endfor %}
-          </select>
+          <label for="portalScopeSearch">{{ 'Portal Scope' if all_websites_label == 'All 25 Portals' else 'Selected Websites' }}</label>
+          <div class="portal-multi-box" data-total="{{ websites_filter|length }}">
+            <div class="portal-multi-toolbar">
+              <input type="text" id="portalScopeSearch" placeholder="Search portals..." oninput="filterPortalScope()" />
+              <button type="button" class="mini-btn" onclick="setAllPortalScope(true)">Select All</button>
+              <button type="button" class="mini-btn" onclick="setAllPortalScope(false)">Clear</button>
+            </div>
+            <div class="portal-multi-hint" id="portalScopeSummary">
+              {% if selected_sources %}
+              {{ selected_sources|length }} of {{ websites_filter|length }} portal{{ '' if websites_filter|length == 1 else 's' }} selected
+              {% else %}
+              {{ all_websites_label | default('All Selected Websites') }} (leave unchecked for all)
+              {% endif %}
+            </div>
+            <div class="portal-multi-list" id="portalScopeList">
+              {% for w in websites_filter %}
+              <label class="portal-multi-option" data-search="{{ (w.name ~ ' ' ~ (w.badge_label or '') ~ ' ' ~ w.slug)|lower }}">
+                <input type="checkbox" name="source" value="{{ w.slug }}" {{ 'checked' if w.slug in selected_sources else '' }} onchange="updatePortalScopeSummary()" />
+                <span>{{ w.name }}</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
         </div>
       </div>
     </details>
 
     <details class="filter-sub-acc" {{ 'open' if selected_outcome and selected_outcome != 'ALL' else '' }}>
       <summary class="filter-sub-summary">
-        <span class="filter-acc-left"><span class="filter-chev">&#9654;</span> Match Outcome</span>
+        <span class="filter-acc-left"><span class="filter-chev">&#9654;</span> Status</span>
         {% if selected_outcome and selected_outcome != 'ALL' %}<span class="filter-active-pill">{{ selected_outcome }}</span>{% endif %}
       </summary>
       <div class="filter-sub-body">
@@ -35,8 +53,8 @@
           <label for="outcome">Outcome</label>
           <select name="outcome" id="outcome">
             <option value="ALL" {{ 'selected' if selected_outcome == 'ALL' else '' }}>All Outcomes</option>
-            <option value="MATCHED" {{ 'selected' if selected_outcome in ['MATCHED', 'HIGH_MATCH', 'POSSIBLE_MATCH'] else '' }}>Matched Tenders</option>
-            <option value="IGNORED" {{ 'selected' if selected_outcome == 'IGNORED' else '' }}>Ignored Tenders</option>
+            <option value="VALID" {{ 'selected' if selected_outcome == 'VALID' else '' }}>Valid Tenders</option>
+            <option value="EXPIRED" {{ 'selected' if selected_outcome == 'EXPIRED' else '' }}>Expired Tenders</option>
           </select>
         </div>
       </div>

@@ -60,7 +60,7 @@ def test_upsert_new_unchanged_and_updated_on_deadline_extension(db_session: Sess
     assert res2.changed_fields == []
 
     # Pretend Smart Checks had already classified it
-    res2.tender.match_outcome = "HIGH_MATCH"
+    res2.tender.match_outcome = "VALID"
     db_session.flush()
 
     # Extending closing date triggers UPDATED, saves previous_closing_date, resets match_outcome

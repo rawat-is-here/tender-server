@@ -26,7 +26,7 @@ def test_send_instant_alert_is_idempotent_and_logs_failures(db_session: Session)
             raw_closing_date="04-Jan-2027 03:00 PM",
         ),
     )
-    res.tender.match_outcome = MatchOutcome.HIGH_MATCH.value
+    res.tender.match_outcome = MatchOutcome.VALID.value
     res.tender.match_reasons = {"summary": "Priority authority (NHAI) + EPC", "days_left": 10, "urgent": False}
     db_session.flush()
 
@@ -62,7 +62,7 @@ def test_send_instant_alert_is_idempotent_and_logs_failures(db_session: Session)
     assert all(log.status == "SENT" for log in logs)
 
 
-def test_send_daily_digest_includes_possible_matches_and_upcoming_high(db_session: Session) -> None:
+def test_send_daily_digest_includes_valid_tenders_and_upcoming_deadlines(db_session: Session) -> None:
     now = datetime(2026, 12, 18, 9, 0, tzinfo=UTC)
     src = Source(code="etenders", name="CPPP", base_url="https://etenders.gov.in", target_organisations=[])
     db_session.add(src)
@@ -80,7 +80,7 @@ def test_send_daily_digest_includes_possible_matches_and_upcoming_high(db_sessio
         ),
         now=now - timedelta(hours=2),
     )
-    r1.tender.match_outcome = MatchOutcome.POSSIBLE_MATCH.value
+    r1.tender.match_outcome = MatchOutcome.VALID.value
 
     r2 = upsert_tender(
         db_session,
@@ -94,13 +94,13 @@ def test_send_daily_digest_includes_possible_matches_and_upcoming_high(db_sessio
         ),
         now=now - timedelta(days=2),
     )
-    r2.tender.match_outcome = MatchOutcome.HIGH_MATCH.value
+    r2.tender.match_outcome = MatchOutcome.VALID.value
     db_session.flush()
 
     sender = InMemoryEmailSender()
     sent = send_daily_digest(db_session, recipients=["lead@example.com"], sender=sender, now=now)
     assert sent == 1
-    assert "1 Possible, 1 Upcoming Deadlines" in sender.sent_messages[0].subject
+    assert "1 Valid Tenders, 1 Upcoming Deadlines" in sender.sent_messages[0].subject
 
     # Calling again the same IST day sends 0 duplicates
     assert send_daily_digest(db_session, recipients=["lead@example.com"], sender=sender, now=now) == 0

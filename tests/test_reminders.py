@@ -16,7 +16,7 @@ def test_deadline_reminders_7_3_1_days_and_feedback_filtering(db_session: Sessio
     db_session.add(src)
     db_session.flush()
 
-    # High match closing in 7 days (25 Dec) -> SHOULD remind
+    # Valid tender closing in 7 days (25 Dec) -> SHOULD remind
     t7 = upsert_tender(
         db_session,
         src,
@@ -29,9 +29,9 @@ def test_deadline_reminders_7_3_1_days_and_feedback_filtering(db_session: Sessio
         ),
         now=now,
     ).tender
-    t7.match_outcome = MatchOutcome.HIGH_MATCH.value
+    t7.match_outcome = MatchOutcome.VALID.value
 
-    # Possible match closing in 3 days (21 Dec) marked RELEVANT -> SHOULD remind
+    # Valid tender closing in 3 days (21 Dec) marked RELEVANT -> SHOULD remind
     t3 = upsert_tender(
         db_session,
         src,
@@ -44,10 +44,10 @@ def test_deadline_reminders_7_3_1_days_and_feedback_filtering(db_session: Sessio
         ),
         now=now,
     ).tender
-    t3.match_outcome = MatchOutcome.POSSIBLE_MATCH.value
+    t3.match_outcome = MatchOutcome.VALID.value
     db_session.add(TenderFeedback(tender_id=t3.id, verdict="RELEVANT"))
 
-    # High match closing in 1 day (19 Dec) marked NOT_RELEVANT -> MUST NOT remind
+    # Valid tender closing in 1 day (19 Dec) marked NOT_RELEVANT -> MUST NOT remind
     t1_rejected = upsert_tender(
         db_session,
         src,
@@ -60,10 +60,10 @@ def test_deadline_reminders_7_3_1_days_and_feedback_filtering(db_session: Sessio
         ),
         now=now,
     ).tender
-    t1_rejected.match_outcome = MatchOutcome.HIGH_MATCH.value
+    t1_rejected.match_outcome = MatchOutcome.VALID.value
     db_session.add(TenderFeedback(tender_id=t1_rejected.id, verdict="NOT_RELEVANT"))
 
-    # High match closing in 5 days (23 Dec) -> NOT a 7/3/1 milestone today
+    # Valid tender closing in 5 days (23 Dec) -> NOT a 7/3/1 milestone today
     t5 = upsert_tender(
         db_session,
         src,
@@ -76,7 +76,7 @@ def test_deadline_reminders_7_3_1_days_and_feedback_filtering(db_session: Sessio
         ),
         now=now,
     ).tender
-    t5.match_outcome = MatchOutcome.HIGH_MATCH.value
+    t5.match_outcome = MatchOutcome.VALID.value
     db_session.flush()
 
     sender = InMemoryEmailSender()

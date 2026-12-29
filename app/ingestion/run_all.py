@@ -32,7 +32,7 @@ def main() -> None:
             print(
                 f"[{s.source_code}] status={s.status} found={s.records_found} "
                 f"new={s.new_count} updated={s.updated_count} unchanged={s.unchanged_count} "
-                f"high={s.high_matches} possible={s.possible_matches} ignored={s.ignored_count} "
+                f"valid={s.valid_tenders} expired={s.expired_count} "
                 f"emails={s.emails_sent}"
                 + (f" err={s.error_message}" if s.error_message else "")
             )

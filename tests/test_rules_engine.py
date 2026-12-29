@@ -11,7 +11,7 @@ def _sample_ruleset() -> RuleSet:
     )
 
 
-def test_high_match_when_work_keyword_present_on_selected_site() -> None:
+def test_valid_when_work_keyword_present_on_selected_site() -> None:
     now = datetime(2026, 12, 18, 9, 0, tzinfo=UTC)
     res = evaluate_tender_fields(
         title="Construction of 4-Lane Highway Bypass on EPC basis",
@@ -20,7 +20,7 @@ def test_high_match_when_work_keyword_present_on_selected_site() -> None:
         ruleset=_sample_ruleset(),
         now=now,
     )
-    assert res.outcome == MatchOutcome.HIGH_MATCH
+    assert res.outcome == MatchOutcome.VALID
     assert res.urgent is True
     assert res.days_left == 5
     assert "highway" in res.matched_keywords
@@ -35,7 +35,7 @@ def test_exclude_keyword_overrides_selected_site() -> None:
         ruleset=_sample_ruleset(),
         now=now,
     )
-    assert res.outcome == MatchOutcome.IGNORED
+    assert res.outcome == MatchOutcome.EXPIRED
     assert "consultancy" in res.excluded_by
 
 
@@ -49,12 +49,12 @@ def test_word_boundary_prevents_false_substring_match() -> None:
         ruleset=_sample_ruleset(),
         now=now,
     )
-    assert res.outcome == MatchOutcome.POSSIBLE_MATCH
+    assert res.outcome == MatchOutcome.VALID
     assert res.matched_keywords == []
     assert res.excluded_by == []
 
 
-def test_expired_tender_is_ignored() -> None:
+def test_expired_tender_is_classified_expired() -> None:
     now = datetime(2026, 12, 18, 9, 0, tzinfo=UTC)
     res = evaluate_tender_fields(
         title="Construction of Highway Bridge",
@@ -63,11 +63,11 @@ def test_expired_tender_is_ignored() -> None:
         ruleset=_sample_ruleset(),
         now=now,
     )
-    assert res.outcome == MatchOutcome.IGNORED
+    assert res.outcome == MatchOutcome.EXPIRED
     assert res.expired is True
 
 
-def test_possible_match_when_no_work_keyword_matches() -> None:
+def test_valid_when_no_work_keyword_matches() -> None:
     now = datetime(2026, 12, 18, 9, 0, tzinfo=UTC)
     res = evaluate_tender_fields(
         title="Supply of Office Furniture",
@@ -76,11 +76,11 @@ def test_possible_match_when_no_work_keyword_matches() -> None:
         ruleset=_sample_ruleset(),
         now=now,
     )
-    assert res.outcome == MatchOutcome.POSSIBLE_MATCH
+    assert res.outcome == MatchOutcome.VALID
     assert res.matched_keywords == []
 
 
-def test_empty_smart_checks_treats_open_tenders_as_high_match() -> None:
+def test_empty_smart_checks_treats_open_tenders_as_valid() -> None:
     now = datetime(2026, 12, 18, 9, 0, tzinfo=UTC)
     open_res = evaluate_tender_fields(
         title="Supply of Office Furniture",
@@ -89,7 +89,7 @@ def test_empty_smart_checks_treats_open_tenders_as_high_match() -> None:
         ruleset=RuleSet(),
         now=now,
     )
-    assert open_res.outcome == MatchOutcome.HIGH_MATCH
+    assert open_res.outcome == MatchOutcome.VALID
     assert open_res.urgent is True
 
     expired_res = evaluate_tender_fields(
@@ -99,5 +99,5 @@ def test_empty_smart_checks_treats_open_tenders_as_high_match() -> None:
         ruleset=RuleSet(),
         now=now,
     )
-    assert expired_res.outcome == MatchOutcome.IGNORED
+    assert expired_res.outcome == MatchOutcome.EXPIRED
     assert expired_res.expired is True

@@ -51,8 +51,8 @@ def test_portal1_vertical_slice_end_to_end_with_fixture(db_session: Session) -> 
     assert first_run.status == "SUCCESS"
     assert first_run.records_found == 10
     assert first_run.new_count == 10
-    assert first_run.high_matches > 0
-    assert first_run.emails_sent == first_run.high_matches
+    assert first_run.valid_tenders > 0
+    assert first_run.emails_sent == first_run.valid_tenders
 
     # Re-running with unchanged listings must send 0 duplicate emails
     second_run = run_source_poll(

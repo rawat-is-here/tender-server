@@ -57,7 +57,7 @@ def main() -> None:
         print(
             f"Run [{summary.source_code}] status={summary.status} found={summary.records_found} "
             f"new={summary.new_count} updated={summary.updated_count} unchanged={summary.unchanged_count} "
-            f"high={summary.high_matches} possible={summary.possible_matches} ignored={summary.ignored_count} "
+            f"valid={summary.valid_tenders} expired={summary.expired_count} "
             f"emails_sent={summary.emails_sent}"
         )
         if summary.error_message:

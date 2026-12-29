@@ -228,7 +228,7 @@ def send_instant_alert(
         return 0
 
     current_time = ensure_utc(now) or utc_now()
-    alert_type = "UPDATED" if is_updated else "NEW_HIGH"
+    alert_type = "UPDATED" if is_updated else "NEW_VALID"
     rendered = render_instant_alert(
         tender,
         source_name,
@@ -277,7 +277,7 @@ def send_instant_whatsapp_alert(
         return 0
 
     current_time = ensure_utc(now) or utc_now()
-    alert_type = "UPDATED" if is_updated else "NEW_HIGH"
+    alert_type = "UPDATED" if is_updated else "NEW_VALID"
     body_text = render_whatsapp_alert(
         tender,
         source_name,
@@ -323,7 +323,7 @@ def retry_failed_notifications(
         .where(
             NotificationLog.status == "FAILED",
             NotificationLog.tender_id.is_not(None),
-            NotificationLog.alert_type.in_(("NEW_HIGH", "UPDATED")),
+            NotificationLog.alert_type.in_(("NEW_VALID", "UPDATED")),
             NotificationLog.recipient != "(not configured)",
             NotificationLog.retry_count < max_retries,
             NotificationLog.created_at >= cutoff,
@@ -390,7 +390,7 @@ def send_deadline_reminders(
     reminder_days: tuple[int, ...] = (7, 3, 1),
     now: datetime | None = None,
 ) -> int:
-    """Send 7/3/1-day reminders for open HIGH_MATCH or RELEVANT-marked tenders."""
+    """Send 7/3/1-day reminders for open VALID or RELEVANT-marked tenders."""
     if not recipients:
         return 0
 
@@ -417,7 +417,7 @@ def send_deadline_reminders(
         verdict = latest_fb.verdict if latest_fb is not None else None
         if verdict == "NOT_RELEVANT":
             continue
-        if tender.match_outcome != MatchOutcome.HIGH_MATCH.value and verdict != "RELEVANT":
+        if tender.match_outcome != MatchOutcome.VALID.value and verdict != "RELEVANT":
             continue
 
         closing_utc = ensure_utc(tender.closing_date)
@@ -503,7 +503,7 @@ def send_daily_digest(
     sender: EmailSender,
     now: datetime | None = None,
 ) -> int:
-    """Send a once-daily digest of recent POSSIBLE_MATCH tenders and upcoming deadlines."""
+    """Send a once-daily digest of recent VALID tenders and upcoming deadlines."""
     if not recipients:
         return 0
 
@@ -511,11 +511,11 @@ def send_daily_digest(
     since_24h = current_time - timedelta(hours=24)
     in_7_days = current_time + timedelta(days=7)
 
-    possible_rows = db.execute(
+    recent_valid_rows = db.execute(
         select(Tender, Source.name)
         .join(Source, Tender.source_id == Source.id)
         .where(
-            Tender.match_outcome == MatchOutcome.POSSIBLE_MATCH.value,
+            Tender.match_outcome == MatchOutcome.VALID.value,
             Tender.first_seen_at >= since_24h,
         )
         .order_by(Tender.closing_date.asc().nulls_last())
@@ -525,7 +525,7 @@ def send_daily_digest(
         select(Tender, Source.name)
         .join(Source, Tender.source_id == Source.id)
         .where(
-            Tender.match_outcome == MatchOutcome.HIGH_MATCH.value,
+            Tender.match_outcome == MatchOutcome.VALID.value,
             Tender.closing_date.is_not(None),
             Tender.closing_date >= current_time,
             Tender.closing_date <= in_7_days,
@@ -533,7 +533,7 @@ def send_daily_digest(
         .order_by(Tender.closing_date.asc())
     ).all()
 
-    if not possible_rows and not upcoming_rows:
+    if not recent_valid_rows and not upcoming_rows:
         return 0
 
     ist_now = current_time.astimezone(IST)
@@ -541,7 +541,7 @@ def send_daily_digest(
     date_label = ist_now.strftime("%d %b %Y")
     rendered = render_daily_digest(
         date_label,
-        possible_matches=[(t, s) for t, s in possible_rows],
+        valid_tenders=[(t, s) for t, s in recent_valid_rows],
         upcoming_deadlines=[(t, s) for t, s in upcoming_rows],
     )
 

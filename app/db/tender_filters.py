@@ -24,6 +24,27 @@ ALERT_CONFIG_KEY = "alert_email_config"
 FEED_FILTERS_KEY = "tenders_feed_filters"
 
 
+def parse_source_filters(raw: str | list[str] | tuple[str, ...] | None) -> list[str]:
+    """Parse single, repeated, or comma-separated portal filter slugs/codes into a unique list."""
+    if not raw:
+        return []
+    raw_items = [raw] if isinstance(raw, str) else list(raw)
+    seen: set[str] = set()
+    result: list[str] = []
+    for item in raw_items:
+        for part in str(item).split(","):
+            cleaned = part.strip()
+            if cleaned and cleaned not in seen:
+                seen.add(cleaned)
+                result.append(cleaned)
+    return result
+
+
+def join_source_filters(raw: str | list[str] | tuple[str, ...] | None) -> str:
+    """Normalize portal filter selections into a canonical comma-separated string."""
+    return ",".join(parse_source_filters(raw))
+
+
 @dataclass(slots=True)
 class TenderFilterCriteria:
     """Shared tender filtering criteria used on both Tenders Feed and Set Alert."""
@@ -41,6 +62,9 @@ class TenderFilterCriteria:
     include_expired: bool = False
     table_dept: str = ""
     table_q: str = ""
+
+    def __post_init__(self) -> None:
+        self.source = join_source_filters(self.source)
 
     def to_dict(self) -> dict[str, object]:
         return asdict(self)
@@ -138,52 +162,65 @@ def _build_filtered_stmt(
         .join(Source, Tender.source_id == Source.id)
         .where(non_reverse_bid_filter())
     )
+    source_tokens = parse_source_filters(criteria.source)
     if selected_websites is not None:
         selected_slug_set = {w.slug for w in selected_websites}
         selected_source_codes = {code for w in selected_websites for code in w.source_codes}
         stmt = stmt.where(build_website_sql_filter(selected_websites))
-        if criteria.source:
-            if criteria.source in selected_slug_set:
-                entry = get_website_by_slug(criteria.source)
-                assert entry is not None
-                stmt = stmt.where(build_website_sql_filter([entry]))
-            elif criteria.source in selected_source_codes:
-                stmt = stmt.where(Source.code == criteria.source)
+        if source_tokens:
+            source_conds = []
+            for tok in source_tokens:
+                if tok in selected_slug_set:
+                    entry = get_website_by_slug(tok)
+                    assert entry is not None
+                    source_conds.append(build_website_sql_filter([entry]))
+                elif tok in selected_source_codes:
+                    source_conds.append(Source.code == tok)
+            stmt = stmt.where(or_(*source_conds) if source_conds else false())
+    elif source_tokens:
+        source_conds = []
+        for tok in source_tokens:
+            entry = get_website_by_slug(tok)
+            if entry is not None:
+                source_conds.append(build_website_sql_filter([entry]))
             else:
-                stmt = stmt.where(false())
-    elif criteria.source:
-        entry = get_website_by_slug(criteria.source)
-        if entry is not None:
-            stmt = stmt.where(build_website_sql_filter([entry]))
-        else:
-            stmt = stmt.where(Source.code == criteria.source)
+                source_conds.append(Source.code == tok)
+        stmt = stmt.where(or_(*source_conds) if source_conds else false())
 
-    if criteria.outcome == "MATCHED":
+    if criteria.outcome == "VALID":
         if criteria.include_expired:
             stmt = stmt.where(
                 or_(
-                    Tender.match_outcome.in_(["HIGH_MATCH", "POSSIBLE_MATCH"]),
+                    Tender.match_outcome == "VALID",
                     and_(
-                        Tender.match_outcome == "IGNORED",
+                        Tender.match_outcome == "EXPIRED",
                         Tender.closing_date.is_not(None),
                         Tender.closing_date < current_time,
                     ),
                 )
             )
         else:
-            stmt = stmt.where(Tender.match_outcome.in_(["HIGH_MATCH", "POSSIBLE_MATCH"]))
-    elif criteria.outcome == "IGNORED":
+            stmt = stmt.where(Tender.match_outcome == "VALID")
+    elif criteria.outcome == "EXPIRED":
         if criteria.include_expired:
             stmt = stmt.where(
-                Tender.match_outcome == "IGNORED",
+                Tender.match_outcome == "EXPIRED",
                 or_(Tender.closing_date.is_(None), Tender.closing_date >= current_time),
             )
         else:
-            stmt = stmt.where(Tender.match_outcome == "IGNORED")
+            stmt = stmt.where(
+                or_(
+                    Tender.match_outcome == "EXPIRED",
+                    and_(
+                        Tender.closing_date.is_not(None),
+                        Tender.closing_date < current_time,
+                    ),
+                )
+            )
     elif criteria.outcome and criteria.outcome != "ALL":
         stmt = stmt.where(Tender.match_outcome == criteria.outcome)
 
-    if not criteria.include_expired and criteria.outcome != "IGNORED":
+    if not criteria.include_expired and criteria.outcome != "EXPIRED":
         stmt = stmt.where(or_(Tender.closing_date.is_(None), Tender.closing_date >= current_time))
 
     if criteria.q.strip():
@@ -322,18 +359,21 @@ def matches_alert_criteria(
     ):
         return False
 
-    if criteria.source:
-        entry = get_website_by_slug(criteria.source)
-        if entry is not None:
-            if selected_websites is not None and entry not in selected_websites:
-                return False
-            if not matches_website_entry(entry, source_code, tender.authority):
-                return False
-        elif source_code != criteria.source:
+    source_tokens = parse_source_filters(criteria.source)
+    if source_tokens:
+        def _matches_token(tok: str) -> bool:
+            entry = get_website_by_slug(tok)
+            if entry is not None:
+                if selected_websites is not None and entry not in selected_websites:
+                    return False
+                return matches_website_entry(entry, source_code, tender.authority)
+            return source_code == tok
+
+        if not any(_matches_token(tok) for tok in source_tokens):
             return False
 
-    if criteria.outcome == "MATCHED":
-        if tender.match_outcome not in ("HIGH_MATCH", "POSSIBLE_MATCH"):
+    if criteria.outcome == "VALID":
+        if tender.match_outcome != "VALID":
             return False
     elif criteria.outcome and criteria.outcome != "ALL":
         if tender.match_outcome != criteria.outcome:
@@ -390,21 +430,22 @@ def count_filtered_outcomes(
     *,
     now: datetime | None = None,
 ) -> dict[str, int]:
-    """Return dynamic Matched and Ignored tender counts respecting all active filters."""
+    """Return dynamic Valid and Expired tender counts respecting all active filters."""
     current_time = ensure_utc(now) or utc_now()
     include_terms = split_keywords(criteria.include_kw)
     exclude_terms = split_keywords(criteria.exclude_kw)
 
     if include_terms or exclude_terms:
-        # Single-pass query when keyword regex filters are active instead of scanning 2-3x
+        # Single-pass query when keyword regex filters are active instead of scanning 2-3x.
+        # Keep expired rows in the base query so Python classifies them into VALID vs EXPIRED.
         base_stmt, _ = _build_filtered_stmt(
-            selected_websites, replace(criteria, outcome="ALL"), current_time
+            selected_websites, replace(criteria, outcome="ALL", include_expired=True), current_time
         )
         rows = db.execute(
             base_stmt.with_only_columns(Tender.title, Tender.match_outcome, Tender.closing_date)
         ).all()
-        matched_count = 0
-        ignored_count = 0
+        valid_count = 0
+        expired_count = 0
         for title, outcome, closing_dt in rows:
             if exclude_terms and _find_matches(title, exclude_terms):
                 continue
@@ -412,32 +453,35 @@ def count_filtered_outcomes(
                 continue
             closing_utc = ensure_utc(closing_dt)
             is_expired = closing_utc is not None and closing_utc < current_time
-            if outcome in ("HIGH_MATCH", "POSSIBLE_MATCH"):
-                matched_count += 1
-            elif outcome == "IGNORED":
+            if outcome == "VALID":
+                if not criteria.include_expired and is_expired:
+                    expired_count += 1
+                else:
+                    valid_count += 1
+            elif outcome == "EXPIRED":
                 if criteria.include_expired and is_expired:
-                    matched_count += 1
+                    valid_count += 1
                 elif not criteria.include_expired or not is_expired:
-                    ignored_count += 1
-        return {"MATCHED": matched_count, "IGNORED": ignored_count}
+                    expired_count += 1
+        return {"VALID": valid_count, "EXPIRED": expired_count}
 
-    _, matched_count, _ = paginate_filtered_tenders(
+    _, valid_count, _ = paginate_filtered_tenders(
         db,
         selected_websites,
-        replace(criteria, outcome="MATCHED"),
+        replace(criteria, outcome="VALID"),
         now=current_time,
         page=1,
         per_page=1,
     )
-    _, ignored_count, _ = paginate_filtered_tenders(
+    _, expired_count, _ = paginate_filtered_tenders(
         db,
         selected_websites,
-        replace(criteria, outcome="IGNORED"),
+        replace(criteria, outcome="EXPIRED"),
         now=current_time,
         page=1,
         per_page=1,
     )
-    return {"MATCHED": matched_count, "IGNORED": ignored_count}
+    return {"VALID": valid_count, "EXPIRED": expired_count}
 
 
 def get_saved_feed_filters(db: Session) -> tuple[TenderFilterCriteria, int] | None:

@@ -65,10 +65,10 @@ def test_security_xss_sqli_and_open_redirect_protection(db_session: Session) -> 
             title=xss_title,
             official_url="https://etenders.gov.in/FrontEndTenderDetailsExternal?tnid=1",
             authority="NHAI",
-            raw_closing_date="28-Dec-2026 03:00 PM",
+            raw_closing_date="28-Dec-2027 03:00 PM",
         ),
     ).tender
-    tender.match_outcome = MatchOutcome.HIGH_MATCH.value
+    tender.match_outcome = MatchOutcome.VALID.value
     tender.match_reasons = {"summary": "NHAI + highway"}
     db_session.commit()
 

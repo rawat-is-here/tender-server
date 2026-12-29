@@ -35,9 +35,8 @@ class PipelineSummary:
     updated_count: int = 0
     unchanged_count: int = 0
     skipped_count: int = 0
-    high_matches: int = 0
-    possible_matches: int = 0
-    ignored_count: int = 0
+    valid_tenders: int = 0
+    expired_count: int = 0
     emails_sent: int = 0
     whatsapp_sent: int = 0
     error_category: str | None = None
@@ -135,14 +134,12 @@ def run_source_poll(
                 now=current_time,
             )
 
-            if eval_res.outcome == MatchOutcome.HIGH_MATCH:
-                summary.high_matches += 1
-            elif eval_res.outcome == MatchOutcome.POSSIBLE_MATCH:
-                summary.possible_matches += 1
+            if eval_res.outcome == MatchOutcome.VALID:
+                summary.valid_tenders += 1
             else:
-                summary.ignored_count += 1
+                summary.expired_count += 1
 
-            # Instant alerts apply to non-ignored new tenders or title/deadline updates matching Set Alert filters
+            # Instant alerts apply to valid new tenders or title/deadline updates matching Set Alert filters
             is_title_or_deadline_update = (
                 upsert_res.action != UpsertAction.UPDATED
                 or any(f in ("title", "closing_date") for f in upsert_res.changed_fields)
@@ -150,7 +147,7 @@ def run_source_poll(
             should_alert = (
                 not is_stale_slide
                 and is_title_or_deadline_update
-                and eval_res.outcome in (MatchOutcome.HIGH_MATCH, MatchOutcome.POSSIBLE_MATCH)
+                and eval_res.outcome == MatchOutcome.VALID
                 and alert_config.enabled
                 and matches_alert_criteria(
                     upsert_res.tender,
@@ -170,7 +167,7 @@ def run_source_poll(
                         )
                     )
                 elif is_subsequent_poll:
-                    alert_type = "UPDATED" if upsert_res.action == UpsertAction.UPDATED else "NEW_HIGH"
+                    alert_type = "UPDATED" if upsert_res.action == UpsertAction.UPDATED else "NEW_VALID"
                     idem_key = f"{alert_type}:{upsert_res.tender.id}:{upsert_res.tender.content_hash}:NO_RECIPIENT"
                     existing_missing = db.query(NotificationLog).filter_by(idempotency_key=idem_key).first()
                     if existing_missing is None:

@@ -22,6 +22,7 @@ from app.notifications.whatsapp import (
     WhatsAppSender,
     parse_whatsapp_recipients,
 )
+from app.rules.engine import expire_closed_tenders
 
 logger = logging.getLogger(__name__)
 
@@ -149,6 +150,8 @@ def poll_single_source_job(source_code: str) -> PipelineSummary | None:
                 whatsapp_sender=wa_sender,
                 limit=10,
             )
+            if expire_closed_tenders(db) > 0:
+                db.commit()
             return summary
     except Exception:
         logger.exception("Scheduled poll job crashed for source %s", source_code)
