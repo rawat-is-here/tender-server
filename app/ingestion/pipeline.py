@@ -3,13 +3,15 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 import httpx
+from sqlalchemy import select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.connectors.base import BaseConnector, ConnectorError
-from app.db.models import NotificationLog, Source, SourceRun, Tender, utc_now
-from app.db.tender_filters import get_alert_config, matches_alert_criteria
+from app.db.models import NotificationLog, Source, SourceRun, Tender, User, utc_now
+from app.db.tender_filters import TenderFilterCriteria, get_alert_config, matches_alert_criteria
+from app.db.users import get_active_alert_users
 from app.db.websites_catalog import WEBSITES_CATALOG
 from app.ingestion.dedup import UpsertAction, upsert_tender
 from app.ingestion.normalize import ensure_utc, redact_secrets
@@ -97,6 +99,20 @@ def run_source_poll(
         db.flush()
 
         active_rules = ruleset or load_ruleset(db)
+        has_registered_users = db.scalar(select(User.id).limit(1)) is not None
+        active_user_targets = get_active_alert_users(db) if has_registered_users else []
+        user_target_specs = [
+            (
+                u.id,
+                parse_recipients(pref.alert_recipients or u.email),
+                TenderFilterCriteria.from_dict(pref.alert_filters_json),  # type: ignore[arg-type]
+                pref.unsubscribe_token or "",
+                parse_whatsapp_recipients(pref.whatsapp_recipients)
+                if (pref.whatsapp_enabled and whatsapp_sender is not None)
+                else [],
+            )
+            for u, pref in active_user_targets
+        ]
         alert_config = get_alert_config(db)
         alert_recipients = parse_recipients(alert_config.recipients) or recipients
         wa_targets = (
@@ -106,7 +122,10 @@ def run_source_poll(
         )
         summary.records_found = len(items)
 
-        pending_alerts: list[tuple[Tender, bool, list[str]]] = []
+        pending_alerts: list[
+            tuple[Tender, bool, list[str], int | None, list[str], str | None, list[str]]
+        ] = []
+        base_url = settings.public_base_url.strip().rstrip("/")
 
         for item in items:
             upsert_res = upsert_tender(db, source, item, now=current_time)
@@ -144,26 +163,53 @@ def run_source_poll(
                 upsert_res.action != UpsertAction.UPDATED
                 or any(f in ("title", "closing_date") for f in upsert_res.changed_fields)
             )
-            should_alert = (
-                not is_stale_slide
-                and is_title_or_deadline_update
-                and eval_res.outcome == MatchOutcome.VALID
-                and alert_config.enabled
-                and matches_alert_criteria(
-                    upsert_res.tender,
-                    source.code,
-                    list(WEBSITES_CATALOG),
-                    alert_config.filters,
-                    now=current_time,
-                )
-            )
-            if should_alert:
+            if is_stale_slide or not is_title_or_deadline_update or eval_res.outcome != MatchOutcome.VALID:
+                continue
+
+            if has_registered_users:
+                for uid, u_recipients, u_criteria, unsub_tok, u_wa_targets in user_target_specs:
+                    if not (u_recipients or u_wa_targets):
+                        continue
+                    if matches_alert_criteria(
+                        upsert_res.tender,
+                        source.code,
+                        list(WEBSITES_CATALOG),
+                        u_criteria,
+                        now=current_time,
+                    ):
+                        unsub_url = (
+                            f"{base_url}/alerts/unsubscribe?token={unsub_tok}"
+                            if base_url and unsub_tok
+                            else None
+                        )
+                        pending_alerts.append(
+                            (
+                                upsert_res.tender,
+                                upsert_res.action == UpsertAction.UPDATED,
+                                list(upsert_res.changed_fields),
+                                uid,
+                                u_recipients,
+                                unsub_url,
+                                u_wa_targets,
+                            )
+                        )
+            elif alert_config.enabled and matches_alert_criteria(
+                upsert_res.tender,
+                source.code,
+                list(WEBSITES_CATALOG),
+                alert_config.filters,
+                now=current_time,
+            ):
                 if alert_recipients or (whatsapp_sender is not None and wa_targets):
                     pending_alerts.append(
                         (
                             upsert_res.tender,
                             upsert_res.action == UpsertAction.UPDATED,
                             list(upsert_res.changed_fields),
+                            None,
+                            alert_recipients,
+                            None,
+                            wa_targets,
                         )
                     )
                 elif is_subsequent_poll:
@@ -212,30 +258,33 @@ def run_source_poll(
         db.commit()
 
         # Step 3: Dispatch Email & WhatsApp notifications independently outside the DB write lock.
-        for tender, is_updated, changed_fields in pending_alerts:
-            if alert_recipients:
+        for tender, is_updated, changed_fields, target_uid, target_emails, unsub_url, target_wa in pending_alerts:
+            if target_emails:
                 summary.emails_sent += send_instant_alert(
                     db,
                     tender=tender,
                     source_name=source.name,
-                    recipients=alert_recipients,
+                    recipients=target_emails,
                     sender=email_sender,
                     is_updated=is_updated,
                     changed_fields=changed_fields,
                     now=current_time,
                     commit_per_log=True,
+                    user_id=target_uid,
+                    unsubscribe_url=unsub_url,
                 )
-            if whatsapp_sender is not None and wa_targets:
+            if whatsapp_sender is not None and target_wa:
                 summary.whatsapp_sent += send_instant_whatsapp_alert(
                     db,
                     tender=tender,
                     source_name=source.name,
-                    recipients=wa_targets,
+                    recipients=target_wa,
                     sender=whatsapp_sender,
                     is_updated=is_updated,
                     changed_fields=changed_fields,
                     now=current_time,
                     commit_per_log=True,
+                    user_id=target_uid,
                 )
 
         return summary

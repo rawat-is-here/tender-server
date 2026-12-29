@@ -62,6 +62,7 @@ def _acquire_notification_log(
     recipient: str,
     idempotency_key: str,
     now: datetime,
+    user_id: int | None = None,
 ) -> NotificationLog | None:
     """Create or retrieve a non-SENT NotificationLog safely under concurrency.
 
@@ -77,6 +78,7 @@ def _acquire_notification_log(
         return existing
 
     log = NotificationLog(
+        user_id=user_id,
         tender_id=tender_id,
         channel=channel,
         alert_type=alert_type,
@@ -110,6 +112,7 @@ def _dispatch_with_log(
     sender: EmailSender,
     now: datetime,
     commit_per_log: bool = False,
+    user_id: int | None = None,
 ) -> bool:
     log = _acquire_notification_log(
         db,
@@ -119,6 +122,7 @@ def _dispatch_with_log(
         recipient=recipient,
         idempotency_key=idempotency_key,
         now=now,
+        user_id=user_id,
     )
     if log is None:
         return False
@@ -166,6 +170,7 @@ def _dispatch_whatsapp_with_log(
     sender: WhatsAppSender,
     now: datetime,
     commit_per_log: bool = False,
+    user_id: int | None = None,
 ) -> bool:
     log = _acquire_notification_log(
         db,
@@ -175,6 +180,7 @@ def _dispatch_whatsapp_with_log(
         recipient=recipient,
         idempotency_key=idempotency_key,
         now=now,
+        user_id=user_id,
     )
     if log is None:
         return False
@@ -222,6 +228,8 @@ def send_instant_alert(
     changed_fields: list[str] | None = None,
     now: datetime | None = None,
     commit_per_log: bool = False,
+    user_id: int | None = None,
+    unsubscribe_url: str | None = None,
 ) -> int:
     """Send an instant email alert for a matching or updated tender with idempotency."""
     if not recipients:
@@ -234,11 +242,13 @@ def send_instant_alert(
         source_name,
         is_updated=is_updated,
         changed_fields=changed_fields,
+        unsubscribe_url=unsubscribe_url,
     )
 
     sent_count = 0
     for recipient in recipients:
-        idem_key = f"{alert_type}:{tender.id}:{tender.content_hash}:{recipient.lower()}"
+        scope = f"u{user_id}:" if user_id is not None else ""
+        idem_key = f"{alert_type}:{tender.id}:{tender.content_hash}:{scope}{recipient.lower()}"
         ok = _dispatch_with_log(
             db,
             tender_id=tender.id,
@@ -254,6 +264,7 @@ def send_instant_alert(
             sender=sender,
             now=current_time,
             commit_per_log=commit_per_log,
+            user_id=user_id,
         )
         if ok:
             sent_count += 1
@@ -271,6 +282,7 @@ def send_instant_whatsapp_alert(
     changed_fields: list[str] | None = None,
     now: datetime | None = None,
     commit_per_log: bool = False,
+    user_id: int | None = None,
 ) -> int:
     """Send an instant WhatsApp alert independently of Email delivery status."""
     if not recipients:
@@ -287,7 +299,8 @@ def send_instant_whatsapp_alert(
 
     sent_count = 0
     for phone in recipients:
-        idem_key = f"WHATSAPP:{alert_type}:{tender.id}:{tender.content_hash}:{phone}"
+        scope = f"u{user_id}:" if user_id is not None else ""
+        idem_key = f"WHATSAPP:{alert_type}:{tender.id}:{tender.content_hash}:{scope}{phone}"
         ok = _dispatch_whatsapp_with_log(
             db,
             tender_id=tender.id,
@@ -298,6 +311,7 @@ def send_instant_whatsapp_alert(
             sender=sender,
             now=current_time,
             commit_per_log=commit_per_log,
+            user_id=user_id,
         )
         if ok:
             sent_count += 1

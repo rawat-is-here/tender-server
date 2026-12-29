@@ -29,6 +29,7 @@ def render_instant_alert(
     *,
     is_updated: bool = False,
     changed_fields: list[str] | None = None,
+    unsubscribe_url: str | None = None,
 ) -> RenderedEmail:
     """Render subject, plain-text, and HTML bodies for a VALID or UPDATED tender."""
     reasons = tender.match_reasons if isinstance(tender.match_reasons, dict) else {}
@@ -88,16 +89,25 @@ def render_instant_alert(
     ]
     if is_updated and fields:
         text_lines.insert(-1, f"Changed:      {changes_line}")
+    safe_unsub = sanitize_http_url(unsubscribe_url or "", fallback="") if unsubscribe_url else ""
+    if safe_unsub:
+        text_lines.extend(["", f"Pause these alerts: {safe_unsub}"])
     text_body = "\n".join(text_lines)
 
     badge_color = (
         "#991b1b"
         if tag == "[CANCELLED TENDER]"
-        else ("#b45309" if is_updated else "#1d4ed8")
+        else ("#b45309" if is_updated else "#15549A")
     )
     changed_row = (
         f"<tr><td style='padding:6px 0;color:#6b7280;'>Changed Fields</td><td style='padding:6px 0;'>{escape(changes_line)}</td></tr>"
         if is_updated and fields
+        else ""
+    )
+    unsub_html = (
+        f"<p style='margin-top:16px;padding-top:12px;border-top:1px solid #e5e7eb;font-size:12px;color:#6b7280;'>"
+        f"Want to pause instant alerts? <a href='{escape(safe_unsub, quote=True)}' style='color:#15549A;'>Unsubscribe</a></p>"
+        if safe_unsub
         else ""
     )
     html_body = f"""<!doctype html>
@@ -120,10 +130,11 @@ def render_instant_alert(
         <tr><td style="padding:6px 0;color:#6b7280;">Why It Matched</td><td style="padding:6px 0;">{escape(why)}</td></tr>
       </table>
       <div style="margin-top:18px;">
-        <a href="{escape(safe_url, quote=True)}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:6px;font-weight:600;font-size:14px;">
+        <a href="{escape(safe_url, quote=True)}" style="display:inline-block;background:#15549A;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:6px;font-weight:600;font-size:14px;">
           Open Official Portal Page &rarr;
         </a>
       </div>
+      {unsub_html}
     </div>
   </div>
 </body>
