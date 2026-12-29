@@ -40,6 +40,11 @@ class Settings(BaseSettings):
 
     session_secret: str = "pnc-tender-notifier-session-secret-change-me"
 
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    google_redirect_uri: str = ""
+    public_base_url: str = ""
+
     portals_config_path: Path = BASE_DIR / "config" / "portals.json"
 
 
