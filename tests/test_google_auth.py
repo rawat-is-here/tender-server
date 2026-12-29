@@ -68,6 +68,9 @@ def test_login_page_and_google_oauth_start_behavior(
         assert "Continue with Google" in login_resp.text
         assert 'class="google-signin-btn"' in login_resp.text
         assert "/static/pnc-logo.png" in login_resp.text
+        assert "Google Sign-In" not in login_resp.text
+        assert "25 central, PSU" not in login_resp.text
+        assert "Access your personalized tender watchlist" not in login_resp.text
         assert "Google OAuth is not configured yet" in login_resp.text
 
         unconfigured_start = client.get("/auth/google/start", follow_redirects=False)

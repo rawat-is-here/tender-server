@@ -4,8 +4,7 @@
   <div class="auth-brand-badge">
     <img src="/static/pnc-logo.png" alt="PNC Infratech Pvt. Ltd." />
   </div>
-  <h1>Sign in to PNC Tender Portal</h1>
-  <p class="subtitle">Access your personalized tender watchlist, department filters, and instant email alerts across 25 Indian procurement portals.</p>
+  <h1 style="margin-bottom:22px;">Sign in to PNC Tender Portal</h1>
 
   {% if error %}
   <div class="error-box" role="alert">{{ error }}</div>
@@ -27,20 +26,5 @@
     <a href="/onboarding/name">Continue with local profile &rarr;</a>
   </div>
   {% endif %}
-
-  <ul class="auth-highlights">
-    <li>
-      <span class="auth-dot"></span>
-      <span>25 central, PSU, highway &amp; state tender portals monitored every 5 minutes</span>
-    </li>
-    <li>
-      <span class="auth-dot"></span>
-      <span>Your own saved website watchlist, keywords &amp; department filters</span>
-    </li>
-    <li>
-      <span class="auth-dot"></span>
-      <span>Instant email alerts sent to your verified Google address</span>
-    </li>
-  </ul>
 </div>
 {% endblock %}

@@ -12,7 +12,7 @@ CACHE_TABLES = (
 
 
 def clear_cache_tables(db_path: Path) -> dict[str, int]:
-    """Clear cache tables while preserving tenders, sources, and filter_rules."""
+    """Clear cache tables while preserving tenders, sources, users, user_preferences, and filter_rules."""
     if not db_path.exists():
         raise FileNotFoundError(f"Database not found: {db_path}")
 

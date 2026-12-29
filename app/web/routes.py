@@ -281,7 +281,7 @@ def login_page(
         name="onboarding/login.html",
         context={
             "page_title": "Sign In - PNC Tender Portal",
-            "auth_pill": "Google Sign-In",
+            "hide_nav_pill": True,
             "google_configured": is_google_oauth_configured(),
             "error": error.strip(),
         },

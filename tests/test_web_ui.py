@@ -31,8 +31,9 @@ def _session_cookies(name: str = "Akash Rawat") -> dict[str, str]:
     }
 
 
-def test_web_ui_requires_session_while_health_is_public(db_session: Session) -> None:
+def test_web_ui_requires_session_while_health_is_public(db_session: Session, monkeypatch) -> None:
     seed_from_configs(db_session)
+    monkeypatch.setattr(settings, "google_client_id", "")
 
     def _override_db():
         yield db_session
@@ -56,8 +57,9 @@ def test_web_ui_requires_session_while_health_is_public(db_session: Session) -> 
         app.dependency_overrides.clear()
 
 
-def test_onboarding_splash_name_and_25_websites_dropdown(db_session: Session) -> None:
+def test_onboarding_splash_name_and_25_websites_dropdown(db_session: Session, monkeypatch) -> None:
     seed_from_configs(db_session)
+    monkeypatch.setattr(settings, "google_client_id", "")
 
     def _override_db():
         yield db_session
@@ -1206,8 +1208,9 @@ def test_navbar_bell_icon_and_notification_center_lists_recent_tenders(db_sessio
         app.dependency_overrides.clear()
 
 
-def test_emails_sent_page_lists_history_filters_and_requires_auth(db_session: Session) -> None:
+def test_emails_sent_page_lists_history_filters_and_requires_auth(db_session: Session, monkeypatch) -> None:
     seed_from_configs(db_session)
+    monkeypatch.setattr(settings, "google_client_id", "")
     up_src = db_session.scalar(select(Source).where(Source.code == "up"))
     assert up_src is not None
     now = datetime(2026, 12, 19, 6, 0, tzinfo=UTC)
